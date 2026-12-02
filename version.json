@@ -1,16 +1,16 @@
 {
-  "version": "4.1.1",
-  "date": "2026-11-28",
+  "version": "4.2.0",
+  "date": "2026-12-03",
   "notes": [
-    "电脑版拖入文件夹：本机 Claude Code / Codex 直接读取里面的文件，不再受摘要长度限制（只读）",
-    "文件夹位置只记在本机，不会写进画板和导出文件",
-    "新增安卓版、Mac 版，iPhone 可以「添加到主屏幕」",
-    "账号（可选）：不登录也能用全部功能",
-    "关闭手动填写 API，只保留自带免费模型和本机 AI",
-    "「关于与支持」里可以一键发邮件反馈问题"
+    "对照：回答旁边放一句不漏的译文，语言任选，可以自动对照",
+    "考试高频词：导入真题后，译文优先用高频词并高亮",
+    "心灵鸡汤：番茄钟下面的便签卡片，可以导入自己的名言",
+    "新工具栏：问 AI 是主按钮，布局、外观各合成一个菜单",
+    "自带模型被限流时自动换另一个模型回答",
+    "修复：切换画板丢回答、关窗口丢修改、本地服务口令可被绕过"
   ],
-  "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/v4.1.1/MochiMind-Setup-4.1.1.exe",
-  "github": "https://github.com/2061311947/MochiMind-site/releases/download/v4.1.1/MochiMind-Setup-4.1.1.exe",
+  "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/v4.2.0/MochiMind-Setup-4.2.0.exe",
+  "github": "https://github.com/2061311947/MochiMind-site/releases/download/v4.2.0/MochiMind-Setup-4.2.0.exe",
   "page": "https://mochimind.cc/#get",
-  "sha256": "f39cc668815da8543762ea542e6533b2989805a11d11e43bb122453b4018ff29"
+  "sha256": "ca0dcd6de2fa5ecc662ec25ee3f21287f5a372682b545b1c3253b31d78307a1e"
 }
