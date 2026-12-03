@@ -1,16 +1,16 @@
 {
-  "version": "4.2.0",
+  "version": "4.2.1",
   "date": "2026-12-03",
   "notes": [
-    "对照：回答旁边放一句不漏的译文，语言任选，可以自动对照",
-    "考试高频词：导入真题后，译文优先用高频词并高亮",
-    "心灵鸡汤：番茄钟下面的便签卡片，可以导入自己的名言",
-    "新工具栏：问 AI 是主按钮，布局、外观各合成一个菜单",
-    "自带模型被限流时自动换另一个模型回答",
-    "修复：切换画板丢回答、关窗口丢修改、本地服务口令可被绕过"
+    "快捷键：选中卡片后 Tab 问下一层，Enter 在同一层再问一个",
+    "翻译全部可以随时停止，连续失败会自动停下并说明原因",
+    "用本机 Codex / Claude Code 翻译不再 30 秒就报错",
+    "主线卡片打开对照后，竖版主线连线不再歪斜",
+    "心灵鸡汤：多了几十句不署名的日常短句，名人名言少一些",
+    "不再双击空白处新建卡片（太容易误触）"
   ],
-  "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/v4.2.0/MochiMind-Setup-4.2.0.exe",
-  "github": "https://github.com/2061311947/MochiMind-site/releases/download/v4.2.0/MochiMind-Setup-4.2.0.exe",
+  "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/v4.2.1/MochiMind-Setup-4.2.1.exe",
+  "github": "https://github.com/2061311947/MochiMind-site/releases/download/v4.2.1/MochiMind-Setup-4.2.1.exe",
   "page": "https://mochimind.cc/#get",
-  "sha256": "ca0dcd6de2fa5ecc662ec25ee3f21287f5a372682b545b1c3253b31d78307a1e"
+  "sha256": "95e9102453fef9ce66318a61140ce7830eacb62a8d9545a763bace51807c40f5"
 }
