@@ -1,0 +1,12 @@
+{
+  "product": "MochiBrowser",
+  "version": "1.0.0",
+  "date": "2026-12-04",
+  "notes": [
+    "首个公开版本"
+  ],
+  "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/browser-v1.0.0/MochiBrowser-Setup-1.0.0.exe",
+  "github": "https://github.com/2061311947/MochiMind-site/releases/download/browser-v1.0.0/MochiBrowser-Setup-1.0.0.exe",
+  "page": "https://mochimind.cc/browser/#get",
+  "sha256": "473e6ff07b6f335cdf534d9bdcf851308b7507b46795617460ea1e1ad458c5ac"
+}
