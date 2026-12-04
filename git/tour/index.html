@@ -30,7 +30,7 @@ html,body{height:100%;margin:0;background:#000;color:#fff1e8;overflow:hidden;fon
 #bar button[aria-pressed=true]{background:#00e436}
 #bar button:focus-visible{outline:3px solid #ff004d;outline-offset:2px}
 #num{font:700 15px/1 "Courier New",monospace;color:#ffec27;background:#000;padding:8px 10px;border:3px solid #fff1e8;white-space:nowrap;letter-spacing:.06em}
-#note{position:fixed;left:12px;bottom:6px;font-size:12px;color:rgba(255,241,232,.7);pointer-events:none;text-shadow:2px 2px 0 #000}
+#note{position:fixed;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:calc(max(2.5vh,12px) + 54px);font-size:12px;color:rgba(255,241,232,.7);pointer-events:none;text-shadow:2px 2px 0 #000}
 @media(max-width:600px){#bar{gap:6px}#bar button{padding:0 8px;font-size:14px}#fs{display:none}#note{display:none}#num{padding:8px 6px}}
 @media(prefers-reduced-motion:reduce){#tri{animation:none}}
 </style>
@@ -655,8 +655,9 @@ let cur = -1, sceneT = 0, busy = false, last = performance.now(), paused = false
 
 function drawDialog(i) {
   const [head, sub] = DLG[i], W = window.innerWidth;
-  const scale = W >= 1180 ? 4 : W >= 760 ? 3 : 2;
-  const maxW = Math.floor(Math.min(W * 0.9 - 44, 1180) / scale);
+  // 像素字的放大倍数同时看宽和高：嵌在网页里的矮画面不能让对话框占掉半屏
+  const scale = cl(Math.floor(Math.min(W / 420, window.innerHeight / 230)), 2, 4);
+  const maxW = Math.floor(Math.min(W * 0.86 - 44, 1080) / scale);
   const hl = wrapText(head, 16, HEI, 'bold', maxW), sl = wrapText(sub, 12, SONG, '', maxW);
   const hs = hl.map(l => txt(l, 16, '#ffec27', HEI, 'bold')), ss = sl.map(l => txt(l, 12, '#fff1e8'));
   const w = Math.max(...hs.map(c => c.width), ...ss.map(c => c.width)), h = hs.length * 19 + 4 + ss.length * 15;
