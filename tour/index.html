@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MochiMind 3D 演示</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="gf" rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;500;700;900&family=Fredoka:wght@600&family=STIX+Two+Text:ital@1&display=swap">
+<style>
+/* VOICE   occasion: a short cinematic product talk, hushed at sea, warm at the end
+   IDEA    a film in fourteen shots; every slide is a living 3D scene, not a template
+   PICTURE full-bleed WebGL scenes: sea, card tree, formula tunnel, orbiting models, voice, washi notes, book, timer, pages, shield, devices, stairs, mochi
+   COLOUR  each shot keeps its own light; ink is white on dark shots and warm brown on paper shots
+   TYPE    Noto Sans SC 300/900, Fredoka for the wordmark, STIX Two Text italic for maths; system fonts when Google Fonts is unreachable
+   LAYOUT  words in the quiet top-left, the scene fills the screen; phone: words top, subject low */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#05070d;color:#f6f1ea;overflow:hidden;font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
+#fade{position:fixed;inset:0;background:#000;opacity:1;pointer-events:none;transition:opacity .55s ease}
+#load{position:fixed;inset:0;z-index:5;background:#05070d;display:grid;place-items:center;color:#cfc7bb;font-size:15px;text-align:center;padding:24px}
+.txt{position:fixed;left:max(6vw,20px);right:max(6vw,20px);top:max(8vh,24px);max-width:1120px;pointer-events:none;visibility:hidden}
+.txt.cur{visibility:visible}
+.l{opacity:0;transform:translateY(16px);filter:blur(8px);transition:opacity .25s,transform .25s,filter .25s}
+.cur .l{opacity:1;transform:none;filter:none;transition:opacity 1.4s ease var(--d,0s),transform 1.4s cubic-bezier(.2,.7,.2,1) var(--d,0s),filter 1.4s ease var(--d,0s)}
+h1,h2{margin:0;font-weight:900;letter-spacing:-.01em;line-height:1.12;text-wrap:balance}
+h2{font-size:clamp(30px,5.4vw,92px)}
+.txt p{margin:.8em 0 0;font-weight:300;font-size:clamp(16px,1.75vw,28px);max-width:29em;line-height:1.65}
+.dk h2,.dk p{text-shadow:0 2px 28px rgba(0,0,0,.55)}
+.lt{color:#33241d}
+.lt p{color:#5b463b;font-weight:400}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.82em;background:rgba(255,255,255,.12);padding:.08em .35em;border-radius:6px;white-space:nowrap}
+.mo{top:max(18vh,28px)}
+.mo h1{font-family:Fredoka,"Noto Sans SC",sans-serif;font-weight:600;font-size:clamp(52px,9vw,148px);color:#3d2530;letter-spacing:-.02em;line-height:1}
+.mo p{color:#5d3c46;max-width:17em}
+.mo .sm{font-size:clamp(14px,1.2vw,18px);font-weight:500;color:#7b5560;margin-top:1.4em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:1.6em}
+.cta a{pointer-events:auto;display:inline-flex;align-items:center;min-height:48px;padding:0 26px;border-radius:999px;font-weight:700;font-size:clamp(15px,1.3vw,19px);text-decoration:none;white-space:nowrap}
+.cta .go{background:#d9476a;color:#fff;box-shadow:0 12px 26px -12px #d9476a}
+.cta .try{background:rgba(255,255,255,.6);color:#5d3c46;border:1.5px solid rgba(93,60,70,.25)}
+.cta a:hover{transform:translateY(-2px)}
+.cta a:focus-visible{outline:3px solid #3d2530;outline-offset:3px}
+#bar{position:fixed;right:max(3vw,12px);bottom:max(3vh,12px);display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;background:rgba(12,14,22,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#bar button{min-width:44px;height:44px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.88);font:500 14px/1 "Noto Sans SC",sans-serif;cursor:pointer;white-space:nowrap}
+#bar button:hover{background:rgba(255,255,255,.13)}
+#bar button[aria-pressed=true]{background:rgba(255,255,255,.2);color:#fff}
+#bar button:focus-visible{outline:2px solid #ffd09a;outline-offset:2px}
+#num{color:rgba(255,255,255,.82);font-size:14px;padding:0 4px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:3.6em;text-align:center}
+#prog{position:fixed;left:0;bottom:0;height:3px;background:linear-gradient(90deg,#ffb36b,#f07d9c);width:0;transition:width .6s ease;opacity:.85}
+#hint{position:fixed;left:max(6vw,20px);bottom:max(3vh,12px);line-height:54px;font-size:13px;color:rgba(255,255,255,.72);transition:opacity .6s;pointer-events:none}
+@media(max-width:600px){.txt{top:20px}.mo{top:26px}#hint{display:none}#bar button{padding:0 9px}#fs{display:none}}
+@media(prefers-reduced-motion:reduce){.l,.cur .l{transition:none;filter:none;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="MochiMind 3D 演示画面"></canvas>
+<div id="load">正在加载 3D 画面…</div>
+
+<section class="txt dk" aria-live="polite">
+  <h2 class="l" style="--d:.5s">聊天记录是一条河。</h2>
+  <p class="l" style="--d:2s">好问题顺着水流漂远了。想找回三天前那个公式，只能一直往上翻。</p>
+</section>
+<section class="txt dk">
+  <h2 class="l" style="--d:.4s">如果每一问，都是一张卡片？</h2>
+  <p class="l" style="--d:3.2s">主线一路向前，追问从两侧长出来。问过的，一直摆在眼前。</p>
+</section>
+<section class="txt dk">
+  <h2 class="l" style="--d:.4s">横版、竖版，主线始终笔直。</h2>
+  <p class="l" style="--d:1.4s">旁支在两侧自动排成树；拖动卡片，会像 XMind 一样吸附、重新挂接。</p>
+</section>
+<section class="txt dk">
+  <h2 class="l" style="--d:.4s">为公式密集的学习而做。</h2>
+  <p class="l" style="--d:1.6s"><code>$…$</code>、<code>\[…\]</code>、裸 <code>\begin{align}</code>，写法再乱也能正确渲染。</p>
+</section>
+<section class="txt dk">
+  <h2 class="l" style="--d:.4s">装好就能问。</h2>
+  <p class="l" style="--d:1.4s">对话、深度推理、看图、文字识别、图片生成、语音转文字：按用途分好组的免费模型，不用申请任何密钥。也能接自己的 API。</p>
+</section>
+<section class="txt dk">
+  <h2 class="l" style="--d:.4s">说出来，拍下来。</h2>
+  <p class="l" style="--d:1.4s">点小麦克风，说完自动转成文字；拍下书上、卷子上的题目，交给看图模型讲解。</p>
+</section>
+<section class="txt lt">
+  <h2 class="l" style="--d:.4s">心得，贴在画布上。</h2>
+  <p class="l" style="--d:1.4s">点阵纸笔记配七款和纸胶带；二十多套配色、手绘笔触，一键切换。</p>
+</section>
+<section class="txt dk">
+  <h2 class="l" style="--d:.4s">左边看书，右边问。</h2>
+  <p class="l" style="--d:1.4s">打开 PDF 书或讲义，划一段文字就能问 AI 或摘成笔记；「问这一页」让 AI 讲解整页。</p>
+</section>
+<section class="txt dk">
+  <h2 class="l" style="--d:.4s">安静地学一会儿。</h2>
+  <p class="l" style="--d:1.4s">雨声、溪流、篝火可以叠在一起；番茄钟陪你专注 25 分钟，时间到轻声提醒。</p>
+</section>
+<section class="txt dk">
+  <h2 class="l" style="--d:.4s">带走你的知识地图。</h2>
+  <p class="l" style="--d:1.4s">导出排版好的 PDF（书卷、手账、杂志等 7 种模板），或高清 PNG、Markdown（XMind 可导入）、画板文件。</p>
+</section>
+<section class="txt dk">
+  <h2 class="l" style="--d:.4s">你的笔记，留在你的电脑上。</h2>
+  <p class="l" style="--d:1.4s">画板、附件、设置默认都存在本机。本地服务只听 127.0.0.1，每次启动换一把随机令牌；API 密钥不出后台。</p>
+</section>
+<section class="txt dk">
+  <h2 class="l" style="--d:.4s">在哪儿都能接着问。</h2>
+  <p class="l" style="--d:1.4s">Windows 从微软商店安装；Mac 分 Apple 芯片和 Intel；安卓装 APK；iPhone 用 Safari 添加到主屏幕。</p>
+</section>
+<section class="txt lt">
+  <h2 class="l" style="--d:.4s">从小学到职场。</h2>
+  <p class="l" style="--d:1.4s">一道应用题、一门考研课、一套工作流程：问过的，都留在图上。</p>
+</section>
+<section class="txt mo">
+  <h1 class="l" style="--d:.3s">MochiMind</h1>
+  <p class="l" style="--d:1s">一个会长成思维导图的 AI 问答笔记本。</p>
+  <div class="cta l" style="--d:1.6s">
+    <a class="go" href="https://mochimind.cc/#get" target="_blank" rel="noopener">免费下载</a>
+    <a class="try" href="https://mochimind.cc/app/" target="_blank" rel="noopener">在线试用</a>
+  </div>
+  <p class="l sm" style="--d:2.2s">mochimind.cc · Windows · Mac · 安卓 · iPhone · 戳一下麻薯试试</p>
+</section>
+
+<div id="fade"></div>
+<div id="prog"></div>
+<div id="hint">← → 或点击画面翻页</div>
+<nav id="bar" aria-label="翻页">
+  <button id="snd" type="button" aria-pressed="false" title="海浪、雨声等环境音">声音</button>
+  <button id="auto" type="button" aria-pressed="false" title="每页停留约 9 秒后自动翻页">自动</button>
+  <button id="fs" type="button">全屏</button>
+  <button id="prev" type="button" aria-label="上一页">←</button>
+  <span id="num">1 / 14</span>
+  <button id="next" type="button" aria-label="下一页">→</button>
+</nav>
+
+<script src="three.min.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const load = $('#load');
+if (!window.THREE) { load.textContent = '3D 引擎没能加载。请检查网络后刷新。'; return; }
+
+const canvas = $('#gl');
+let R;
+try { R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { load.textContent = '这台设备不支持 WebGL，看不了 3D 画面。'; return; }
+R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+R.outputEncoding = THREE.sRGBEncoding;
+R.toneMapping = THREE.ACESFilmicToneMapping;
+const PR = R.getPixelRatio();
+
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eOut = x => 1 - Math.pow(1 - x, 3);
+const eInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eBack = x => { const c = 1.70158; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lin = h => new THREE.Color(h).convertSRGBToLinear();
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const ANI = R.capabilities.getMaxAnisotropy();
+const mouse = { x: 0, y: 0 };
+const fitZ = (z, a) => z * Math.max(1, 1.62 / a);
+
+/* ---------- 着色器片段 ---------- */
+const NOISE = `
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1.,0.)),u.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),u.x),u.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vnoise(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
+`;
+const OUT = `
+gl_FragColor=vec4(col,1.);
+#include <tonemapping_fragment>
+#include <encodings_fragment>
+`;
+const DIR_V = `varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+const WORLD_V = `varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`;
+const UV_V = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+
+/* ---------- 画布贴图（卡片、胶带、标签） ---------- */
+const MAP = [
+  { id: 'm0', main: 1, x: -6, y: 0, q: '什么是傅里叶变换？', a: '把一个信号拆成许多不同频率的正弦波。', tape: 'honey', t: 0.7 },
+  { id: 'b0', p: 'm0', x: -4.9, y: 2.4, q: '举个生活里的例子', a: '一个和弦里，同时响着好几个音。', tape: 'mint', t: 1.5 },
+  { id: 'b1', p: 'm0', x: -4.9, y: -2.4, q: '和泰勒展开有什么不同？', a: '泰勒用多项式，傅里叶用正弦波。', tape: 'sakura', t: 1.9 },
+  { id: 'm1', main: 1, p: 'm0', x: -1.5, y: 0, q: '为什么基函数是复指数？', a: '求导以后形状不变，算起来最省事。', tape: 'honey', t: 2.6 },
+  { id: 'b2', p: 'm1', x: -0.4, y: 2.4, q: '欧拉公式是怎么来的？', a: '把 eˣ、sin、cos 的级数放在一起比。', tape: 'check', t: 3.2 },
+  { id: 'm2', main: 1, p: 'm1', x: 3, y: 0, q: '离散的情况呢？', a: '采样后的信号用 DFT，求和代替积分。', tape: 'honey', t: 3.8 },
+  { id: 'n0', note: 1, p: 'm2', x: 4.1, y: 2.4, q: '时域卷积 = 频域相乘', tape: 'sakura', t: 4.3 },
+  { id: 'b3', p: 'm2', x: 4.1, y: -2.4, q: '采样定理是什么意思？', a: '采样率要高于最高频率的两倍。', tape: 'mint', t: 4.6 },
+  { id: 'm3', main: 1, p: 'm2', x: 7.5, y: 0, q: 'FFT 为什么这么快？', a: '一分为二反复递归，N² 降到 N log N。', tape: 'honey', t: 5.2 },
+  { id: 'b4', p: 'm3', x: 8.6, y: 2.4, q: '写一段 Python 示例', a: 'numpy.fft.fft，一行就够。', tape: 'check', t: 5.8 }
+];
+const FORMULAS = [
+  'e^{iπ} + 1 = 0', '∇ · E = ρ / ε_{0}', 'iℏ ∂ψ/∂t = Ĥψ', '∫_{0}^{∞} e^{−x²} dx = √π / 2', 'Σ 1/n² = π² / 6',
+  'det(A − λI) = 0', 'f̂(ξ) = ∫ f(x) e^{−2πixξ} dx', 'a² + b² = c²', '∇ × B = μ_{0}J + μ_{0}ε_{0} ∂E/∂t',
+  'lim_{x→0} sin x / x = 1', 'P(A|B) = P(B|A) P(A) / P(B)', 'E = mc²', 'ζ(s) = Σ n^{−s}', 'F = ma'
+];
+const MODELS = [
+  ['对话', 'GLM-4.5 Flash · GLM-4 Flash', '#f2c14e'], ['深度推理', 'GLM-Z1 Flash · DeepSeek-R1', '#f3a6b8'],
+  ['看图理解', 'GLM-4V Flash', '#8fd4bd'], ['文字识别', 'PaddleOCR-VL', '#9db7e0'],
+  ['图片生成', 'Kolors 可图 · CogView-3', '#f0a86a'], ['语音转文字', 'XingChen', '#c9a7f0']
+];
+const NOTES = [
+  ['honey', '#fffdf6', '明天复习第 3 章'], ['mint', '#eef8f1', '这一步要换元！'], ['sakura', '#fdeef2', '易错：单位换算'],
+  ['kraft', '#f6ecdd', '卷积 = 频域相乘'], ['check', '#eef2fa', '灵感：用 SVG 画函数图'], ['fog', '#f3f5f9', '番茄 ×4 完成'], ['ink', '#fafaf7', '周五交实验报告']
+];
+const STAGES = [['小学', 'honey', '#f2c879'], ['初中', 'mint', '#a8dcc6'], ['高中', 'sakura', '#f6bccb'], ['大学', 'check', '#a9c1e8'], ['考研', 'honey', '#f2c879'], ['考公', 'mint', '#a8dcc6'], ['职场', 'sakura', '#f6bccb']];
+const EXTRA = '主线提问追问笔记 GLM-4.5 Flash 这道题为什么要换元？例 3 计算定积分 第 3 章 傅里叶级数 这一步为什么成立？三角函数系在两两正交 专注中 今天第 3 个番茄 休息一下 傅里叶变换 书卷 手账 杂志 PNG 高清大图 Markdown XMind 可导入 127.0.0.1 随机令牌 密钥只在后台 Windows 微软商店 Mac Apple 芯片 Intel 安卓 APK iPhone iPad Safari 添加到主屏幕 0123456789:';
+
+const gfLoaded = new Promise(r => {
+  const l = $('#gf');
+  if (!l || l.media === 'all') return r();
+  l.addEventListener('load', r); l.addEventListener('error', r); setTimeout(r, 2500);
+});
+const fontsReady = (async () => {
+  await gfLoaded;
+  if (!document.fonts || !document.fonts.load) return;
+  const txt = JSON.stringify([MAP, MODELS, NOTES, STAGES]) + EXTRA;
+  try {
+    await Promise.race([Promise.all([
+      document.fonts.load('700 40px "Noto Sans SC"', txt), document.fonts.load('300 24px "Noto Sans SC"', txt),
+      document.fonts.load('500 20px "Noto Sans SC"', txt), document.fonts.load('900 40px "Noto Sans SC"', txt),
+      document.fonts.load('italic 96px "STIX Two Text"', FORMULAS.join(''))
+    ]), wait(3500)]);
+  } catch (e) { /* 用系统字体 */ }
+})();
+
+const SANS = '"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
+const MATH = '"STIX Two Text","Cambria Math","Times New Roman",serif';
+function rr(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function wrap(c, text, maxW) {
+  const out = []; let line = '';
+  for (const ch of text) {
+    const t = line + ch;
+    if (c.measureText(t).width > maxW && line && !'，。？！、：；）'.includes(ch)) { out.push(line); line = ch; } else line = t;
+  }
+  if (line) out.push(line);
+  return out;
+}
+function canvasTex(cv) {
+  const tex = new THREE.CanvasTexture(cv);
+  tex.encoding = THREE.sRGBEncoding; tex.anisotropy = ANI;
+  return tex;
+}
+function drawTex(w, h, fn, s = 2) {
+  const cv = document.createElement('canvas'); cv.width = w * s; cv.height = h * s;
+  const c = cv.getContext('2d'); c.scale(s, s); fn(c, w, h);
+  const t = canvasTex(cv); t.userData = { c, w, h, fn };
+  return t;
+}
+function redraw(t, ...args) { const { c, w, h, fn } = t.userData; c.clearRect(0, 0, w, h); fn(c, w, h, ...args); t.needsUpdate = true; }
+function texPlane(tex, w, h, extra) {
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+    new THREE.MeshBasicMaterial(Object.assign({ map: tex, transparent: true, toneMapped: false, depthWrite: false }, extra)));
+}
+const TAPES = { honey: ['#e0b43a', 'stripe'], mint: ['#7eccac', 'stripe'], sakura: ['#f0a0b6', 'dot'], kraft: ['#c79a66', 'plain'], check: ['#6886b4', 'grid'], fog: ['#9fb3cf', 'square'], ink: ['#3c3a44', 'plain'] };
+function drawTape(c, cx, cy, w, h, rot, k) {
+  const [col, pat] = TAPES[k] || TAPES.honey;
+  c.save(); c.translate(cx, cy); c.rotate(rot);
+  c.beginPath(); c.moveTo(-w / 2, -h / 2); c.lineTo(w / 2, -h / 2);
+  for (let i = 1; i <= 4; i++) c.lineTo(w / 2 - (i % 2 ? 4 : 0), -h / 2 + h * i / 4);
+  c.lineTo(-w / 2, h / 2);
+  for (let i = 3; i >= 0; i--) c.lineTo(-w / 2 + (i % 2 ? 4 : 0), -h / 2 + h * i / 4);
+  c.closePath(); c.clip();
+  c.globalAlpha = .9; c.fillStyle = col; c.fillRect(-w / 2, -h / 2, w, h);
+  c.globalAlpha = .3; c.fillStyle = '#fff';
+  if (pat === 'stripe') for (let x = -w / 2 - h; x < w / 2; x += 12) { c.beginPath(); c.moveTo(x, h / 2); c.lineTo(x + 6, h / 2); c.lineTo(x + 6 + h, -h / 2); c.lineTo(x + h, -h / 2); c.fill(); }
+  else if (pat === 'dot') for (let y = -h / 2 + 4; y < h / 2; y += 8) for (let x = -w / 2 + 4; x < w / 2; x += 8) { c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); }
+  else if (pat === 'grid') { for (let x = -w / 2; x < w / 2; x += 6) c.fillRect(x, -h / 2, 1, h); for (let y = -h / 2; y < h / 2; y += 6) c.fillRect(-w / 2, y, w, 1); }
+  else if (pat === 'square') for (let y = -h / 2; y < h / 2; y += 10) for (let x = -w / 2 + ((y / 10 | 0) % 2) * 5; x < w / 2; x += 10) c.fillRect(x, y, 5, 5);
+  c.restore();
+}
+const CARDS = {};
+function cardTex(n) {
+  const key = n.id || n.q;
+  if (CARDS[key]) return CARDS[key];
+  const cw = n.main ? 640 : 520, ch = n.main ? 360 : 292, pad = 44, W = cw + pad * 2, H = ch + pad * 2;
+  const tex = drawTex(W, H, c => {
+    c.save(); c.shadowColor = 'rgba(0,0,0,.5)'; c.shadowBlur = 34; c.shadowOffsetY = 14;
+    rr(c, pad, pad, cw, ch, 22); c.fillStyle = n.note ? '#fff0bd' : '#fbf7ef'; c.fill(); c.restore();
+    drawTape(c, pad + (n.note ? cw / 2 : 62), pad + 4, 104, 32, n.note ? 0.03 : -0.12, n.tape);
+    const x0 = pad + 32; let y = pad + 56;
+    c.fillStyle = '#8a7f75'; c.font = `500 20px ${SANS}`;
+    c.fillText(n.note ? '笔记' : n.main ? '主线 · 提问' : '追问', x0, y);
+    const qs = n.main ? 40 : 34;
+    c.fillStyle = '#231c18'; c.font = `700 ${qs}px ${SANS}`;
+    y += qs + 14;
+    for (const l of wrap(c, n.q, cw - 64).slice(0, 2)) { c.fillText(l, x0, y); y += qs * 1.3; }
+    if (n.a) {
+      c.fillStyle = '#6d625a'; c.font = `300 24px ${SANS}`; y += 4;
+      for (const l of wrap(c, n.a, cw - 64).slice(0, 2)) { c.fillText(l, x0, y); y += 36; }
+      c.fillStyle = '#a99e94'; c.font = `500 18px ${SANS}`; c.fillText('GLM-4.5 Flash', x0, pad + ch - 26);
+    }
+  });
+  return (CARDS[key] = { tex, w: W / 200, h: H / 200, hw: cw / 400, hh: ch / 400 });
+}
+function chipTex(title, sub, color) {
+  const W = 600, H = sub ? 160 : 110;
+  const tex = drawTex(W, H, c => {
+    c.save(); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 20; c.shadowOffsetY = 6;
+    rr(c, 14, 14, W - 28, H - 28, (H - 28) / 2); c.fillStyle = 'rgba(255,251,244,.96)'; c.fill(); c.restore();
+    c.fillStyle = color; c.beginPath(); c.arc(62, H / 2, 16, 0, 7); c.fill();
+    c.fillStyle = '#241c18'; c.font = `700 ${sub ? 40 : 38}px ${SANS}`;
+    c.fillText(title, 96, sub ? H / 2 - 6 : H / 2 + 13);
+    if (sub) { c.fillStyle = '#7a6d63'; c.font = `500 25px ${SANS}`; c.fillText(sub, 98, H / 2 + 38); }
+  });
+  return { tex, w: W / 190, h: H / 190 };
+}
+function chipSprite(title, sub, color) {
+  const t = chipTex(title, sub, color);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t.tex, transparent: true, toneMapped: false, depthWrite: false }));
+  s.scale.set(t.w, t.h, 1);
+  return s;
+}
+function glowTex(inner, outer) {
+  return drawTex(128, 128, c => {
+    const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, inner); g.addColorStop(0.35, outer); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 128, 128);
+  }, 1);
+}
+function drawMiniMap(c, w, h, dark, vertical) {
+  c.fillStyle = dark ? '#1b1f2e' : '#fbf6ec'; c.fillRect(0, 0, w, h);
+  c.fillStyle = dark ? 'rgba(255,255,255,.08)' : 'rgba(80,60,40,.12)';
+  for (let y = 8; y < h; y += 14) for (let x = 8; x < w; x += 14) c.fillRect(x, y, 1.5, 1.5);
+  const card = (x, y, cw, ch, tape) => {
+    rr(c, x - cw / 2, y - ch / 2, cw, ch, 5); c.fillStyle = dark ? '#2b3147' : '#fff'; c.fill();
+    c.strokeStyle = dark ? 'rgba(255,255,255,.12)' : 'rgba(80,60,40,.12)'; c.lineWidth = 1; c.stroke();
+    c.fillStyle = TAPES[tape][0]; c.fillRect(x - cw / 2 + 6, y - ch / 2 - 3, cw * 0.3, 6);
+    c.fillStyle = dark ? 'rgba(255,255,255,.45)' : 'rgba(60,45,35,.35)';
+    c.fillRect(x - cw / 2 + 8, y - 3, cw * 0.6, 3); c.fillRect(x - cw / 2 + 8, y + 5, cw * 0.4, 3);
+  };
+  c.strokeStyle = dark ? '#8ea2ff' : '#c9b79b'; c.lineWidth = 2;
+  const n = 4, mains = [];
+  for (let i = 0; i < n; i++) mains.push(vertical ? [w * 0.32, h * (0.14 + i * 0.24)] : [w * (0.14 + i * 0.24), h * 0.5]);
+  const cw = vertical ? w * 0.42 : w * 0.17, ch = vertical ? h * 0.1 : h * 0.16;
+  c.beginPath(); mains.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+  const tapes = ['mint', 'sakura', 'check', 'mint', 'fog'];
+  mains.forEach(([x, y], i) => {
+    if (i === 3) return;
+    const bx = vertical ? x + w * 0.38 : x + w * 0.05, by = vertical ? y : y + (i % 2 ? h * 0.3 : -h * 0.3);
+    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(vertical ? bx : x, vertical ? y : by, bx - (vertical ? cw * 0.35 : cw * 0.5), by); c.stroke();
+    card(bx, by, cw * 0.8, ch * 0.9, tapes[i]);
+  });
+  mains.forEach(([x, y]) => card(x, y, cw, ch, 'honey'));
+}
+function gradSphere(top, bot, neb) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, toneMapped: false,
+    uniforms: { uTop: { value: lin(top) }, uBot: { value: lin(bot) }, uNeb: { value: neb || 0 } },
+    vertexShader: DIR_V,
+    fragmentShader: `uniform vec3 uTop,uBot; uniform float uNeb; varying vec3 vD; ${NOISE}
+void main(){vec3 d=normalize(vD);vec3 col=mix(uBot,uTop,smoothstep(-0.4,0.7,d.y));
+col+=vec3(0.05,0.025,0.09)*smoothstep(0.45,0.8,fbm(d.xy*2.5+d.z))*uNeb;${OUT}}`
+  }));
+  m.renderOrder = -1;
+  return m;
+}
+function mkScene(top, bot, neb) { const s = new THREE.Scene(); s.add(gradSphere(top, bot, neb)); return s; }
+function stars(n, r, color, size, op) {
+  const p = [];
+  for (let i = 0; i < n; i++) {
+    const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, q = Math.sqrt(1 - u * u);
+    p.push(Math.cos(a) * q * r, u * r, Math.sin(a) * q * r);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ color, size, transparent: true, opacity: op, toneMapped: false, depthWrite: false }));
+}
+// 会闪的光点：萤火虫、灰尘
+function glowPoints(n, box, color, speed, size) {
+  const p = [], s = [];
+  for (let i = 0; i < n; i++) {
+    p.push((Math.random() - .5) * box[0], (Math.random() - .5) * box[1], (Math.random() - .5) * box[2]);
+    s.push(Math.random(), Math.random(), Math.random());
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  g.setAttribute('aSeed', new THREE.Float32BufferAttribute(s, 3));
+  const u = { uT: { value: 0 }, uPix: { value: PR * size }, uC: { value: lin(color) }, uS: { value: speed } };
+  const pts = new THREE.Points(g, new THREE.ShaderMaterial({
+    uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    vertexShader: `attribute vec3 aSeed; uniform float uT,uPix,uS; varying float vA;
+void main(){vec3 p=position;float t=uT*uS;
+p.x+=sin(t*0.3*(aSeed.x+.5)+aSeed.y*6.)*0.6;p.y+=sin(t*0.4*(aSeed.y+.5)+aSeed.z*6.)*0.4;p.z+=cos(t*0.25*(aSeed.z+.5)+aSeed.x*6.)*0.5;
+vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+vA=pow(0.5+0.5*sin(uT*(1.+aSeed.x*2.)+aSeed.y*20.),3.);
+gl_PointSize=uPix*(0.5+aSeed.z)*40./-mv.z;}`,
+    fragmentShader: `uniform vec3 uC; varying float vA;
+void main(){float d=length(gl_PointCoord-.5);float g=exp(-d*d*26.);vec3 col=uC*g*vA*1.6;${OUT}}`
+  }));
+  pts.userData.u = u;
+  return pts;
+}
+function lights(scene, sky, ground, hi, dirCol, di, pos) {
+  scene.add(new THREE.HemisphereLight(sky, ground, hi));
+  const d = new THREE.DirectionalLight(dirCol, di); d.position.copy(pos); scene.add(d);
+}
+
+/* ---------- 麻薯（第 13、14 页） ---------- */
+const MOCHI_GEO = new THREE.SphereGeometry(1, 96, 64);
+const MOCHI_V = `
+uniform float uSq,uJig,uTime;
+varying vec3 vN; varying vec3 vW; varying vec3 vO;
+void main(){
+ vec3 p=position; vO=position;
+ float b=-0.78;
+ p.y=mix(p.y,b+(p.y-b)*0.18,1.-smoothstep(b-0.22,b+0.12,p.y));
+ p+=normal*uJig*sin(p.y*7.+uTime*22.)*0.07;
+ float sy=1.+uSq, sx=1./sqrt(sy);
+ p.y=(p.y-b)*sy+b; p.xz*=sx;
+ vec3 n=normalize(vec3(normal.x/sx,normal.y/sy,normal.z/sx));
+ vN=normalize(mat3(modelMatrix)*n);
+ vec4 w=modelMatrix*vec4(p,1.); vW=w.xyz;
+ gl_Position=projectionMatrix*viewMatrix*w;
+}`;
+const MOCHI_F = `
+uniform vec3 uL; uniform float uBlink;
+varying vec3 vN; varying vec3 vW; varying vec3 vO;
+float spot(vec3 u,vec3 e,float r,float sy){vec3 dv=u-e;return 1.-smoothstep(r*0.8,r,length(vec2(dv.x,dv.y/sy)));}
+void main(){
+ vec3 N=normalize(vN),V=normalize(cameraPosition-vW),L=normalize(uL);
+ float w=clamp((dot(N,L)+0.55)/1.55,0.,1.);
+ vec3 col=vec3(1.,0.95,0.9)*mix(vec3(0.82,0.6,0.62),vec3(1.),w);
+ col+=vec3(1.,0.62,0.68)*pow(1.-max(dot(N,V),0.),2.6)*0.32;
+ col+=vec3(pow(max(dot(reflect(-L,N),V),0.),36.)*0.22);
+ col*=mix(0.72,1.,smoothstep(-0.85,-0.35,vO.y));
+ vec3 u=normalize(vO);
+ float bl=spot(u,normalize(vec3(-0.5,-0.1,0.86)),0.16,1.)+spot(u,normalize(vec3(0.5,-0.1,0.86)),0.16,1.);
+ col=mix(col,vec3(1.,0.55,0.6),clamp(bl,0.,1.)*0.45);
+ vec3 e1=normalize(vec3(-0.27,0.1,0.96)),e2=normalize(vec3(0.27,0.1,0.96));
+ col=mix(col,vec3(0.09,0.06,0.07),clamp(spot(u,e1,0.075,uBlink)+spot(u,e2,0.075,uBlink),0.,1.));
+ float hl=spot(u,e1+vec3(0.025,0.03,0.),0.024,1.)+spot(u,e2+vec3(0.025,0.03,0.),0.024,1.);
+ col=mix(col,vec3(1.),clamp(hl,0.,1.)*step(0.5,uBlink));
+ vec3 mv=u-normalize(vec3(0.,-0.05,1.));
+ float line=1.-smoothstep(0.006,0.012,abs(length(mv.xy)-0.045));
+ col=mix(col,vec3(0.3,0.13,0.16),line*step(mv.y,-0.012));
+ ${OUT}
+}`;
+function makeMochi() {
+  const u = { uSq: { value: 0 }, uJig: { value: 0 }, uTime: { value: 0 }, uBlink: { value: 1 }, uL: { value: V3(-0.5, 0.9, 0.6) } };
+  const mesh = new THREE.Mesh(MOCHI_GEO, new THREE.ShaderMaterial({ uniforms: u, toneMapped: false, vertexShader: MOCHI_V, fragmentShader: MOCHI_F }));
+  return { mesh, u, jig: 0 };
+}
+// 一次跳跃：p∈[0,1)，返回离地高度比例 y、空中进度 q、压扁量 s
+function hop(p) {
+  if (p < 0.25) return { y: 0, q: 0, s: -0.15 * eOut(p / 0.25) };
+  if (p < 0.7) { const q = (p - 0.25) / 0.45; return { y: 4 * q * (1 - q), q, s: 0.1 * Math.abs(1 - 2 * q) }; }
+  const q = (p - 0.7) / 0.3; return { y: 0, q: 1, s: -0.22 * Math.exp(-q * 5) * Math.cos(q * 14) };
+}
+function tickMochi(m, t, dt, s) {
+  m.jig *= Math.exp(-dt * 3);
+  m.u.uSq.value = s; m.u.uJig.value = m.jig; m.u.uTime.value = t;
+  m.u.uBlink.value = (t % 3.3) < 0.12 ? 0.12 : 1;
+}
+
+/* ================= 第 1 页：黄昏的海和纸船 ================= */
+const SUN = V3(0, 0.055, -1).normalize();
+const CX = 0, CZ = 6.5;
+const WAVES = [[0.15, 1, 0.2, 9.5], [-0.55, 0.8, 0.11, 5.6], [0.7, 0.7, 0.07, 3.8], [-0.2, 1, 0.045, 2.3], [0.9, 0.35, 0.03, 1.4]]
+  .map(([x, z, a, l]) => { const n = Math.hypot(x, z), k = 2 * Math.PI / l; return { dx: x / n, dz: z / n, a, l, k, w: Math.sqrt(9.8 * k) * 0.75 }; });
+// 和着色器里一模一样的海面高度：船和浪永远对得上
+function seaH(x, z, t) {
+  const dist = Math.hypot(x - CX, z - CZ);
+  let h = 0;
+  for (const w of WAVES) h += w.a * cl(1 - dist / (w.l * 30)) * Math.sin(w.k * (w.dx * x + w.dz * z) - w.w * t);
+  return h;
+}
+function floatBoat(x, z, yaw, t) {
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw); // 船头方向
+  const rx = Math.cos(yaw), rz = -Math.sin(yaw);  // 右舷方向
+  const HL = 0.8, HW = 0.25;
+  const h = (px, pz) => seaH(px, pz, t);
+  const bow = h(x + fx * HL, z + fz * HL), stern = h(x - fx * HL, z - fz * HL);
+  const right = h(x + rx * HW, z + rz * HW), left = h(x - rx * HW, z - rz * HW);
+  return {
+    y: (bow + stern) * 0.35 + (left + right) * 0.15,
+    pitch: Math.atan2(bow - stern, 2 * HL) * 0.85,
+    roll: Math.atan2(right - left, 2 * HW) * 0.7
+  };
+}
+const SKY_FN = `
+uniform vec3 uSun; uniform float uTime;
+${NOISE}
+vec3 sky(vec3 d,float cl){
+ float y=max(d.y,0.);
+ vec3 c=mix(vec3(1.05,0.46,0.18),vec3(0.42,0.2,0.24),smoothstep(0.,0.1,y));
+ c=mix(c,vec3(0.035,0.05,0.13),smoothstep(0.06,0.55,y));
+ float s=max(dot(d,uSun),0.);
+ c+=vec3(1.,0.55,0.25)*(pow(s,5.)*0.45+pow(s,48.)*1.1);
+ c+=vec3(1.,0.86,0.62)*smoothstep(0.99955,0.9998,s)*22.;
+ if(cl>0.5&&d.y>0.004){
+  vec2 uv=d.xz/(d.y+0.1)*0.55+vec2(uTime*0.006,uTime*0.002);
+  float n=fbm(uv*1.4)*0.7+fbm(uv*5.+3.)*0.3;
+  float cov=smoothstep(0.46,0.74,n)*smoothstep(0.004,0.06,d.y)*(1.-smoothstep(0.55,0.95,d.y)*0.6);
+  vec3 cc=mix(vec3(0.11,0.07,0.1),vec3(1.25,0.58,0.26),clamp(pow(s,3.)*1.1+0.06,0.,1.));
+  cc+=vec3(1.,0.6,0.3)*pow(s,14.)*(1.-smoothstep(0.46,0.9,n))*2.5;
+  c=mix(c,cc,cov*0.94);
+ }
+ return c;
+}`;
+function polarGrid(rings, segs) {
+  const pos = [], idx = [];
+  for (let j = 0; j <= rings; j++) {
+    const r = 2 * (Math.pow(1.035, j) - 1);
+    for (let i = 0; i <= segs; i++) { const a = i / segs * Math.PI * 2; pos.push(Math.cos(a) * r, 0, Math.sin(a) * r); }
+  }
+  for (let j = 0; j < rings; j++) for (let i = 0; i < segs; i++) {
+    const a = j * (segs + 1) + i, b = a + segs + 1;
+    idx.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  return g;
+}
+function paperBoat() {
+  const P = {
+    K1: [0, 0, -0.45], K2: [0, 0, 0.45], B: [0, 0.42, -0.9], S: [0, 0.42, 0.9],
+    L1: [-0.25, 0.3, -0.45], L2: [-0.25, 0.3, 0.45], R1: [0.25, 0.3, -0.45], R2: [0.25, 0.3, 0.45],
+    a1: [-0.1, 0.31, -0.48], a2: [-0.1, 0.31, 0.48], b1: [0.1, 0.31, -0.48], b2: [0.1, 0.31, 0.48], A: [0, 1.02, 0.02]
+  };
+  const T = ['K1 K2 L2', 'K1 L2 L1', 'K1 L1 B', 'K2 S L2', 'K1 R2 K2', 'K1 R1 R2', 'K1 B R1', 'K2 R2 S',
+    'L1 L2 a2', 'L1 a2 a1', 'R1 b2 R2', 'R1 b1 b2', 'a1 a2 A', 'b1 A b2', 'a1 A b1', 'a2 b2 A'];
+  const pos = [];
+  T.forEach(t => t.split(' ').forEach(k => pos.push(...P[k])));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf1ebe0, roughness: 0.85, metalness: 0, flatShading: true, side: THREE.DoubleSide }));
+}
+const S_SEA = (() => {
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 9000);
+  const uT = { value: 0 }, uSun = { value: SUN };
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 48, 24), new THREE.ShaderMaterial({
+    uniforms: { uSun, uTime: uT }, vertexShader: DIR_V, side: THREE.BackSide, depthWrite: false,
+    fragmentShader: `${SKY_FN}\nvarying vec3 vD;void main(){vec3 col=sky(normalize(vD),1.);${OUT}}`
+  }));
+  sky.renderOrder = -1; scene.add(sky);
+  const WGL = WAVES.map(w => `wv(p,vec2(${w.dx.toFixed(5)},${w.dz.toFixed(5)}),${w.a.toFixed(4)},${w.k.toFixed(5)},${w.w.toFixed(5)},${w.l.toFixed(3)},dist,h,g);`).join('\n');
+  const ocean = new THREE.Mesh(polarGrid(230, 256), new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    uniforms: { uTime: uT, uSun, uC: { value: new THREE.Vector2(CX, CZ) } },
+    vertexShader: `
+uniform float uTime; uniform vec2 uC;
+varying vec3 vW; varying vec3 vN; varying float vH;
+void wv(vec2 p,vec2 d,float a,float k,float w,float l,float dist,inout float h,inout vec2 g){
+ float fade=clamp(1.-dist/(l*30.),0.,1.);
+ float f=k*dot(d,p)-w*uTime;
+ h+=a*fade*sin(f); g+=a*fade*k*d*cos(f);
+}
+void main(){
+ vec4 wp=modelMatrix*vec4(position,1.);
+ vec2 p=wp.xz; float dist=length(p-uC);
+ float h=0.; vec2 g=vec2(0.);
+ ${WGL}
+ wp.y=h; vW=wp.xyz; vH=h; vN=normalize(vec3(-g.x,1.,-g.y));
+ gl_Position=projectionMatrix*viewMatrix*wp;
+}`,
+    fragmentShader: `
+${SKY_FN}
+varying vec3 vW; varying vec3 vN; varying float vH;
+void main(){
+ vec3 V=normalize(cameraPosition-vW);
+ float dist=length(cameraPosition-vW);
+ vec3 N=normalize(vN);
+ float det=exp(-dist*0.035);
+ if(det>0.02){
+  vec2 q=vW.xz*1.1+uTime*vec2(0.04,0.16); float e=0.06;
+  float n0=fbm(q),nx=fbm(q+vec2(e,0.)),nz=fbm(q+vec2(0.,e));
+  N=normalize(N+vec3(-(nx-n0)/e,0.,-(nz-n0)/e)*0.12*det);
+ }
+ float F=0.02+0.98*pow(1.-max(dot(N,V),0.),5.);
+ vec3 R=reflect(-V,N); R.y=abs(R.y);
+ vec3 vd=-V;
+ float tw=max(dot(vd,uSun),0.);
+ vec3 body=vec3(0.006,0.03,0.045)+vec3(0.03,0.12,0.11)*smoothstep(-0.1,0.35,vH)*(0.25+pow(tw,3.)*0.9);
+ vec3 col=mix(body,sky(R,1.),F);
+ float sp=max(dot(R,uSun),0.);
+ col+=vec3(1.,0.72,0.42)*(pow(sp,1200.)*40.+pow(sp,120.)*1.6+pow(sp,20.)*0.15);
+ col=mix(col,sky(normalize(vec3(vd.x,0.002,vd.z)),0.),1.-exp(-dist*0.004));
+ ${OUT}
+}`
+  }));
+  ocean.position.set(CX, 0, CZ); ocean.frustumCulled = false; scene.add(ocean);
+  const boat = paperBoat(); boat.scale.setScalar(0.85); boat.rotation.order = 'YXZ'; scene.add(boat);
+  lights(scene, 0x8d7fa6, 0x0d2a33, 1.1, 0xffb27a, 2.0, SUN.clone().multiplyScalar(50));
+  const fill = new THREE.DirectionalLight(0xffd2b0, 0.55); fill.position.set(-4, 3, 8); scene.add(fill);
+  let BX = 1.35;
+  return {
+    scene, cam, exposure: 0.78, vol: 0.9,
+    resize(a) { cam.aspect = a; cam.fov = a < 1 ? 64 : 50; cam.updateProjectionMatrix(); BX = a < 1 ? 0.3 : 1.35; },
+    update(t) {
+      uT.value = t;
+      const x = BX + Math.sin(t * 0.13) * 0.3, z = 1.9 - 0.12 * t, yaw = 0.35 + Math.sin(t * 0.21) * 0.12;
+      const f = floatBoat(x, z, yaw, t);
+      boat.position.set(x, f.y - 0.03, z);
+      boat.rotation.set(f.pitch, yaw, f.roll);
+      cam.position.set(mouse.x * 0.25, 1.35 + Math.sin(t * 0.5) * 0.06 - mouse.y * 0.1, CZ);
+      cam.lookAt(0.3 + mouse.x * 0.2, 0.95, -30);
+      sky.position.copy(cam.position);
+    }
+  };
+})();
+
+/* ================= 第 2 页：卡片长成思维导图 ================= */
+function edgeMesh(color) {
+  return new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: lin(color || '#aebcff'), transparent: true, opacity: .85, toneMapped: false }));
+}
+function setEdge(m, a, k, b, seg) {
+  m.geometry.dispose();
+  m.geometry = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, k, b), seg || 32, 0.024, 6, false);
+}
+const S_GROW = (() => {
+  const scene = mkScene('#151a3a', '#05070f', 1);
+  const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+  const st = stars(1800, 120, 0xcfd8ff, 0.5, 0.8); scene.add(st);
+  const nodes = [];
+  let z1 = 12.5, span = 0;
+  return {
+    scene, cam, exposure: 1, vol: 0.12,
+    build() {
+      const byId = {};
+      MAP.forEach((n, i) => {
+        const c = cardTex(n);
+        const mesh = texPlane(c.tex, c.w, c.h, { opacity: 0 });
+        mesh.position.set(n.x, n.y, n.main ? 0 : -0.3); scene.add(mesh);
+        const o = { n, i, mesh, c }; byId[n.id] = o;
+        if (n.p) {
+          const p = byId[n.p]; let a, b, k;
+          if (n.main) { a = V3(p.n.x + p.c.hw, p.n.y, -0.05); b = V3(n.x - c.hw, n.y, -0.05); k = a.clone().lerp(b, .5); }
+          else { a = V3(p.n.x, p.n.y + Math.sign(n.y) * p.c.hh, -0.1); b = V3(n.x - c.hw, n.y, -0.1); k = V3(a.x, b.y, -0.1); }
+          o.edge = edgeMesh(); setEdge(o.edge, a, k, b, 48); o.edge.geometry.setDrawRange(0, 0); scene.add(o.edge);
+        }
+        nodes.push(o);
+      });
+    },
+    resize(a) {
+      cam.aspect = a; cam.updateProjectionMatrix();
+      const tanH = Math.tan(cam.fov * Math.PI / 360);
+      z1 = cl(18.5 / (2 * tanH * a), 9, 16);
+      span = Math.max(0, (18.5 - 2 * z1 * tanH * a) / 2);
+    },
+    update(t) {
+      for (const o of nodes) {
+        const k = cl((t - o.n.t) / 0.7);
+        o.mesh.material.opacity = k;
+        o.mesh.scale.setScalar(0.86 + 0.14 * eBack(k));
+        o.mesh.position.y = o.n.y - (1 - eOut(k)) * 0.3 + Math.sin(t * 0.7 + o.i) * 0.035;
+        if (o.edge) o.edge.geometry.setDrawRange(0, Math.round(cl((t - o.n.t + 0.5) / 0.5) * 48) * 36);
+      }
+      const u = eInOut(cl(t / 7));
+      const x = lerp(-4.5, 1.0, u) + Math.sin(Math.max(0, t - 7) * 0.25) * span;
+      cam.position.set(x + mouse.x * 0.5, 1.6 - mouse.y * 0.35, lerp(7, z1, u));
+      cam.lookAt(x, 1.0, 0);
+      st.rotation.y = t * 0.004;
+    }
+  };
+})();
+
+/* ================= 第 3 页：横版 ⇄ 竖版 ================= */
+const S_LAYOUT = (() => {
+  const scene = mkScene('#1a1838', '#06060f', 1);
+  const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+  scene.add(stars(1400, 120, 0xd8d0ff, 0.5, 0.7));
+  const VERT = { m0: [0, 0], m1: [0, -2.4], m2: [0, -4.8], m3: [0, -7.2], b0: [-3.6, 0], b1: [3.6, 0], b2: [-3.6, -2.4], n0: [-3.6, -4.8], b3: [3.6, -4.8], b4: [-3.6, -7.2] };
+  const items = []; const byId = {};
+  let aspect = 1.78;
+  return {
+    scene, cam, exposure: 1, vol: 0.12,
+    build() {
+      MAP.forEach((n, i) => {
+        const c = cardTex(n);
+        const mesh = texPlane(c.tex, c.w, c.h, { opacity: 0 }); scene.add(mesh);
+        const o = { n, i, c, mesh, pos: new THREE.Vector2() };
+        if (n.p) { o.edge = edgeMesh('#c3b8ff'); scene.add(o.edge); }
+        items.push(o); byId[n.id] = o;
+      });
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    update(t) {
+      const p = (t + 1.5) % 9;
+      const u = p < 3 ? 0 : p < 4.5 ? eInOut((p - 3) / 1.5) : p < 7.5 ? 1 : 1 - eInOut((p - 7.5) / 1.5);
+      const VX = 3.2;
+      for (const o of items) {
+        const v = VERT[o.n.id];
+        o.pos.set(lerp(o.n.x, v[0] + VX, u), lerp(o.n.y, v[1], u));
+        o.mesh.position.set(o.pos.x, o.pos.y, o.n.main ? 0 : -0.2);
+        o.mesh.material.opacity = cl((t - o.i * 0.08) / 0.6);
+      }
+      for (const o of items) {
+        if (!o.edge) continue;
+        const p = byId[o.n.p], P = p.pos, C = o.pos, z = -0.1;
+        let aH, kH, bH, aV, kV, bV;
+        if (o.n.main) {
+          aH = V3(P.x + p.c.hw, P.y, z); bH = V3(C.x - o.c.hw, C.y, z); kH = aH.clone().lerp(bH, .5);
+          aV = V3(P.x, P.y - p.c.hh, z); bV = V3(C.x, C.y + o.c.hh, z); kV = aV.clone().lerp(bV, .5);
+        } else {
+          aH = V3(P.x, P.y + Math.sign(o.n.y) * p.c.hh, z); bH = V3(C.x - o.c.hw, C.y, z); kH = V3(aH.x, bH.y, z);
+          const s = Math.sign(VERT[o.n.id][0]);
+          aV = V3(P.x + s * p.c.hw, P.y, z); bV = V3(C.x - s * o.c.hw, C.y, z); kV = aV.clone().lerp(bV, .5);
+        }
+        setEdge(o.edge, aH.lerp(aV, u), kH.lerp(kV, u), bH.lerp(bV, u));
+        o.edge.material.opacity = 0.85 * cl((t - 0.8) / 0.6);
+      }
+      const zH = cl(18.5 / (2 * 0.4142 * aspect), 9, 22), zV = fitZ(15.5, aspect);
+      cam.position.set(lerp(1.15, 0.6, u) + mouse.x * 0.4, lerp(1.6, -1.6, u) - mouse.y * 0.3, lerp(zH, zV, u));
+      cam.lookAt(lerp(1.15, 0.6, u), lerp(1.0, -2.6, u), 0);
+    }
+  };
+})();
+
+/* ================= 第 4 页：公式隧道 ================= */
+function formulaTex(str, glow) {
+  const F = 96, segs = [];
+  str.replace(/([\^_])\{([^}]*)\}|([^\^_]+)/g, (m, k, s, plain) => { segs.push(plain ? { t: plain, k: '' } : { t: s, k }); return m; });
+  const font = sz => `italic 400 ${sz}px ${MATH}`;
+  const cv = document.createElement('canvas'), c = cv.getContext('2d');
+  let w = 0;
+  for (const s of segs) { c.font = font(s.k ? F * 0.6 : F); s.w = c.measureText(s.t).width; w += s.w; }
+  const pad = 60; cv.width = Math.ceil(w + pad * 2); cv.height = 200;
+  c.shadowColor = glow; c.shadowBlur = 26; c.fillStyle = '#f6f2e9';
+  for (let pass = 0; pass < 2; pass++) {
+    let x = pad;
+    for (const s of segs) {
+      c.font = font(s.k ? F * 0.6 : F);
+      c.fillText(s.t, x, 124 + (s.k === '^' ? -F * 0.42 : s.k === '_' ? F * 0.22 : 0));
+      x += s.w;
+    }
+  }
+  return { tex: canvasTex(cv), w: cv.width / 200, h: 1 };
+}
+const S_MATH = (() => {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#04070d');
+  scene.fog = new THREE.FogExp2(lin('#04070d'), 0.03);
+  const cam = new THREE.PerspectiveCamera(55, 1, 0.1, 400);
+  const LEN = 140, cards = [];
+  const dp = [];
+  for (let i = 0; i < 1600; i++) dp.push((Math.random() - .5) * 26, (Math.random() - .5) * 16, -Math.random() * LEN);
+  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.Float32BufferAttribute(dp, 3));
+  const dm = new THREE.PointsMaterial({ color: lin('#9fd8ff'), size: 0.05, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const dA = new THREE.Points(dg, dm), dB = new THREE.Points(dg, dm); scene.add(dA, dB);
+  return {
+    scene, cam, exposure: 1, vol: 0.25,
+    build() {
+      const N = 40, texs = FORMULAS.map((f, i) => formulaTex(f, i % 3 === 1 ? '#ffb35c' : '#5cc8ff'));
+      let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+      for (let i = 0; i < N; i++) {
+        const f = texs[i % texs.length], a = rnd() * Math.PI * 2, r = 2.4 + rnd() * 3.4;
+        const m = texPlane(f.tex, f.w, f.h, { blending: THREE.AdditiveBlending, fog: true });
+        m.position.set(Math.cos(a) * r * 1.5, Math.sin(a) * r * 0.75, -6 - i * (LEN / N));
+        m.rotation.y = -m.position.x * 0.05; m.scale.setScalar(0.8 + rnd() * 0.7);
+        scene.add(m); cards.push(m);
+      }
+    },
+    resize(a) { cam.aspect = a; cam.fov = a < 1 ? 72 : 55; cam.updateProjectionMatrix(); },
+    enter() { cards.forEach((m, i) => { m.position.z = -6 - i * (LEN / cards.length); }); },
+    update(t) {
+      cam.position.set(Math.sin(t * 0.3) * 0.4 + mouse.x * 0.6, Math.cos(t * 0.23) * 0.3 - mouse.y * 0.4, -t * 4.2);
+      cam.rotation.set(0, 0, Math.sin(t * 0.2) * 0.05);
+      for (const m of cards) {
+        if (m.position.z > cam.position.z + 1) m.position.z -= LEN;
+        m.material.opacity = cl((cam.position.z - m.position.z - 1.5) / 5);
+      }
+      const base = Math.floor(cam.position.z / LEN) * LEN;
+      dA.position.z = base + LEN; dB.position.z = base;
+    }
+  };
+})();
+
+/* ================= 第 5 页：自带模型绕着麻薯转 ================= */
+const S_MODELS = (() => {
+  const scene = mkScene('#14203d', '#04060d', 1);
+  const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+  scene.add(stars(1600, 120, 0xdfe6ff, 0.5, 0.8));
+  const hub = new THREE.Group(); hub.rotation.x = 0.32; scene.add(hub);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('rgba(255,236,210,.9)', 'rgba(255,170,120,.25)'), blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  glow.scale.set(7, 7, 1); hub.add(glow);
+  const m = makeMochi(); m.mesh.scale.setScalar(0.95); m.u.uL.value.set(-0.3, 0.6, 1); hub.add(m.mesh);
+  const RINGS = [[3.3, 2.3], [4.9, 3.3], [6.4, 4.3]];
+  RINGS.forEach(([rx, rz]) => {
+    const pts = []; for (let i = 0; i <= 128; i++) { const a = i / 128 * Math.PI * 2; pts.push(V3(Math.cos(a) * rx, 0, Math.sin(a) * rz)); }
+    hub.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: lin('#9fb0ff'), transparent: true, opacity: .28, toneMapped: false })));
+  });
+  const chips = [];
+  let aspect = 1.78;
+  return {
+    scene, cam, exposure: 1, vol: 0.12,
+    build() {
+      MODELS.forEach(([t, s, c], i) => {
+        const sp = chipSprite(t, s, c); sp.scale.multiplyScalar(1.15);
+        hub.add(sp); chips.push({ sp, ring: RINGS[i >> 1], ph: (i % 2) * Math.PI + (i >> 1) * 1.1, sp0: 0.16 - (i >> 1) * 0.035 });
+      });
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    update(t, dt) {
+      const land = aspect >= 1;
+      hub.position.set(land ? 2.6 : 0, land ? -1.4 : -2.2, 0);
+      m.mesh.position.set(0, -0.15 + Math.sin(t * 1.2) * 0.12, 0);
+      m.mesh.rotation.y = Math.sin(t * 0.4) * 0.3;
+      tickMochi(m, t, dt, Math.sin(t * 2.4) * 0.04);
+      for (const c of chips) {
+        const a = c.ph + t * c.sp0;
+        c.sp.position.set(Math.cos(a) * c.ring[0], 0.2, Math.sin(a) * c.ring[1]);
+        c.sp.material.opacity = cl(t / 1.2) * (0.55 + 0.45 * (Math.sin(a) * 0.5 + 0.5));
+      }
+      cam.position.set(mouse.x * 0.6, 1.8 - mouse.y * 0.4, fitZ(15, aspect));
+      cam.lookAt(0, -0.2, 0);
+    },
+    poke() { m.jig = 1; }, mochi: m.mesh
+  };
+})();
+
+/* ================= 第 6 页：语音和拍照 ================= */
+const S_VOICE = (() => {
+  const scene = mkScene('#2a1430', '#0b0610', 0.6);
+  const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+  const N = 46, bars = new THREE.InstancedMesh(new THREE.BoxGeometry(0.11, 1, 0.11), new THREE.MeshBasicMaterial({ toneMapped: false }), N);
+  const col = new THREE.Color(), mtx = new THREE.Matrix4();
+  for (let i = 0; i < N; i++) bars.setColorAt(i, col.copy(lin('#f28bb0')).lerp(lin('#ffc46b'), i / (N - 1)));
+  scene.add(bars);
+  const say = '这道题为什么要换元？';
+  let tr, trMesh, photo, scan, scanGlow, corners, aspect = 1.78, shown = -1;
+  const g = new THREE.Group(); scene.add(g);
+  return {
+    scene, cam, exposure: 1, vol: 0.12,
+    build() {
+      tr = drawTex(940, 120, (c, w, h, n = 0, caret = true) => {
+        rr(c, 6, 10, w - 12, h - 20, 50); c.fillStyle = 'rgba(255,248,240,.95)'; c.fill();
+        c.fillStyle = '#d9476a'; rr(c, 34, 36, 22, 36, 11); c.fill();
+        c.strokeStyle = '#d9476a'; c.lineWidth = 4; c.beginPath(); c.arc(45, 62, 18, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+        c.fillRect(43, 80, 4, 10);
+        c.fillStyle = '#2b1f22'; c.font = `500 44px ${SANS}`;
+        const s = [...say].slice(0, n).join('');
+        c.fillText(s, 96, 76);
+        if (caret) { const w2 = c.measureText(s).width; c.fillStyle = '#d9476a'; c.fillRect(100 + w2, 40, 3, 46); }
+      });
+      trMesh = texPlane(tr, 940 / 150, 120 / 150); g.add(trMesh);
+      const ph = drawTex(720, 540, c => {
+        c.fillStyle = '#fbf8f0'; c.fillRect(0, 0, 720, 540);
+        c.strokeStyle = 'rgba(90,120,170,.18)'; c.lineWidth = 1;
+        for (let y = 60; y < 540; y += 34) { c.beginPath(); c.moveTo(0, y); c.lineTo(720, y); c.stroke(); }
+        c.fillStyle = '#2c2a2e'; c.font = `700 34px ${SANS}`; c.fillText('例 3  计算定积分', 48, 92);
+        c.font = `italic 64px ${MATH}`; c.fillText('∫', 60, 210); c.font = `italic 30px ${MATH}`; c.fillText('1', 96, 150); c.fillText('0', 84, 226);
+        c.font = `italic 56px ${MATH}`; c.fillText('x² dx', 124, 200);
+        c.strokeStyle = '#3e5aa8'; c.lineWidth = 2;
+        const ox = 430, oy = 420; c.beginPath(); c.moveTo(ox - 20, oy); c.lineTo(ox + 240, oy); c.moveTo(ox, oy + 20); c.lineTo(ox, oy - 260); c.stroke();
+        c.strokeStyle = '#d9476a'; c.lineWidth = 4; c.beginPath();
+        for (let i = 0; i <= 40; i++) { const x = i / 40; const px = ox + x * 200, py = oy - x * x * 220; i ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke();
+        c.fillStyle = 'rgba(217,71,106,.16)'; c.beginPath(); c.moveTo(ox, oy);
+        for (let i = 0; i <= 40; i++) { const x = i / 40; c.lineTo(ox + x * 200, oy - x * x * 220); } c.lineTo(ox + 200, oy); c.fill();
+        c.strokeStyle = 'rgba(60,60,70,.55)'; c.lineWidth = 2.5; c.beginPath();
+        c.moveTo(60, 300); c.bezierCurveTo(120, 280, 180, 330, 250, 300); c.bezierCurveTo(300, 285, 330, 320, 360, 305); c.stroke();
+        c.beginPath(); c.moveTo(60, 360); c.bezierCurveTo(140, 340, 200, 380, 300, 355); c.stroke();
+      });
+      photo = texPlane(ph, 4.6, 3.45); photo.material.depthWrite = true; g.add(photo);
+      const cn = drawTex(440, 340, c => {
+        c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 5; const L = 46;
+        [[8, 8, 1, 1], [432, 8, -1, 1], [8, 332, 1, -1], [432, 332, -1, -1]].forEach(([x, y, sx, sy]) => { c.beginPath(); c.moveTo(x, y + sy * L); c.lineTo(x, y); c.lineTo(x + sx * L, y); c.stroke(); });
+      });
+      corners = texPlane(cn, 5.05, 3.9); g.add(corners);
+      scan = new THREE.Mesh(new THREE.PlaneGeometry(4.7, 0.035), new THREE.MeshBasicMaterial({ color: lin('#7fe3ff'), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
+      scanGlow = texPlane(drawTex(64, 64, c => { const gr = c.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(127,227,255,0)'); gr.addColorStop(1, 'rgba(127,227,255,.35)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); }, 1), 4.0, 0.7, { blending: THREE.AdditiveBlending });
+      g.add(scan, scanGlow);
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    enter() { shown = -1; },
+    update(t) {
+      const land = aspect >= 1;
+      const x0 = land ? -7.2 : -3.6, x1 = land ? -0.9 : 3.6, by = land ? -1.9 : -0.6;
+      const cyc = t % 7, talk = cyc < 4.2;
+      for (let i = 0; i < N; i++) {
+        const k = i / (N - 1), env = Math.exp(-Math.pow((k - 0.5) * 2.2, 2));
+        const syl = talk ? Math.pow(Math.max(0, Math.sin(t * 5.3 + Math.sin(t * 1.7))), 0.6) : 0;
+        const h = 0.12 + 2.3 * env * syl * (0.35 + 0.65 * Math.abs(Math.sin(i * 0.73 + t * 9.1)));
+        mtx.makeScale(1, h, 1); mtx.setPosition(lerp(x0, x1, k), by, 0); bars.setMatrixAt(i, mtx);
+      }
+      bars.instanceMatrix.needsUpdate = true;
+      const n = Math.min(say.length, Math.floor(cyc / 0.38));
+      const caret = (t % 1) < 0.6;
+      const key = n * 2 + (caret ? 1 : 0);
+      if (tr && key !== shown) { shown = key; redraw(tr, n, caret); }
+      if (!photo) return;
+      trMesh.position.set(land ? (x0 + x1) / 2 : 0, land ? 0.35 : 1.2, 0);
+      const px = land ? 4.3 : 0, py = land ? -1.0 : -4.3;
+      photo.position.set(px, py + Math.sin(t * 0.8) * 0.06, 0); photo.rotation.z = 0.04;
+      corners.position.copy(photo.position); corners.position.z = 0.02; corners.rotation.z = 0.04;
+      const sy = Math.sin(t * 1.4) * 1.65;
+      scan.position.set(px, photo.position.y + sy, 0.03); scanGlow.position.set(px, photo.position.y + sy - 0.35 * Math.sign(Math.cos(t * 1.4)), 0.025);
+      scanGlow.scale.y = Math.sign(Math.cos(t * 1.4)) || 1;
+      cam.position.set(mouse.x * 0.5, -mouse.y * 0.3, fitZ(12, aspect));
+      cam.lookAt(0, -0.6, 0);
+    }
+  };
+})();
+
+/* ================= 第 7 页：和纸胶带笔记落在点阵纸上 ================= */
+const S_NOTES = (() => {
+  const scene = mkScene('#fbf7ef', '#efe5d4', 0);
+  const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 500);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.ShaderMaterial({
+    toneMapped: false, vertexShader: WORLD_V,
+    uniforms: { uP: { value: lin('#f7f0e3') }, uD: { value: lin('#cbbba2') }, uF: { value: lin('#f6efe2') } },
+    fragmentShader: `uniform vec3 uP,uD,uF; varying vec3 vW;
+void main(){vec2 g=fract(vW.xz*2.)-.5;float d=length(g);float fw=fwidth(d);
+vec3 col=mix(uD,uP,smoothstep(0.045-fw,0.045+fw,d));
+col=mix(col,uF,smoothstep(8.,30.,length(vW.xz)));${OUT}}`
+  }));
+  ground.material.extensions = { derivatives: true };
+  ground.rotation.x = -Math.PI / 2; scene.add(ground);
+  const POS = [[-1.4, -1.9, 0.12], [1.9, -2.3, -0.08], [5.0, -1.5, 0.1], [-2.6, 1.1, -0.1], [0.7, 0.8, 0.06], [3.8, 1.4, -0.12], [6.6, 0.9, 0.08]];
+  const notes = [];
+  let aspect = 1.78;
+  return {
+    scene, cam, exposure: 1, vol: 0.1,
+    build() {
+      NOTES.forEach(([tape, paper, text], i) => {
+        const W = 380, H = 300;
+        const tex = drawTex(W, H, c => {
+          c.save(); c.shadowColor = 'rgba(90,60,30,.28)'; c.shadowBlur = 18; c.shadowOffsetY = 8;
+          c.fillStyle = paper; c.fillRect(24, 30, W - 48, H - 54); c.restore();
+          c.fillStyle = 'rgba(120,100,80,.18)';
+          for (let y = 70; y < H - 30; y += 18) for (let x = 44; x < W - 30; x += 18) c.fillRect(x, y, 2, 2);
+          drawTape(c, W / 2, 34, 130, 34, (i % 2 ? 0.06 : -0.08), tape);
+          c.fillStyle = '#3a2e28'; c.font = `700 34px ${SANS}`;
+          let y = 130; for (const l of wrap(c, text, W - 110).slice(0, 3)) { c.fillText(l, 52, y); y += 48; }
+        });
+        const m = texPlane(tex, W / 128, H / 128, { side: THREE.DoubleSide, depthWrite: true, alphaTest: 0.02 });
+        scene.add(m); notes.push({ m, p: POS[i], t0: 0.3 + i * 0.42 });
+      });
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    update(t) {
+      for (const n of notes) {
+        const k = cl((t - n.t0) / 1.7), e = eOut(k), f = 1 - e;
+        const [x, z, yaw] = n.p;
+        n.m.position.set(x + f * 1.8, 0.02 + notes.indexOf(n) * 0.002 + f * 6, z - f * 1.2);
+        n.m.rotation.set(-Math.PI / 2 + Math.sin(k * 9) * 0.7 * f, Math.sin(k * 6) * 0.5 * f, yaw + f * 2.2);
+        n.m.visible = t > n.t0 - 0.05;
+      }
+      const z = fitZ(8.2, aspect);
+      cam.position.set(1.6 + mouse.x * 0.5, z * 0.95, z + 0.8);
+      cam.lookAt(1.9, 0, -0.6);
+    }
+  };
+})();
+
+/* ================= 第 8 页：左边看书，右边问 ================= */
+const S_READ = (() => {
+  const scene = mkScene('#2c1e15', '#0c0806', 0.3);
+  const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 500);
+  const dust = glowPoints(140, [16, 9, 6], '#ffd9a0', 0.4, 1.2); scene.add(dust);
+  const book = new THREE.Group(); book.rotation.x = -0.62; scene.add(book);
+  const SEG = 24;
+  const page = (tex, side) => {
+    const g = new THREE.PlaneGeometry(3, 4, SEG, 1); g.translate(side * 1.5, 0, 0);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const u = Math.abs(p.getX(i)) / 3; p.setZ(i, 0.32 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.05)), 0.8) * (1 - 0.35 * u)); }
+    g.computeVertexNormals();
+    return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, toneMapped: false, side: THREE.DoubleSide }));
+  };
+  const LINES_L = ['三角函数系 {1, cos x, sin x, cos 2x, sin 2x, …}', '在区间 [−π, π] 上两两正交。', '设 f(x) 以 2π 为周期，若它可以展开为', '', '', '则系数可以由积分直接求出：', '把等式两边同乘 cos nx 再积分，', '利用正交性，右边只剩一项。'];
+  const LINES_R = ['例 1  求方波的傅里叶级数。', '方波在 (0, π) 上取 1，在 (−π, 0) 上取 −1。', '它是奇函数，所以所有 aₙ 都等于 0。', '只需要计算 bₙ：', 'bₙ = (2/π) ∫₀^π sin nx dx', '当 n 为偶数时 bₙ = 0。', '于是方波只含奇次谐波。', '这就是吉布斯现象出现的地方。'];
+  const pageTex = (lines, right) => drawTex(600, 800, c => {
+    const g = c.createLinearGradient(right ? 0 : 600, 0, right ? 600 : 0, 0);
+    g.addColorStop(0, '#e9dfca'); g.addColorStop(0.12, '#f6efe1'); g.addColorStop(1, '#f8f2e6');
+    c.fillStyle = g; c.fillRect(0, 0, 600, 800);
+    c.fillStyle = '#9a8a74'; c.font = `500 20px ${SANS}`; c.fillText(right ? '第 3 章  傅里叶级数' : '§3.1  三角函数系的正交性', right ? 330 : 60, 64);
+    let y = 140;
+    lines.forEach((l, i) => {
+      if (right && i === 4) { c.fillStyle = 'rgba(255,196,80,.55)'; c.fillRect(54, y - 34, 490, 46); }
+      c.fillStyle = '#3a3028'; c.font = `400 25px ${SANS}`;
+      if (l) c.fillText(l, 60, y);
+      y += 64;
+    });
+    if (!right) { c.font = `italic 34px ${MATH}`; c.fillStyle = '#2c241e'; c.fillText('f(x) = a₀/2 + Σ (aₙ cos nx + bₙ sin nx)', 60, 352); }
+    c.fillStyle = '#9a8a74'; c.font = `400 18px ${SANS}`; c.fillText(right ? '— 57 —' : '— 56 —', 270, 760);
+  });
+  let flip, card, line, aspect = 1.78;
+  const hl = V3(), tgt = V3();
+  return {
+    scene, cam, exposure: 1, vol: 0.12,
+    build() {
+      const tl = pageTex(LINES_L, false), tr = pageTex(LINES_R, true);
+      book.add(page(tl, -1), page(tr, 1));
+      const cover = new THREE.Mesh(new THREE.BoxGeometry(6.4, 4.3, 0.12), new THREE.MeshBasicMaterial({ color: lin('#5a2f2a'), toneMapped: false }));
+      cover.position.z = -0.08; book.add(cover);
+      const fg = new THREE.PlaneGeometry(3, 4, SEG, 1); fg.translate(1.5, 0, 0);
+      fg.userData.x0 = Float32Array.from({ length: fg.attributes.position.count }, (_, i) => fg.attributes.position.getX(i));
+      flip = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: pageTex(['', '', '', '', '', '', '', ''], true), toneMapped: false, side: THREE.DoubleSide, transparent: true }));
+      book.add(flip);
+      const c = cardTex({ id: 'readq', q: '这一步为什么成立？', a: '方波是奇函数，cos 项积分后全是 0。', tape: 'mint' });
+      card = texPlane(c.tex, c.w, c.h); scene.add(card);
+      line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(), V3()]), new THREE.LineBasicMaterial({ color: lin('#ffc450'), transparent: true, opacity: .8, toneMapped: false }));
+      scene.add(line);
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    update(t) {
+      const land = aspect >= 1;
+      book.position.set(land ? -2.4 : 0, land ? -1.6 : -1.2, 0);
+      dust.userData.u.uT.value = t;
+      if (!flip) return;
+      // 翻页
+      const fp = (t % 6) / 6, th = fp < 0.55 ? 0 : Math.PI * eInOut(cl((fp - 0.55) / 0.35));
+      const pos = flip.geometry.attributes.position, x0 = flip.geometry.userData.x0;
+      for (let i = 0; i < pos.count; i++) {
+        const xr = x0[i], u = xr / 3, zr = 0.32 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.05)), 0.8) * (1 - 0.35 * u) + 0.01;
+        const curl = Math.sin(th) * 0.9 * u * u;
+        pos.setX(i, xr * Math.cos(th) - curl * Math.sin(th) * 0.6);
+        pos.setZ(i, xr * Math.sin(th) + zr * Math.abs(Math.cos(th)) + curl);
+      }
+      pos.needsUpdate = true;
+      flip.material.opacity = 1 - cl((th - Math.PI * 0.8) / (Math.PI * 0.2));
+      flip.visible = th > 0.001;
+      // 划线的那句话飞出一张卡片
+      book.updateMatrixWorld();
+      hl.set(1.9, 4 * (0.5 - (140 + 4 * 64 - 12) / 800), 0.3).applyMatrix4(book.matrixWorld);
+      tgt.set(land ? 4.4 : 0.8, land ? 0.3 : -4.6, 0.8);
+      const cp = (t % 6) / 6, k = eOut(cl((cp - 0.05) / 0.25)), fade = 1 - cl((cp - 0.9) / 0.1);
+      card.position.copy(hl).lerp(tgt, k);
+      card.scale.setScalar(lerp(0.15, 1, k));
+      card.material.opacity = cl(cp / 0.05) * fade;
+      line.geometry.attributes.position.setXYZ(0, hl.x, hl.y, hl.z);
+      line.geometry.attributes.position.setXYZ(1, card.position.x - (land ? 1.4 * card.scale.x : 0), card.position.y, card.position.z - 0.01);
+      line.geometry.attributes.position.needsUpdate = true;
+      line.material.opacity = 0.8 * k * fade;
+      cam.position.set(mouse.x * 0.5, 0.6 - mouse.y * 0.3, fitZ(11, aspect));
+      cam.lookAt(0.4, -0.9, 0);
+    }
+  };
+})();
+
+/* ================= 第 9 页：专注计时和萤火虫 ================= */
+const S_FOCUS = (() => {
+  const scene = mkScene('#0c1d2e', '#02060b', 0.5);
+  const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 500);
+  const ff = glowPoints(170, [22, 11, 8], '#ffe680', 1, 1.6); scene.add(ff);
+  const uP = { value: 0 };
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 5.2), new THREE.ShaderMaterial({
+    uniforms: { uP }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, vertexShader: UV_V,
+    fragmentShader: `uniform float uP; varying vec2 vUv;
+void main(){vec2 p=vUv*2.-1.;float r=length(p);float a=fract(atan(p.x,p.y)/6.28318);
+vec3 col=vec3(0.16,0.2,0.28)*(1.-smoothstep(0.012,0.02,abs(r-0.8)));
+float on=smoothstep(0.,0.006,uP-a)*smoothstep(0.,0.01,a+0.002);vec3 arc=mix(vec3(1.,0.33,0.28),vec3(1.,0.72,0.32),a);
+col+=arc*(1.-smoothstep(0.02,0.034,abs(r-0.8)))*on*1.4;
+col+=arc*exp(-abs(r-0.8)*22.)*0.16*on;
+vec2 hp=vec2(sin(uP*6.28318),cos(uP*6.28318))*0.8;col+=vec3(1.,0.86,0.6)*exp(-length(p-hp)*40.)*0.9*step(0.004,uP);
+${OUT}}`
+  }));
+  scene.add(ring);
+  let clock, clockMesh, last = '', aspect = 1.78;
+  return {
+    scene, cam, exposure: 1, vol: 0.5,
+    build() {
+      clock = drawTex(600, 320, (c, w, h, s = '25:00', sub = '专注中 · 今天第 3 个番茄') => {
+        c.textAlign = 'center'; c.fillStyle = '#fff6ec'; c.font = `300 150px ${SANS}`; c.fillText(s, w / 2, 170);
+        c.fillStyle = 'rgba(255,236,220,.75)'; c.font = `500 34px ${SANS}`; c.fillText(sub, w / 2, 250);
+      });
+      clockMesh = texPlane(clock, 3.4, 3.4 * 320 / 600); scene.add(clockMesh);
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    enter() { last = ''; },
+    update(t) {
+      const land = aspect >= 1;
+      const x = land ? 3.4 : 0, y = land ? -0.9 : -1.6;
+      ring.position.set(x, y, 0);
+      ff.userData.u.uT.value = t;
+      const rem = Math.max(0, 1500 - t * 30), done = rem === 0;
+      uP.value = done ? 1 : 1 - rem / 1500;
+      const s = done ? '05:00' : `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(Math.floor(rem % 60)).padStart(2, '0')}`;
+      if (clock && s !== last) { last = s; redraw(clock, s, done ? '休息一下 · 已完成 4 个番茄' : '专注中 · 今天第 3 个番茄'); }
+      if (clockMesh) clockMesh.position.set(x, y + 0.1, 0.01);
+      cam.position.set(mouse.x * 0.6, -mouse.y * 0.3, fitZ(12, aspect));
+      cam.lookAt(0, -0.6, 0);
+    }
+  };
+})();
+
+/* ================= 第 10 页：导出的页面扇形展开 ================= */
+function drawPage(c, w, h, kind) {
+  const ph = h - 70;
+  c.save(); c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 24; c.shadowOffsetY = 10;
+  c.fillStyle = { scroll: '#f4ead6', hand: '#fffdf7', mag: '#ffffff', png: '#1b1f2e', md: '#fbfbf8' }[kind]; c.fillRect(14, 14, w - 28, ph - 28); c.restore();
+  const bars = (x, y, n, ww, col, gap = 22) => { c.fillStyle = col; for (let i = 0; i < n; i++) c.fillRect(x, y + i * gap, ww * (0.6 + 0.4 * ((i * 7) % 5) / 4), 8); };
+  if (kind === 'scroll') {
+    c.strokeStyle = 'rgba(140,90,50,.35)'; c.lineWidth = 2; c.strokeRect(36, 36, w - 72, ph - 72);
+    c.fillStyle = '#3b2a1e'; c.font = `900 46px ${SANS}`; c.textAlign = 'center'; c.fillText('傅里叶变换', w / 2, 130); c.textAlign = 'left';
+    c.fillStyle = '#b3352b'; c.fillRect(w - 110, 160, 44, 44); c.fillStyle = '#f4ead6'; c.font = `700 18px ${SANS}`; c.fillText('笔记', w - 106, 188);
+    bars(70, 240, 14, w - 150, 'rgba(70,50,35,.35)', 26);
+  } else if (kind === 'hand') {
+    c.strokeStyle = 'rgba(110,150,200,.22)'; c.lineWidth = 1;
+    for (let x = 14; x < w - 14; x += 20) { c.beginPath(); c.moveTo(x, 14); c.lineTo(x, ph - 14); c.stroke(); }
+    for (let y = 14; y < ph - 14; y += 20) { c.beginPath(); c.moveTo(14, y); c.lineTo(w - 14, y); c.stroke(); }
+    drawTape(c, w / 2, 26, 150, 34, -0.05, 'sakura');
+    c.fillStyle = '#3a2e28'; c.font = `700 38px ${SANS}`; c.fillText('傅里叶变换 ✿', 50, 120);
+    c.save(); c.translate(40, 170); drawMiniMap(c, w - 80, 220, false); c.restore();
+    bars(56, 430, 7, w - 130, 'rgba(70,60,50,.3)', 28);
+  } else if (kind === 'mag') {
+    c.fillStyle = '#e0566a'; c.fillRect(14, 14, w - 28, 190);
+    c.fillStyle = '#fff'; c.font = `900 54px ${SANS}`; c.fillText('傅里叶', 44, 110); c.font = `500 24px ${SANS}`; c.fillText('一张图看懂频域', 46, 160);
+    bars(40, 250, 12, (w - 100) / 2, 'rgba(40,40,50,.3)', 24); bars(w / 2 + 10, 250, 12, (w - 100) / 2, 'rgba(40,40,50,.3)', 24);
+  } else if (kind === 'png') {
+    c.save(); c.translate(14, 14); drawMiniMap(c, w - 28, ph - 28, true, true); c.restore();
+  } else {
+    c.font = `500 22px ui-monospace,Consolas,monospace`;
+    [['#c2456b', '# 傅里叶变换'], ['#3a3a40', ''], ['#c2456b', '## 为什么基函数是复指数'], ['#3a3a40', '- 求导以后形状不变'], ['#3a3a40', '- 计算最省事'], ['#3a3a40', ''], ['#c2456b', '## 离散的情况'], ['#3a3a40', '- DFT：求和代替积分'], ['#3a3a40', '- FFT：N log N'], ['#3a3a40', ''], ['#2f7d68', '> 笔记：卷积 = 频域相乘'], ['#3a3a40', ''], ['#7a6d63', '$$X_k = \\sum x_n e^{-2\\pi i kn/N}$$']]
+      .forEach(([col, s], i) => { c.fillStyle = col; c.fillText(s, 44, 80 + i * 36); });
+  }
+  const lab = { scroll: 'PDF · 书卷', hand: 'PDF · 手账', mag: 'PDF · 杂志', png: 'PNG 高清大图', md: 'Markdown · XMind' }[kind];
+  c.fillStyle = '#eaf6f2'; c.font = `700 30px ${SANS}`; c.textAlign = 'center'; c.fillText(lab, w / 2, h - 16); c.textAlign = 'left';
+}
+const S_EXPORT = (() => {
+  const scene = mkScene('#123336', '#041011', 0.4);
+  const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 500);
+  scene.add(glowPoints(80, [20, 10, 6], '#9fe7d6', 0.3, 1));
+  const fan = new THREE.Group(); scene.add(fan);
+  const pages = []; let aspect = 1.78;
+  return {
+    scene, cam, exposure: 1, vol: 0.12,
+    build() {
+      ['scroll', 'hand', 'mag', 'png', 'md'].forEach((k, i) => {
+        const tex = drawTex(480, 748, (c, w, h) => drawPage(c, w, h, k));
+        const m = texPlane(tex, 2.4, 2.4 * 748 / 480); fan.add(m); pages.push(m);
+      });
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    update(t) {
+      const land = aspect >= 1;
+      fan.position.set(land ? 2.2 : 0, land ? -1.2 : -1.8, 0);
+      const k = eOut(cl((t - 0.3) / 1.6)), R = 7;
+      pages.forEach((m, i) => {
+        const a = (i - 2) * 0.27 * k + Math.sin(t * 0.6 + i) * 0.01;
+        m.position.set(Math.sin(a) * R, Math.cos(a) * R - R, i * 0.03);
+        m.rotation.set(0, Math.sin(t * 0.5 + i * 0.7) * 0.12, -a);
+      });
+      cam.position.set(mouse.x * 0.6, 0.3 - mouse.y * 0.3, fitZ(11.5, aspect));
+      cam.lookAt(0, -0.8, 0);
+    }
+  };
+})();
+
+/* ================= 第 11 页：隐私护盾 ================= */
+const S_SHIELD = (() => {
+  const scene = mkScene('#0d1b2b', '#03070d', 0.4);
+  const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 500);
+  lights(scene, 0xbfd8ff, 0x101820, 1.0, 0xffffff, 1.2, V3(-3, 5, 6));
+  const core = new THREE.Group(); scene.add(core);
+  const metal = new THREE.MeshStandardMaterial({ color: 0xc9ccd3, metalness: 0.55, roughness: 0.35 });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(3, 0.1, 2), metal); base.position.y = -0.9; core.add(base);
+  const lid = new THREE.Group(); lid.position.set(0, -0.85, -1); lid.rotation.x = -0.22; core.add(lid);
+  const lidBox = new THREE.Mesh(new THREE.BoxGeometry(3, 1.95, 0.07), metal); lidBox.position.y = 0.98; lid.add(lidBox);
+  const R0 = 3.3;
+  const uT = { value: 0 };
+  const shield = new THREE.Mesh(new THREE.SphereGeometry(R0, 64, 48), new THREE.ShaderMaterial({
+    uniforms: { uT }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false,
+    vertexShader: `varying vec3 vN;varying vec3 vW;varying vec3 vO;void main(){vO=normalize(position);vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+    fragmentShader: `uniform float uT;varying vec3 vN;varying vec3 vW;varying vec3 vO;
+void main(){vec3 V=normalize(cameraPosition-vW);float f=pow(1.-abs(dot(normalize(vN),V)),2.4);
+float lat=asin(clamp(vO.y,-1.,1.)),lon=atan(vO.z,vO.x);
+float gl=smoothstep(0.965,1.,max(abs(sin(lat*9.)),abs(sin(lon*9.))));
+float pulse=0.5+0.5*sin(uT*1.8-vO.y*5.);
+vec3 col=vec3(0.3,0.75,1.)*(f*0.75+gl*0.09*(0.4+pulse*0.6));${OUT}}`
+  }));
+  core.add(shield);
+  const NP = 520, dir = [], off = [];
+  for (let i = 0; i < NP; i++) { const v = V3(Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(); dir.push(v.x, v.y, v.z); off.push(Math.random()); }
+  const pg = new THREE.BufferGeometry();
+  pg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(NP * 3), 3));
+  pg.setAttribute('aDir', new THREE.Float32BufferAttribute(dir, 3)); pg.setAttribute('aOff', new THREE.Float32BufferAttribute(off, 1));
+  const parts = new THREE.Points(pg, new THREE.ShaderMaterial({
+    uniforms: { uT, uPix: { value: PR }, uR: { value: R0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    vertexShader: `attribute vec3 aDir;attribute float aOff;uniform float uT,uPix,uR;varying float vA;
+void main(){float k=fract(uT*0.16+aOff);float r=mix(12.,uR+0.05,k*k*(3.-2.*k));vec3 p=aDir*r;
+vA=smoothstep(0.,0.2,k)*(1.-smoothstep(0.88,1.,k));vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=uPix*60./-mv.z;}`,
+    fragmentShader: `varying float vA;void main(){float d=length(gl_PointCoord-.5);vec3 col=vec3(1.,0.5,0.3)*exp(-d*d*30.)*vA;${OUT}}`
+  }));
+  parts.frustumCulled = false; core.add(parts);
+  const chips = []; let aspect = 1.78;
+  return {
+    scene, cam, exposure: 1, vol: 0.15,
+    build() {
+      const sc = drawTex(512, 320, (c, w, h) => drawMiniMap(c, w, h, true));
+      const scr = texPlane(sc, 2.8, 1.75); scr.material.transparent = false; scr.position.set(0, 0.98, 0.04); lid.add(scr);
+      [['127.0.0.1', '本地服务只听这里', '#8fd4bd'], ['随机令牌', '每次启动都换', '#f2c14e'], ['密钥只在后台', '界面永远拿不到', '#f3a6b8']].forEach(([a, b, c], i) => {
+        const s = chipSprite(a, b, c); s.scale.multiplyScalar(0.62); core.add(s); chips.push({ s, ph: i * 2.09 });
+      });
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    update(t) {
+      const land = aspect >= 1;
+      core.position.set(land ? 3.0 : 0, land ? -1.0 : -1.8, 0);
+      core.rotation.y = Math.sin(t * 0.25) * 0.35 - 0.25;
+      uT.value = t;
+      for (const c of chips) { const a = c.ph + t * 0.35; c.s.position.set(Math.cos(a) * 2.2, 1.35 + Math.sin(a * 2) * 0.15, Math.sin(a) * 1.4); }
+      cam.position.set(mouse.x * 0.6, 1.2 - mouse.y * 0.3, fitZ(13, aspect));
+      cam.lookAt(0, -0.4, 0);
+    }
+  };
+})();
+
+/* ================= 第 12 页：四种设备 ================= */
+const S_DEVICES = (() => {
+  const scene = mkScene('#1a1530', '#b8695f', 0.3);
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 500);
+  lights(scene, 0xffe2d6, 0x2a1830, 1.1, 0xffd9c0, 1.3, V3(-4, 6, 8));
+  const body = new THREE.MeshStandardMaterial({ color: 0x2b2d35, metalness: 0.4, roughness: 0.38 });
+  const silver = new THREE.MeshStandardMaterial({ color: 0xc8cbd2, metalness: 0.6, roughness: 0.3 });
+  const devs = []; let aspect = 1.78;
+  return {
+    scene, cam, exposure: 1, vol: 0.12,
+    build() {
+      const land = drawTex(512, 320, (c, w, h) => drawMiniMap(c, w, h, false));
+      const tall = drawTex(260, 540, (c, w, h) => drawMiniMap(c, w, h, false, true));
+      const mk = (parts, scr, sw, sh, sy, label, sub, col) => {
+        const g = new THREE.Group(); parts.forEach(p => g.add(p));
+        const s = texPlane(scr, sw, sh); s.material.transparent = false; s.position.set(0, sy, 0.065); g.add(s);
+        const lb = chipSprite(label, sub, col); lb.scale.multiplyScalar(0.7); lb.position.set(0, -1.75, 0.3); g.add(lb);
+        scene.add(g); devs.push(g); return g;
+      };
+      const box = (w, h, d, m, x = 0, y = 0, z = 0, rx = 0) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.rotation.x = rx; return b; };
+      mk([box(3.3, 2.05, 0.11, body, 0, 0.45), box(0.25, 0.9, 0.12, silver, 0, -0.95, -0.1), box(1.3, 0.06, 0.7, silver, 0, -1.4, -0.1)], land, 3.12, 1.9, 0.45, 'Windows', '微软商店 · 安装包', '#9db7e0');
+      mk([box(2.8, 1.75, 0.06, silver, 0, 0.25, -0.02), box(2.8, 0.07, 1.8, silver, 0, -0.66, 0.85)], land, 2.62, 1.6, 0.25, 'Mac', 'Apple 芯片 · Intel', '#f3a6b8');
+      mk([box(0.98, 2.0, 0.1, body, 0, 0.1)], tall, 0.88, 1.86, 0.1, '安卓', '手机 App · APK', '#8fd4bd');
+      mk([box(1.5, 2.05, 0.09, silver, 0, 0.1)], tall, 1.36, 1.9, 0.1, 'iPhone · iPad', 'Safari 添加到主屏幕', '#f2c14e');
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    update(t) {
+      const land = aspect >= 1;
+      const L = land ? [[-4.6, -0.6], [-0.9, -0.9], [2.3, -0.7], [4.9, -0.75]] : [[-1.9, 0.9], [1.9, 0.6], [-1.9, -3.6], [1.9, -3.6]];
+      devs.forEach((g, i) => {
+        const k = eOut(cl((t - i * 0.18) / 1.2));
+        g.position.set(L[i][0], L[i][1] + Math.sin(t * 0.9 + i) * 0.08 - (1 - k) * 1.2, 0);
+        g.rotation.y = Math.sin(t * 0.4 + i * 1.3) * 0.22 + (1 - k) * 0.6;
+        g.scale.setScalar(land ? 1 : 0.85);
+      });
+      cam.position.set(mouse.x * 0.6, 0.6 - mouse.y * 0.3, fitZ(12, aspect) * (land ? 1 : 0.62));
+      cam.lookAt(0, -0.4, 0);
+    }
+  };
+})();
+
+/* ================= 第 13 页：麻薯跳台阶 ================= */
+const S_STAIRS = (() => {
+  const scene = mkScene('#cfe4f5', '#fdf3e7', 0);
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 500);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xe8d8c8, 0.9));
+  const dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(-4, 8, 6); scene.add(dl);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.ShaderMaterial({
+    toneMapped: false, vertexShader: WORLD_V, uniforms: { uA: { value: lin('#f6ece0') }, uB: { value: lin('#fdf3e7').lerp(lin('#cfe4f5'), 0.3005) } },
+    fragmentShader: `uniform vec3 uA,uB;varying vec3 vW;void main(){vec3 col=mix(uA,uB,smoothstep(4.,24.,length(vW.xz)));${OUT}}`
+  }));
+  ground.rotation.x = -Math.PI / 2; scene.add(ground);
+  const SX = i => -4.8 + i * 1.7, SH = i => 0.5 + i * 0.42;
+  STAGES.forEach(([, , col], i) => {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(1.6, SH(i), 1.8), new THREE.MeshLambertMaterial({ color: lin(col), toneMapped: false }));
+    b.position.set(SX(i), SH(i) / 2, 0); scene.add(b);
+  });
+  const m = makeMochi(); m.mesh.scale.setScalar(0.58); scene.add(m.mesh);
+  const shadow = texPlane(drawTex(128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(90,50,40,.55)'); g.addColorStop(1, 'rgba(90,50,40,0)'); c.fillStyle = g; c.fillRect(0, 0, 128, 128); }, 1), 1.5, 1.5);
+  shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
+  const P = [[-6.8, 0], ...STAGES.map((_, i) => [SX(i), SH(i)])];
+  const floorAt = x => { for (let i = 0; i < STAGES.length; i++) if (Math.abs(x - SX(i)) < 0.8) return SH(i); return 0; };
+  let aspect = 1.78;
+  return {
+    scene, cam, exposure: 1, vol: 0.1, mochi: m.mesh, poke() { m.jig = 1; },
+    build() {
+      STAGES.forEach(([name, tape], i) => {
+        const tex = drawTex(300, 110, c => { drawTape(c, 150, 55, 250, 70, i % 2 ? 0.04 : -0.04, tape); c.fillStyle = tape === 'check' ? '#f4f7ff' : '#3b2a22'; c.font = `900 40px ${SANS}`; c.textAlign = 'center'; c.fillText(name, 150, 70); });
+        const lab = texPlane(tex, 1.35, 0.5); lab.position.set(SX(i), Math.max(0.28, SH(i) - 0.32), 0.91); scene.add(lab);
+      });
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    update(t, dt) {
+      const T = 1.15, n = P.length, j = Math.floor(t / T) % n, p = (t % T) / T;
+      const A = P[j], B = P[(j + 1) % n], h = hop(p), H = 0.75 + Math.abs(B[1] - A[1]) * 0.35;
+      const x = lerp(A[0], B[0], h.q), y = lerp(A[1], B[1], h.q) + h.y * H;
+      tickMochi(m, t, dt, h.s);
+      m.mesh.position.set(x, y + 0.82 * 0.58, 0.1);
+      m.mesh.rotation.y = -0.35 + mouse.x * 0.3;
+      const fl = floorAt(x);
+      shadow.position.set(x, fl + 0.01, 0.1); shadow.material.opacity = cl(0.9 - (y - fl) * 0.5);
+      cam.position.set(0.4 + mouse.x * 0.5, 3.4 - mouse.y * 0.3, fitZ(11.5, aspect));
+      cam.lookAt(0.2, 1.3, 0);
+    }
+  };
+})();
+
+/* ================= 第 14 页：麻薯和下载 ================= */
+const S_END = (() => {
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 500);
+  const top = '#fdf1ea', bot = '#f2c9c0';
+  scene.add(gradSphere(top, bot, 0));
+  const far = lin(bot).lerp(lin(top), 0.3005);
+  const gU = { uNear: { value: lin('#f5d2c9') }, uFar: { value: far }, uP: { value: new THREE.Vector2() }, uS: { value: .3 }, uR: { value: 1 } };
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShaderMaterial({
+    uniforms: gU, toneMapped: false, vertexShader: WORLD_V,
+    fragmentShader: `uniform vec3 uNear,uFar; uniform vec2 uP; uniform float uS,uR; varying vec3 vW;
+void main(){vec3 col=mix(uNear,uFar,smoothstep(3.,20.,length(vW.xz)));float d=length(vW.xz-uP);
+col*=1.-uS*exp(-d*d/(uR*uR));${OUT}}`
+  }));
+  ground.rotation.x = -Math.PI / 2; scene.add(ground);
+  const m = makeMochi(); scene.add(m.mesh);
+  let MX = 2.3;
+  return {
+    scene, cam, exposure: 1, vol: 0.12, mochi: m.mesh, poke() { m.jig = 1; },
+    resize(a) {
+      cam.aspect = a; cam.updateProjectionMatrix();
+      if (a >= 1) { MX = 2.3; cam.position.set(0, 1.3, 8.2); cam.userData.look = V3(0, 1.05, 0); }
+      else { MX = 0; cam.position.set(0, 1.7, 10); cam.userData.look = V3(0, 2.6, 0); }
+    },
+    update(t, dt) {
+      const h = hop((t % 2.4) / 2.4), y = h.y * 0.75;
+      tickMochi(m, t, dt, h.s);
+      m.mesh.position.set(MX, 0.82 + y, 0);
+      m.mesh.rotation.y = Math.sin(t * 0.5) * 0.15 + mouse.x * 0.35 - (MX > 0 ? 0.25 : 0);
+      gU.uP.value.set(MX, 0); gU.uS.value = 0.32 * (1 - y / 1.4); gU.uR.value = 0.95 + y * 0.5;
+      const L = cam.userData.look;
+      cam.position.x = mouse.x * 0.3;
+      cam.lookAt(L.x, L.y, L.z);
+    }
+  };
+})();
+
+/* ---------- 翻页、声音、输入 ---------- */
+const S = [S_SEA, S_GROW, S_LAYOUT, S_MATH, S_MODELS, S_VOICE, S_NOTES, S_READ, S_FOCUS, S_EXPORT, S_SHIELD, S_DEVICES, S_STAIRS, S_END];
+S.forEach(s => { let p = null; s.ready = () => p || (p = s.build ? fontsReady.then(() => s.build()) : Promise.resolve()); });
+const texts = [...document.querySelectorAll('.txt')];
+const fade = $('#fade'), num = $('#num'), hint = $('#hint'), snd = $('#snd'), autoBtn = $('#auto'), prog = $('#prog');
+let cur = -1, sceneT = 0, busy = false, last = performance.now(), paused = false, auto = false, autoT = 0;
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  R.setSize(w, h, false);
+  S.forEach(s => s.resize(w / h));
+}
+window.addEventListener('resize', resize);
+
+let ac = null, master = null, soundOn = false;
+function audioInit() {
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  const len = ac.sampleRate * 4, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  let b = 0;
+  for (let i = 0; i < len; i++) { b = (b + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = b * 3.5; }
+  master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+  const layer = (rate, type, freq, base, lfoHz, depth) => {
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.playbackRate.value = rate;
+    const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = 0.7;
+    const g = ac.createGain(); g.gain.value = base;
+    const lfo = ac.createOscillator(); lfo.frequency.value = lfoHz;
+    const lg = ac.createGain(); lg.gain.value = depth;
+    lfo.connect(lg); lg.connect(g.gain); src.connect(f); f.connect(g); g.connect(master);
+    src.start(); lfo.start();
+  };
+  layer(1, 'lowpass', 520, 0.5, 0.11, 0.35);
+  layer(1.7, 'bandpass', 1800, 0.06, 0.07, 0.05);
+}
+function audioLevel() {
+  if (!ac) return;
+  master.gain.setTargetAtTime(soundOn && !paused && cur >= 0 ? S[cur].vol : 0, ac.currentTime, 0.6);
+}
+snd.addEventListener('click', () => {
+  soundOn = !soundOn;
+  try { if (!ac) audioInit(); ac.resume().catch(() => {}); } catch (e) { soundOn = false; }
+  snd.setAttribute('aria-pressed', String(soundOn));
+  audioLevel();
+});
+autoBtn.addEventListener('click', () => { auto = !auto; autoT = 0; autoBtn.setAttribute('aria-pressed', String(auto)); hint.style.opacity = 0; });
+const fsBtn = $('#fs');
+if (!document.fullscreenEnabled) fsBtn.remove();
+else fsBtn.addEventListener('click', () => {
+  const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  if (p && p.catch) p.catch(() => {});
+});
+document.addEventListener('fullscreenchange', () => { if (document.body.contains(fsBtn)) fsBtn.textContent = document.fullscreenElement ? '退出全屏' : '全屏'; });
+
+async function go(i, instant) {
+  i = cl(i, 0, S.length - 1);
+  if (busy || i === cur) return;
+  busy = true; autoT = 0;
+  fade.style.opacity = 1;
+  texts.forEach(el => el.classList.remove('cur'));
+  if (!instant) await wait(550);
+  await S[i].ready();
+  try { R.compile(S[i].scene, S[i].cam); } catch (e) { /* 编译失败就在第一帧里编译 */ }
+  cur = i; sceneT = 0;
+  if (S[i].enter) S[i].enter();
+  void texts[i].offsetWidth;
+  texts[i].classList.add('cur');
+  num.textContent = `${i + 1} / ${S.length}`;
+  prog.style.width = `${(i + 1) / S.length * 100}%`;
+  if (location.hash !== '#s' + (i + 1)) history.replaceState(null, '', '#s' + (i + 1));
+  fade.style.opacity = 0;
+  audioLevel();
+  busy = false;
+  const nx = S[i + 1]; if (nx) nx.ready();
+}
+const next = () => { hint.style.opacity = 0; go(cur + 1); };
+const prev = () => { hint.style.opacity = 0; go(cur - 1); };
+$('#next').addEventListener('click', next);
+$('#prev').addEventListener('click', prev);
+window.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('button,a') && (e.key === 'Enter' || e.key === ' ')) return;
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(S.length - 1);
+});
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+canvas.addEventListener('click', e => {
+  const s = S[cur];
+  if (s && s.mochi) {
+    ndc.set(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, s.cam);
+    if (ray.intersectObject(s.mochi).length) { s.poke(); return; }
+  }
+  next();
+});
+window.addEventListener('pointermove', e => {
+  mouse.x = e.clientX / window.innerWidth * 2 - 1;
+  mouse.y = e.clientY / window.innerHeight * 2 - 1;
+});
+window.addEventListener('hashchange', () => { const m = /^#s(\d+)$/.exec(location.hash); if (m) go(+m[1] - 1); });
+// 嵌在官网里时，滚出视野就暂停渲染
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.mm === 'pause') { paused = true; audioLevel(); }
+  else if (e.data.mm === 'play') { paused = false; last = performance.now(); audioLevel(); }
+});
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (cur < 0 || paused) return;
+  sceneT += dt;
+  if (auto && !busy && (autoT += dt) > (cur === S.length - 1 ? 8 : 9.5)) go(cur === S.length - 1 ? 0 : cur + 1);
+  const s = S[cur];
+  s.update(sceneT, dt);
+  R.toneMappingExposure = s.exposure;
+  R.render(s.scene, s.cam);
+  if (load.isConnected) load.remove();
+}
+
+const boot = data => {
+  resize();
+  const m = /^#s(\d+)$/.exec(location.hash);
+  const start = data && Number.isInteger(data.i) ? data.i : m ? +m[1] - 1 : 0;
+  go(start, true);
+  requestAnimationFrame(frame);
+  setTimeout(() => { hint.style.opacity = 0; }, 7000);
+};
+if (window.claude && window.claude.hot) window.claude.hot.snapshot(() => ({ i: cur }));
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot);
+else boot((window.claude && window.claude.hot && window.claude.hot.data) || {});
+})();
+</script>
+</body>
+</html>

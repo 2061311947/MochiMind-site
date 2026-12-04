@@ -167,13 +167,18 @@
     .platform .links { display: flex; flex-wrap: wrap; gap: 8px; }
     .platform .links a { font-size: 13.5px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; }
     .platform small { display: block; margin-top: 8px; font-size: 12px; color: var(--ink-3, #9a9087); line-height: 1.6; }
+
+    /* 3D 演示 */
+    .tour { position: relative; max-width: 1040px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #05070d; box-shadow: 0 40px 80px -40px var(--shadow); }
+    .tour iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+    @media (max-width: 600px) { .tour { aspect-ratio: 4 / 5; border-radius: 12px; } }
   </style>
 </head>
 <body>
   <nav>
     <div class="wrap">
       <a class="brand" href="#top"><img src="assets/icon.svg" alt="" /> Mochi<em>Mind</em></a>
-      <div class="links"><a href="#who">适合谁</a><a href="#features">功能</a><a href="#models">自带模型</a><a href="#privacy">隐私</a><a href="#support">支持与合作</a><a href="#get">下载</a></div>
+      <div class="links"><a href="#tour">3D 演示</a><a href="#who">适合谁</a><a href="#features">功能</a><a href="#models">自带模型</a><a href="#privacy">隐私</a><a href="#support">支持与合作</a><a href="#get">下载</a></div>
     </div>
   </nav>
 
@@ -195,6 +200,20 @@
       </div>
     </div>
   </header>
+
+  <section id="tour">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="tape sakura">3D 演示</span>
+        <h2>两分钟看懂 MochiMind</h2>
+        <p>14 页实时渲染的 3D 小片子：点画面或按 ← → 翻页，右下角可以开声音、自动播放。</p>
+      </div>
+      <div class="tour">
+        <iframe id="tour-frame" src="tour/#s1" title="MochiMind 3D 演示" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+      </div>
+      <p class="more"><a href="tour/" target="_blank" rel="noopener">在新标签页全屏观看 →</a></p>
+    </div>
+  </section>
 
   <section id="who">
     <div class="wrap">
@@ -400,6 +419,17 @@
       if (/^[0-9a-f]{64}$/.test(v.sha256 || '')) document.getElementById('dl-sha').textContent = v.sha256;
       document.getElementById('dl-ver').textContent = 'v' + v.version;
     }).catch(() => {});
+
+    // 3D 演示滚出视野时暂停渲染，省电也不抢显卡
+    {
+      const f = document.getElementById('tour-frame');
+      if (f && 'IntersectionObserver' in window) {
+        const tourIO = new IntersectionObserver(([e]) => {
+          if (f.contentWindow) f.contentWindow.postMessage({ mm: e.isIntersecting ? 'play' : 'pause' }, location.origin);
+        }, { threshold: 0.05 });
+        tourIO.observe(f);
+      }
+    }
   </script>
 
   <footer>
