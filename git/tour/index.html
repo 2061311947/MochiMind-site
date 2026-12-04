@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MochiGit 像素演示</title>
+<style>
+/* VOICE   an 8-bit arcade cartridge: playful, chunky, loud colours
+   IDEA    a retro RPG where every page is a stage and the words arrive in a dialog box
+   PICTURE low-resolution voxel scenes blown up into hard pixels, CRT scanlines on top
+   COLOUR  PICO-8 style palette: navy, plum, lime, orange, sky blue, pink, cream
+   TYPE    headline and labels drawn into tiny canvases and scaled up unsmoothed: real pixel type, no web font
+   LAYOUT  dialog box top centre, stage fills the screen, pixel buttons bottom centre */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:#000;color:#fff1e8;overflow:hidden;font:15px/1.4 SimSun,"Songti SC","Courier New",monospace}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;cursor:pointer;touch-action:manipulation}
+#crt{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.2) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.5) 100%)}
+#dz{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+#load{position:fixed;inset:0;z-index:9;background:#000;display:grid;place-items:center;color:#ffec27;font-size:18px;letter-spacing:.1em;text-align:center;padding:24px}
+#load span{animation:bl .8s steps(1) infinite}
+#dlg{position:fixed;left:50%;top:max(3vh,14px);transform:translateX(-50%);background:#1d2b53;padding:14px 18px 18px;border:4px solid #fff1e8;outline:4px solid #1d2b53;box-shadow:8px 8px 0 4px #000;pointer-events:none;max-width:calc(100vw - 28px)}
+#dlgc{display:block;image-rendering:pixelated;clip-path:inset(0 100% 0 0)}
+#tri{position:absolute;right:8px;bottom:2px;color:#ffec27;font-size:14px;animation:bl .8s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+#bar{position:fixed;left:50%;bottom:max(2.5vh,12px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;flex-wrap:nowrap}
+#bar button{height:44px;min-width:44px;padding:0 12px;border:3px solid #1d2b53;background:#fff1e8;color:#1d2b53;font:700 15px/1 SimSun,"Songti SC",monospace;box-shadow:4px 4px 0 #000;cursor:pointer;white-space:nowrap}
+#bar button:hover{background:#ffec27}
+#bar button:active{transform:translate(4px,4px);box-shadow:none}
+#bar button[aria-pressed=true]{background:#00e436}
+#bar button:focus-visible{outline:3px solid #ff004d;outline-offset:2px}
+#num{font:700 15px/1 "Courier New",monospace;color:#ffec27;background:#000;padding:8px 10px;border:3px solid #fff1e8;white-space:nowrap;letter-spacing:.06em}
+#note{position:fixed;left:12px;bottom:6px;font-size:12px;color:rgba(255,241,232,.7);pointer-events:none;text-shadow:2px 2px 0 #000}
+@media(max-width:600px){#bar{gap:6px}#bar button{padding:0 8px;font-size:14px}#fs{display:none}#note{display:none}#num{padding:8px 6px}}
+@media(prefers-reduced-motion:reduce){#tri{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="MochiGit 像素风演示画面"></canvas>
+<canvas id="dz" aria-hidden="true"></canvas>
+<div id="crt"></div>
+<div id="load">LOADING<span>_</span></div>
+<div id="dlg" aria-live="polite"><canvas id="dlgc" role="img"></canvas><span id="tri">▼</span></div>
+<div id="note">画面中的仓库、提交和笔记都是示例</div>
+<nav id="bar" aria-label="翻页">
+  <button id="prev" type="button" aria-label="上一关">◀</button>
+  <span id="num">STAGE 1/8</span>
+  <button id="next" type="button" aria-label="下一关">▶</button>
+  <button id="snd" type="button" aria-pressed="false">声音</button>
+  <button id="auto" type="button" aria-pressed="false">自动</button>
+  <button id="fs" type="button">全屏</button>
+</nav>
+
+<script src="three.min.js"></script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const load = $('#load');
+if (!window.THREE) { load.textContent = '3D 引擎没能加载，刷新试试。'; return; }
+const canvas = $('#gl');
+let R;
+try { R = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); }
+catch (e) { load.textContent = '这台设备不支持 WebGL。'; return; }
+
+const DLG = [
+  ['把 GitHub 当聊天软件来用', '星标的仓库、提交、发布和讨论，都变成聊天列表里的一条条消息。'],
+  ['星标仓库就是一个个群', '未读数、置顶、消息免打扰，用起来就像聊天软件。'],
+  ['提交、Issue、PR、发布，都是聊天记录', '每种事件一种颜色，提交还带增删行数；作者开了 Discussions 就能发言。'],
+  ['往上滚，一直翻到更早的提交', '群聊里的历史像一条铁路：分支岔出去，合并再汇回来。'],
+  ['飙升榜：这段时间谁在涨 star', '按天精确算新增 star，也能看 GitHub 趋势。'],
+  ['每个仓库都有一个 AI 助手', '常驻在仓库窗口右侧，对话按仓库永久保存，切走再回来还在。'],
+  ['星标笔记：属于自己的思想博客', '给星标的仓库写笔记，和你关注的人的动态排成一条时间线。'],
+  ['三套主题，浅色深色随你换', '萌猫、看板娘、经典简约。MochiGit · 原型开发中']
+];
+
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const step = (x, n) => Math.floor(x * n) / n;
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const mouse = { x: 0, y: 0 };
+let seed = 11;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+
+/* ---------- 像素字 ---------- */
+const SONG = 'SimSun,"Songti SC","Noto Sans SC","Microsoft YaHei",sans-serif';
+const HEI = '"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif';
+function threshold(c) {
+  const x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+  for (let i = 3; i < a.length; i += 4) a[i] = a[i] >= 120 ? 255 : 0;
+  x.putImageData(d, 0, 0);
+  return c;
+}
+function txt(text, size = 12, color = '#1d2b53', fam = SONG, weight = '') {
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  const font = `${weight} ${size}px ${fam}`;
+  x.font = font;
+  c.width = Math.max(1, Math.ceil(x.measureText(text).width) + 2); c.height = size + 4;
+  x.font = font; x.textBaseline = 'top'; x.fillStyle = color; x.fillText(text, 1, 1);
+  return threshold(c);
+}
+function wrapText(text, size, fam, weight, maxW) {
+  const c = document.createElement('canvas').getContext('2d');
+  c.font = `${weight} ${size}px ${fam}`;
+  const out = []; let line = '';
+  for (const ch of text) {
+    const t = line + ch;
+    if (c.measureText(t).width > maxW && line && !'，。？！、：；）'.includes(ch)) {
+      const m = /[A-Za-z0-9.]+$/.exec(line); // 英文单词不从中间断开
+      if (m && /[A-Za-z0-9]/.test(ch) && m[0].length < line.length) { out.push(line.slice(0, -m[0].length)); line = m[0] + ch; }
+      else { out.push(line); line = ch; }
+    } else line = t;
+  }
+  if (line) out.push(line);
+  return out;
+}
+function cvs(w, h, fn) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false; fn(x, w, h); return c;
+}
+function tex(c) {
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  return t;
+}
+function sprite(c, u) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(c), transparent: true, alphaTest: 0.5 }));
+  s.scale.set(c.width * u, c.height * u, 1);
+  return s;
+}
+function plane(c, u) {
+  return new THREE.Mesh(new THREE.PlaneGeometry(c.width * u, c.height * u),
+    new THREE.MeshBasicMaterial({ map: tex(c), transparent: true, alphaTest: 0.5 }));
+}
+// 像素气泡：边框、底色、尾巴
+function bubble(lines, fg, bg, edge, tail = 'left') {
+  const ts = lines.map(l => txt(l, 12, fg));
+  const w = Math.max(...ts.map(t => t.width)) + 12, h = ts.length * 15 + 10;
+  return cvs(w, h + 5, x => {
+    x.fillStyle = edge; x.fillRect(0, 0, w, h);
+    x.fillStyle = bg; x.fillRect(2, 2, w - 4, h - 4);
+    const tx = tail === 'left' ? 6 : w - 12;
+    x.fillStyle = edge; x.fillRect(tx, h, 6, 2); x.fillRect(tx + (tail === 'left' ? 0 : 4), h + 2, 2, 3);
+    x.fillStyle = bg; x.fillRect(tx + 2, h - 2, 2, 2);
+    ts.forEach((t, i) => x.drawImage(t, 6, 5 + i * 15));
+  });
+}
+
+/* ---------- 体素 ---------- */
+const BOX = new THREE.BoxGeometry(1, 1, 1);
+const MATS = {};
+const mat = c => MATS[c] || (MATS[c] = new THREE.MeshLambertMaterial({ color: c }));
+function vox(c, sx, sy, sz, x, y, z, parent) {
+  const m = new THREE.Mesh(BOX, mat(c)); m.scale.set(sx, sy, sz); m.position.set(x, y, z);
+  if (parent) parent.add(m);
+  return m;
+}
+function voxels(list) { // [x,y,z,color,size]
+  const im = new THREE.InstancedMesh(BOX, new THREE.MeshLambertMaterial({ color: 0xffffff }), list.length);
+  const m = new THREE.Matrix4(), col = new THREE.Color();
+  list.forEach(([x, y, z, c, s = 1], i) => { m.makeScale(s, s, s); m.setPosition(x, y, z); im.setMatrixAt(i, m); im.setColorAt(i, col.set(c)); });
+  return im;
+}
+function baseScene(bg) {
+  const s = new THREE.Scene(); s.background = new THREE.Color(bg);
+  s.add(new THREE.HemisphereLight(0xffffff, 0x3a3550, 0.85));
+  const d = new THREE.DirectionalLight(0xffffff, 0.65); d.position.set(4, 8, 5); s.add(d);
+  return s;
+}
+function starfield(n, r) {
+  const p = [];
+  for (let i = 0; i < n; i++) { const u = rnd() * 2 - 1, a = rnd() * 6.283, q = Math.sqrt(1 - u * u); p.push(Math.cos(a) * q * r, u * r, Math.sin(a) * q * r); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  return new THREE.Points(g, new THREE.PointsMaterial({ color: 0xfff1e8, size: 1, sizeAttenuation: false }));
+}
+const fitK = a => Math.max(1, 1.5 / a);
+function orthoCam(viewH) {
+  const c = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+  c.userData.viewH = viewH;
+  c.fit = a => { const h = viewH * fitK(a) / 2; c.left = -h * a; c.right = h * a; c.top = h; c.bottom = -h; c.updateProjectionMatrix(); };
+  return c;
+}
+
+// 焦糖丁：只用现成的 logo.svg，缩成小尺寸再按像素放大
+const catCanvas = document.createElement('canvas'); catCanvas.width = catCanvas.height = 40;
+const catReady = new Promise(res => {
+  const img = new Image();
+  img.onload = () => { const x = catCanvas.getContext('2d'); x.imageSmoothingEnabled = true; x.drawImage(img, 0, 0, 40, 40); threshold(catCanvas); res(); };
+  img.onerror = () => res();
+  img.src = 'logo.svg';
+});
+const catSprites = [];
+function cat(u) { const s = sprite(catCanvas, u); catSprites.push(s); return s; }
+
+/* ================= 第 1 关：浮空岛和冒泡的消息 ================= */
+const S_ISLAND = (() => {
+  const scene = baseScene('#1d2b53');
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 300);
+  scene.add(starfield(380, 80));
+  const isl = new THREE.Group(); scene.add(isl);
+  const list = []; const top = {};
+  for (let x = -6; x <= 6; x++) for (let z = -6; z <= 6; z++) {
+    const d = Math.hypot(x, z), edge = 5.2 + Math.sin(Math.atan2(z, x) * 3) * 0.7;
+    if (d > edge) continue;
+    const h = Math.round(Math.sin(x * 0.7) * Math.cos(z * 0.6) * 0.8 + 0.4);
+    top[x + ',' + z] = h;
+    list.push([x, h, z, rnd() < 0.2 ? '#008751' : '#00e436']);
+    list.push([x, h - 1, z, '#ab5236'], [x, h - 2, z, '#ab5236']);
+    const deep = Math.floor((edge - d) * 1.3);
+    for (let k = 0; k < deep; k++) list.push([x, h - 3 - k, z, k % 2 ? '#5f574f' : '#83769c']);
+    if (rnd() < 0.08) list.push([x, h + 0.6, z, rnd() < 0.5 ? '#ff77a8' : '#ffec27', 0.3]);
+  }
+  const tx = -3, tz = 2, th = top[tx + ',' + tz] || 0;
+  for (let k = 1; k <= 3; k++) list.push([tx, th + k, tz, '#ab5236']);
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = 0; c < 2; c++) if (!(c === 1 && Math.abs(a) + Math.abs(b) === 2)) list.push([tx + a, th + 4 + c, tz + b, '#008751']);
+  isl.add(voxels(list));
+  const clouds = [];
+  for (let i = 0; i < 4; i++) {
+    const g = new THREE.Group();
+    for (let k = 0; k < 6; k++) vox('#fff1e8', 1, 1, 1, Math.floor(rnd() * 4), Math.floor(rnd() * 2), Math.floor(rnd() * 2), g);
+    g.position.set(-20 + i * 11, 5 + rnd() * 4, -10 + rnd() * 6); scene.add(g); clouds.push(g);
+  }
+  const BUB = ['新提交 +3', 'v1.2 发布啦', 'Issue #42', 'PR 已合并', '有人在讨论', '+12 未读'];
+  let catS, bubs = [], aspect = 1.78;
+  return {
+    scene, cam,
+    build() {
+      catS = cat(0.09); isl.add(catS);
+      bubs = BUB.map(b => { const s = sprite(bubble([b], '#1d2b53', '#fff1e8', '#1d2b53'), 0.06); s.visible = false; isl.add(s); return s; });
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    update(t) {
+      isl.position.y = step(Math.sin(t * 0.8) * 0.3, 10);
+      const h0 = top['1,0'] || 0;
+      catS.position.set(1, h0 + 2.3 + (Math.floor(t * 3) % 2) * 0.15, 0);
+      bubs.forEach((s, i) => {
+        const p = ((t - 0.6 - i * 0.9) % (BUB.length * 0.9)) / 3;
+        s.visible = t > 0.6 + i * 0.9 && p >= 0 && p < 1 && !(p > 0.85 && Math.floor(t * 10) % 2);
+        const pop = Math.min(1, step(p * 12, 3));
+        s.scale.set(s.material.map.image.width * 0.06 * pop, s.material.map.image.height * 0.06 * pop, 1);
+        s.position.set((i % 3 - 1) * 2.4 + 1, h0 + 3.6 + step(p * 3, 6), (i % 2) * 1.2 - 0.6);
+      });
+      clouds.forEach((g, i) => { g.position.x = ((g.position.x + 30 + 0.01 * (i + 1)) % 50) - 25; });
+      const a = 0.7 + t * 0.12, r = 19 * fitK(aspect);
+      cam.position.set(Math.sin(a) * r, 8 - mouse.y, Math.cos(a) * r);
+      cam.lookAt(0, 1.2, 0);
+    }
+  };
+})();
+
+/* ================= 第 2 关：星标仓库列表 ================= */
+const S_LIST = (() => {
+  const scene = baseScene('#7e2553');
+  const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
+  const g = new THREE.Group(); g.rotation.set(0.08, -0.32, 0); scene.add(g);
+  const ROWS = [
+    { n: 'mochi-notes', s: '● 提交  修了一个小问题', b: 12, av: '#ffa300', pin: true },
+    { n: 'pixel-engine', s: '● 发布  v0.9.0', b: 3, av: '#29adff' },
+    { n: 'tiny-http', s: '● 提交  更新文档', b: 28, av: '#00e436' },
+    { n: 'voxel-lab', s: '● Issue  有人提了新问题', b: 1, av: '#ff77a8' },
+    { n: 'old-project', s: '● 提交  已开免打扰', b: 5, av: '#83769c', mute: true }
+  ];
+  const rows = []; let aspect = 1.78, bumped = -1;
+  const badgeCanvas = (n, mute) => txt('+' + n, 12, mute ? '#c2c3c7' : '#fff1e8', SONG, 'bold');
+  return {
+    scene, cam,
+    build() {
+      ROWS.forEach((r, i) => {
+        const row = new THREE.Group(); g.add(row);
+        vox(r.mute ? '#c2c3c7' : '#fff1e8', 12, 1.22, 0.5, 0, 0, 0, row);
+        vox(r.av, 1, 1, 0.5, -5.25, 0, 0.3, row);
+        const lab = cvs(150, 30, x => { x.drawImage(txt(r.n, 12, r.mute ? '#5f574f' : '#1d2b53', SONG, 'bold'), 0, 0); x.drawImage(txt(r.s, 12, r.mute ? '#83769c' : '#5f574f'), 0, 15); });
+        const lp = plane(lab, 0.05); lp.position.set(-4.5 + lab.width * 0.025, 0, 0.26); row.add(lp);
+        const badge = vox(r.mute ? '#83769c' : '#ff004d', 1.5, 0.9, 0.5, 4.95, 0, 0.12, row);
+        const bt = plane(badgeCanvas(r.b, r.mute), 0.06); bt.position.set(4.95, 0, 0.39); row.add(bt);
+        if (r.pin) { vox('#c2c3c7', 0.12, 0.9, 0.12, -5.85, 0.75, 0.3, row).rotation.z = 0.4; vox('#ff004d', 0.45, 0.45, 0.45, -6.03, 1.15, 0.3, row); }
+        rows.push({ row, r, badge, bt, n: r.b, i });
+      });
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    enter() { bumped = -1; rows.forEach(o => { o.n = o.r.b; }); },
+    update(t) {
+      rows.forEach(o => {
+        const k = cl((t - 0.2 - o.i * 0.18) / 0.6);
+        o.row.position.set(step((1 - k) * (1 - k) * 18, 2), 1.4 - o.i * 1.4, 0);
+      });
+      const slot = Math.floor((t - 2) / 2.2);
+      if (slot >= 0 && slot !== bumped) {
+        bumped = slot;
+        const o = rows[slot % 4];
+        o.n += 1 + (slot % 3);
+        o.bt.material.map.dispose(); const c = badgeCanvas(o.n, false); o.bt.material.map = tex(c);
+        o.bt.geometry.dispose(); o.bt.geometry = new THREE.PlaneGeometry(c.width * 0.06, c.height * 0.06);
+        o.t0 = t;
+      }
+      rows.forEach(o => { const p = o.t0 ? t - o.t0 : 9; const s = p < 0.3 ? 1.35 : 1; o.badge.scale.set(1.5 * s, 0.9 * s, 0.5); o.bt.scale.setScalar(s); });
+      cam.position.set(2.2 + mouse.x * 0.6, 0.4 - mouse.y * 0.4, 14.5 * fitK(aspect));
+      cam.lookAt(0, -0.2, 0);
+    }
+  };
+})();
+
+/* ================= 第 3 关：事件就是聊天记录 ================= */
+const S_CHAT = (() => {
+  const scene = baseScene('#29adff');
+  const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
+  const g = new THREE.Group(); g.rotation.y = 0.18; scene.add(g);
+  const EV = [
+    ['提交', '#4b4bd0', 'a1b2c3d', '修复登录超时', 12, 3],
+    ['Issue', '#008751', '#42', '设置页打不开'],
+    ['PR', '#8f45c8', '#57', '加上深色模式', 210, 45],
+    ['发布', '#ffa300', 'v0.9.0', '新增飙升榜'],
+    ['讨论', '#29adff', '#12', '这个功能怎么用？'],
+    ['提交', '#4b4bd0', 'e4f5a6b', '更新 README', 8, 2],
+    ['PR', '#8f45c8', '#58', '修复快捷键', 16, 9],
+    ['Issue', '#008751', '#43', '希望支持更多平台']
+  ];
+  const AV = ['#ffa300', '#ff77a8', '#00e436', '#ff004d', '#ffec27', '#83769c'];
+  const cards = []; let aspect = 1.78;
+  const SP = 2.3, N = EV.length;
+  return {
+    scene, cam,
+    build() {
+      EV.forEach(([type, col, id, msg, add, del], i) => {
+        const c = cvs(220, 36, x => {
+          x.fillStyle = '#1d2b53'; x.fillRect(0, 0, 220, 36);
+          x.fillStyle = '#fff1e8'; x.fillRect(2, 2, 216, 32);
+          x.fillStyle = col; x.fillRect(2, 2, 5, 32);
+          const tt = txt(type, 12, col, SONG, 'bold'); x.drawImage(tt, 11, 3);
+          x.drawImage(txt(id, 12, '#83769c'), 13 + tt.width, 3);
+          if (add != null) { const a = txt('+' + add, 12, '#008751', SONG, 'bold'), d = txt('-' + del, 12, '#ff004d', SONG, 'bold'); x.drawImage(d, 214 - d.width, 3); x.drawImage(a, 210 - d.width - a.width, 3); }
+          x.drawImage(txt(msg, 12, '#1d2b53'), 11, 18);
+        });
+        const grp = new THREE.Group(); g.add(grp);
+        const p = plane(c, 0.05); p.position.x = 0.9; grp.add(p);
+        vox(AV[i % AV.length], 1.1, 1.1, 1.1, -5.3, 0.2, 0, grp);
+        vox('#1d2b53', 0.2, 0.2, 0.1, -5.55, 0.32, 0.56, grp); vox('#1d2b53', 0.2, 0.2, 0.1, -5.05, 0.32, 0.56, grp);
+        cards.push(grp);
+      });
+      const inp = cvs(250, 22, x => { x.fillStyle = '#1d2b53'; x.fillRect(0, 0, 250, 22); x.fillStyle = '#fff1e8'; x.fillRect(2, 2, 246, 18); x.drawImage(txt('发到讨论帖…', 12, '#83769c'), 8, 4); x.fillStyle = '#00e436'; x.fillRect(206, 4, 38, 14); x.drawImage(txt('发送', 12, '#1d2b53', SONG, 'bold'), 213, 4); });
+      const ip = plane(inp, 0.05); ip.position.set(0.2, -5.6, 0.3); g.add(ip);
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    update(t) {
+      cards.forEach((c, i) => {
+        const raw = (t * 0.55 + (N - i) * SP) % (N * SP);
+        const y = -4.2 + step(raw, 4);
+        c.position.set(0, y, 0);
+        const age = raw;
+        const s = age < 0.25 ? step(age / 0.25, 3) : 1;
+        c.scale.setScalar(Math.max(0.01, s));
+        c.visible = y < 6.5;
+      });
+      cam.position.set(0.8 + mouse.x * 0.5, 0.4 - mouse.y * 0.3, 16.5 * fitK(aspect));
+      cam.lookAt(0.3, -0.4, 0);
+    }
+  };
+})();
+
+/* ================= 第 4 关：提交历史铁路 ================= */
+function pathLen(P) { let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return L; }
+function pathAt(P, s) {
+  for (let i = 1; i < P.length; i++) {
+    const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+    if (s <= l || i === P.length - 1) { const k = cl(s / l); return { x: lerp(P[i - 1][0], P[i][0], k), z: lerp(P[i - 1][1], P[i][1], k), a: Math.atan2(-(P[i][1] - P[i - 1][1]), P[i][0] - P[i - 1][0]) }; }
+    s -= l;
+  }
+}
+function track(P, parent) {
+  for (let i = 1; i < P.length; i++) {
+    const [x0, z0] = P[i - 1], [x1, z1] = P[i], l = Math.hypot(x1 - x0, z1 - z0), a = Math.atan2(-(z1 - z0), x1 - x0);
+    for (let s = 0.3; s < l; s += 0.6) { const k = s / l; const m = vox('#ab5236', 0.25, 0.12, 1.1, lerp(x0, x1, k), 0.06, lerp(z0, z1, k), parent); m.rotation.y = a; }
+    for (const off of [-0.35, 0.35]) {
+      const m = vox('#c2c3c7', l + 0.1, 0.12, 0.12, (x0 + x1) / 2 - Math.sin(a) * off, 0.16, (z0 + z1) / 2 - Math.cos(a) * off, parent);
+      m.rotation.y = a;
+    }
+  }
+}
+function train(body, cargo, parent) {
+  const engine = new THREE.Group(); parent.add(engine);
+  vox(body, 1.4, 0.7, 0.8, 0, 0.6, 0, engine); vox('#1d2b53', 0.5, 0.6, 0.8, -0.45, 1.2, 0, engine); vox('#5f574f', 0.25, 0.5, 0.25, 0.4, 1.15, 0, engine);
+  for (const wx of [-0.45, 0.45]) for (const wz of [-0.42, 0.42]) vox('#000000', 0.35, 0.35, 0.1, wx, 0.3, wz, engine);
+  const wagons = cargo.map(c => { const w = new THREE.Group(); parent.add(w); vox('#5f574f', 1.2, 0.3, 0.8, 0, 0.4, 0, w); vox(c, 0.7, 0.7, 0.7, 0, 0.9, 0, w); for (const wx of [-0.4, 0.4]) for (const wz of [-0.42, 0.42]) vox('#000000', 0.3, 0.3, 0.1, wx, 0.25, wz, w); return w; });
+  return { engine, wagons };
+}
+const S_RAIL = (() => {
+  const scene = baseScene('#ffa300');
+  const cam = orthoCam(15);
+  const g = new THREE.Group(); scene.add(g);
+  const tiles = [];
+  for (let x = -15; x <= 15; x++) for (let z = -7; z <= 5; z++) tiles.push([x, -0.5, z, rnd() < 0.15 ? '#00e436' : '#008751']);
+  g.add(voxels(tiles));
+  const MAIN = [[-16, 0], [16, 0]], BR = [[-6, 0], [-4, -2.8], [4, -2.8], [6, 0]];
+  track(MAIN, g); track(BR, g);
+  [[-11, 0], [-7.5, 0], [7.5, 0], [11, 0]].forEach(([x, z]) => vox('#29adff', 0.6, 0.6, 0.6, x, 0.5, z + 1.1, g));
+  [[-1.5, -2.8], [1.8, -2.8]].forEach(([x, z]) => vox('#ff77a8', 0.6, 0.6, 0.6, x, 0.5, z - 1.1, g));
+  const tA = train('#ff004d', ['#29adff', '#ffec27', '#29adff'], g);
+  const tB = train('#ffec27', ['#ff77a8'], g);
+  const smoke = []; for (let i = 0; i < 8; i++) { const m = vox('#c2c3c7', 0.4, 0.4, 0.4, 0, -5, 0, g); smoke.push(m); }
+  const LA = pathLen(MAIN), LB = pathLen(BR);
+  const place = (o, P, s, L) => {
+    const at = q => pathAt(P, cl(q, 0, L));
+    const e = at(s); o.engine.position.set(e.x, 0, e.z); o.engine.rotation.y = e.a; o.engine.visible = s > 0 && s - 0.2 < L;
+    o.wagons.forEach((w, i) => { const q = s - 1.6 * (i + 1), p = at(q); w.position.set(p.x, 0, p.z); w.rotation.y = p.a; w.visible = q > 0 && q < L; });
+    return e;
+  };
+  let aspect = 1.78;
+  return {
+    scene, cam,
+    build() {
+      const a = sprite(cvs(40, 20, x => { x.fillStyle = '#1d2b53'; x.fillRect(0, 0, 40, 20); x.drawImage(txt('main', 12, '#fff1e8', '"Courier New",monospace', 'bold'), 4, 3); }), 0.07);
+      a.position.set(-9, 1.6, 1.5); g.add(a); vox('#ab5236', 0.15, 1.2, 0.15, -9, 0.6, 1.5, g);
+      const b = sprite(cvs(64, 20, x => { x.fillStyle = '#1d2b53'; x.fillRect(0, 0, 64, 20); x.drawImage(txt('feature', 12, '#fff1e8', '"Courier New",monospace', 'bold'), 4, 3); }), 0.07);
+      b.position.set(0, 1.6, -4.4); g.add(b); vox('#ab5236', 0.15, 1.2, 0.15, 0, 0.6, -4.4, g);
+    },
+    resize(a) { aspect = a; cam.fit(a); },
+    update(t) {
+      const sA = step((t * 3.2) % (LA + 8), 8);
+      const e = place(tA, MAIN, sA, LA);
+      const sB = step(((t * 2.4) % (LB + 6)), 8);
+      place(tB, BR, sB, LB);
+      smoke.forEach((m, i) => {
+        const p = ((t * 1.5 + i / smoke.length) % 1);
+        m.position.set(e.x - 0.4 * p + 0.4, 1.5 + step(p * 2, 4), e.z);
+        const s = 0.45 * (1 - p); m.scale.setScalar(Math.max(0.01, step(s, 8)));
+        m.visible = tA.engine.visible;
+      });
+      cam.position.set(12 + mouse.x, 12 - mouse.y * 0.5, 12);
+      cam.lookAt(0, 0, -1.2);
+    }
+  };
+})();
+
+/* ================= 第 5 关：飙升榜 ================= */
+const S_RANK = (() => {
+  const scene = baseScene('#1d2b53');
+  const cam = orthoCam(15);
+  scene.add(starfield(300, 80));
+  const g = new THREE.Group(); scene.add(g);
+  const H = [10, 8, 6, 5, 3], COL = ['#ffec27', '#ffa300', '#ff77a8', '#29adff', '#00e436'];
+  const cols = H.map((h, i) => {
+    const x = -4.4 + i * 2.2;
+    vox('#5f574f', 1.8, 0.5, 1.8, x, -0.25, 0, g);
+    const cubes = []; for (let k = 0; k < h; k++) { const m = vox(COL[i], 1.3, 0.9, 1.3, x, 0.5 + k * 0.95, 0, g); cubes.push(m); }
+    return { x, cubes };
+  });
+  const crown = new THREE.Group(); g.add(crown);
+  for (let a = 0; a < 8; a++) vox('#ffec27', 0.35, 0.35, 0.35, Math.cos(a / 8 * 6.283) * 0.7, 0, Math.sin(a / 8 * 6.283) * 0.7, crown);
+  [0, 2.1, 4.2].forEach(a => vox('#ffec27', 0.3, 0.6, 0.3, Math.cos(a) * 0.7, 0.45, Math.sin(a) * 0.7, crown));
+  vox('#ff004d', 0.3, 0.3, 0.3, 0, 0.3, 0.75, crown);
+  const sparks = []; for (let i = 0; i < 18; i++) sparks.push({ m: vox('#ffec27', 0.25, 0.25, 0.25, 0, -9, 0, g), c: i % 5, o: rnd() });
+  let aspect = 1.78;
+  return {
+    scene, cam,
+    build() {
+      cols.forEach((c, i) => { const s = sprite(cvs(22, 18, x => { x.fillStyle = '#fff1e8'; x.fillRect(0, 0, 22, 18); x.drawImage(txt('#' + (i + 1), 12, '#1d2b53', '"Courier New",monospace', 'bold'), 3, 2); }), 0.07); s.position.set(c.x, -0.3, 1.4); g.add(s); });
+    },
+    resize(a) { aspect = a; cam.fit(a); },
+    update(t) {
+      const cyc = t % 11;
+      cols.forEach((c, i) => { const n = Math.floor((cyc - 0.3 - i * 0.12) / 0.16); c.cubes.forEach((m, k) => { m.visible = k < n; }); });
+      const done = cyc > 0.3 + 10 * 0.16 + 0.2;
+      crown.visible = done;
+      crown.position.set(cols[0].x, 0.5 + 10 * 0.95 + 0.2 + (Math.floor(t * 3) % 2) * 0.15, 0);
+      crown.rotation.y = step(t * 0.8, 4);
+      sparks.forEach(s => {
+        const c = cols[s.c], p = (t * 0.45 + s.o) % 1, top = 0.5 + c.cubes.filter(m => m.visible).length * 0.95;
+        s.m.position.set(c.x + Math.sin(s.o * 20) * 0.8, top + step(p * 3, 6), Math.cos(s.o * 20) * 0.6);
+        s.m.visible = p < 0.8 && c.cubes[0].visible;
+      });
+      cam.position.set(9 + mouse.x, 10 - mouse.y * 0.5, 14);
+      cam.lookAt(0, 4.2, 0);
+    }
+  };
+})();
+
+/* ================= 第 6 关：每个仓库一个 AI 助手 ================= */
+const S_AI = (() => {
+  const scene = baseScene('#008751');
+  const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 300);
+  const g = new THREE.Group(); g.rotation.set(0.04, -0.2, 0); scene.add(g);
+  vox('#1d2b53', 16.4, 9.6, 0.5, 0, 0, -0.3, g);
+  vox('#c2c3c7', 7.6, 8.6, 0.2, -4.1, -0.2, 0, g);
+  vox('#fff1e8', 7.8, 8.6, 0.2, 3.95, -0.2, 0, g);
+  for (let i = 0; i < 7; i++) {
+    vox(['#ffa300', '#29adff', '#ff77a8', '#00e436'][i % 4], 0.6, 0.6, 0.3, -7.3, 3.3 - i * 1.05, 0.15, g);
+    vox('#fff1e8', 2.6 + (i * 37 % 5) * 0.6, 0.55, 0.25, -6.7 + (2.6 + (i * 37 % 5) * 0.6) / 2, 3.3 - i * 1.05, 0.12, g);
+  }
+  const QA = [['这个仓库怎么跑起来？', true], ['看 README：先装依赖，再运行 npm start。', false], ['上次聊到哪了？', true], ['你上周问过登录的事，记录都还在。', false]];
+  const bubs = []; let floppy, saved, aspect = 1.78;
+  return {
+    scene, cam,
+    build() {
+      const head = plane(cvs(140, 18, x => { x.fillStyle = '#1d2b53'; x.fillRect(0, 0, 140, 18); x.drawImage(txt('AI 助手 · 本仓库', 12, '#ffec27', SONG, 'bold'), 6, 3); }), 0.055);
+      head.position.set(3.95, 3.55, 0.15); g.add(head);
+      QA.forEach(([q, user], i) => {
+        const lines = wrapText(q, 12, SONG, '', 128);
+        const c = bubble(lines, user ? '#fff1e8' : '#1d2b53', user ? '#29adff' : '#fff1e8', '#1d2b53', user ? 'right' : 'left');
+        const p = plane(c, 0.05); p.userData.user = user; p.userData.h = c.height * 0.05; g.add(p); bubs.push(p);
+      });
+      floppy = new THREE.Group(); g.add(floppy);
+      vox('#1d2b53', 1.2, 1.2, 0.2, 0, 0, 0, floppy); vox('#c2c3c7', 0.6, 0.4, 0.22, 0.1, 0.36, 0.01, floppy); vox('#fff1e8', 0.8, 0.45, 0.22, 0, -0.3, 0.01, floppy);
+      floppy.position.set(-1.5, -3.8, 0.8);
+      saved = sprite(cvs(52, 18, x => { x.fillStyle = '#ffec27'; x.fillRect(0, 0, 52, 18); x.drawImage(txt('已保存', 12, '#1d2b53', SONG, 'bold'), 6, 3); }), 0.06);
+      saved.position.set(-3.3, -3.8, 0.8); g.add(saved);
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    update(t) {
+      const cyc = t % 12; let y = 2.9;
+      bubs.forEach((b, i) => {
+        const show = cyc > 0.6 + i * 1.8;
+        b.visible = show;
+        const x = b.userData.user ? 7.6 - b.geometry.parameters.width / 2 : 0.3 + b.geometry.parameters.width / 2;
+        b.position.set(x, y - b.userData.h / 2, 0.16);
+        y -= b.userData.h + 0.22;
+      });
+      const lastA = cyc > 0.6 + 3 * 1.8 ? 3 : cyc > 0.6 + 1.8 ? 1 : -1;
+      const since = lastA < 0 ? 99 : cyc - (0.6 + lastA * 1.8);
+      saved.visible = since < 2 && Math.floor(since * 6) % 2 === 0;
+      floppy.position.y = -3.8 + (since < 0.4 ? 0.3 : 0);
+      floppy.rotation.y = step(t * 0.6, 4);
+      cam.position.set(1.2 + mouse.x * 0.6, 0.6 - mouse.y * 0.4, 19 * fitK(aspect));
+      cam.lookAt(0.6, 0.6, 0);
+    }
+  };
+})();
+
+/* ================= 第 7 关：星标笔记 ================= */
+const S_NOTE = (() => {
+  const scene = baseScene('#ff77a8');
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 300);
+  const book = new THREE.Group(); book.rotation.x = -0.45; scene.add(book);
+  vox('#ab5236', 8.4, 5.8, 0.3, 0, 0, -0.2, book);
+  vox('#fff1e8', 3.9, 5.3, 0.25, -2.05, 0, 0.05, book);
+  vox('#fff1e8', 3.9, 5.3, 0.25, 2.05, 0, 0.05, book);
+  const NOTES = [
+    ['12月1日', '读了一个状态机库，', '写法很干净，值得学。'],
+    ['12月2日', '收藏了一个像素字体，', '以后做小游戏用。'],
+    ['12月3日', '关注的人发了新版本，', '更新说明写得很清楚。'],
+    ['12月4日', '给自己的仓库', '写下第一条星标笔记。']
+  ];
+  const pageCanvas = n => cvs(96, 128, x => {
+    x.fillStyle = '#fff1e8'; x.fillRect(0, 0, 96, 128);
+    x.fillStyle = '#c2c3c7'; for (let y = 30; y < 124; y += 14) x.fillRect(4, y, 88, 1);
+    x.drawImage(txt(n[0], 12, '#ff004d', SONG, 'bold'), 6, 8);
+    n.slice(1).forEach((l, i) => x.drawImage(txt(l, 12, '#1d2b53'), 6, 32 + i * 14));
+  });
+  const left = cvs(96, 128, x => {
+    x.fillStyle = '#fff1e8'; x.fillRect(0, 0, 96, 128);
+    x.drawImage(txt('星标笔记', 12, '#7e2553', SONG, 'bold'), 6, 8);
+    x.fillStyle = '#83769c'; x.fillRect(14, 30, 2, 90);
+    ['我的笔记', '关注的人', '我的笔记', '关注的人'].forEach((l, i) => { x.fillStyle = i % 2 ? '#29adff' : '#ff77a8'; x.fillRect(11, 32 + i * 22, 8, 8); x.drawImage(txt(l, 12, '#5f574f'), 24, 30 + i * 22); });
+  });
+  let rightP, flip, idx = 0, last = -1, aspect = 1.78;
+  const days = []; for (let i = 0; i < 9; i++) days.push(vox(i % 2 ? '#7e2553' : '#ffec27', 0.7, 0.7, 0.7, -5.6 + i * 1.4, -3.6, 0.5, scene));
+  return {
+    scene, cam,
+    build() {
+      const lp = plane(left, 0.039); lp.position.set(-2.05, 0, 0.19); book.add(lp);
+      rightP = plane(pageCanvas(NOTES[0]), 0.039); rightP.position.set(2.05, 0, 0.19); book.add(rightP);
+      flip = new THREE.Group(); book.add(flip);
+      const fp = new THREE.Mesh(new THREE.PlaneGeometry(3.74, 4.99), new THREE.MeshLambertMaterial({ color: '#fff1e8', side: THREE.DoubleSide }));
+      fp.position.x = 1.95; flip.add(fp); flip.position.z = 0.22; flip.visible = false;
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    enter() { last = -1; idx = 0; },
+    update(t) {
+      const slot = Math.floor(t / 3), p = (t % 3) / 3;
+      if (slot !== last) { last = slot; idx = slot % NOTES.length; rightP.material.map.dispose(); rightP.material.map = tex(pageCanvas(NOTES[idx])); }
+      const fl = p > 0.72 ? step((p - 0.72) / 0.28, 8) : 0;
+      flip.visible = fl > 0 && fl < 1;
+      flip.rotation.y = -fl * Math.PI;
+      days.forEach((d, i) => { const on = i === (slot % days.length); d.position.y = -3.6 + (on ? 0.5 : 0); d.scale.setScalar(on ? 0.95 : 0.7); });
+      cam.position.set(mouse.x * 0.6, 1.6 - mouse.y * 0.4, 12 * fitK(aspect));
+      cam.lookAt(0, 0.2, 0);
+    }
+  };
+})();
+
+/* ================= 第 8 关：三套主题卡带 + 体素标题 ================= */
+const S_END = (() => {
+  const scene = baseScene('#000000');
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 300);
+  scene.add(starfield(400, 80));
+  const TH = [['萌猫', '#f6e6d2', '#24304f', '#29adff'], ['看板娘', '#f6e6d2', '#24304f', '#ff77a8'], ['经典简约', '#ffffff', '#2a2a2e', '#83769c']];
+  const carts = []; let title, catS, aspect = 1.78, titleCells = [];
+  return {
+    scene, cam,
+    build() {
+      TH.forEach(([name, light, dark, acc], i) => {
+        const c = new THREE.Group(); scene.add(c);
+        vox('#c2c3c7', 3, 3.4, 0.6, 0, 0, 0, c); vox('#5f574f', 3, 0.4, 0.62, 0, 1.5, 0, c);
+        for (let k = 0; k < 5; k++) vox('#5f574f', 0.25, 0.5, 0.62, -1 + k * 0.5, -1.55, 0, c);
+        const lab = cvs(64, 60, x => {
+          x.fillStyle = acc; x.fillRect(0, 0, 64, 60); x.fillStyle = '#fff1e8'; x.fillRect(2, 2, 60, 18);
+          x.drawImage(txt(name, 12, '#1d2b53', SONG, 'bold'), 5, 4);
+          x.fillStyle = light; x.fillRect(4, 24, 27, 22); x.fillStyle = dark; x.fillRect(33, 24, 27, 22);
+          x.drawImage(txt('浅色', 12, '#1d2b53'), 4, 46); x.drawImage(txt('深色', 12, '#fff1e8'), 34, 46);
+        });
+        const p = plane(lab, 0.04); p.position.set(0, 0.05, 0.31); c.add(p);
+        carts.push(c);
+      });
+      // 手画的 5×7 点阵字，比系统字体缩小后清楚
+      const GL = {
+        M: ['10001', '11011', '10101', '10101', '10001', '10001', '10001'],
+        o: ['00000', '00000', '01110', '10001', '10001', '10001', '01110'],
+        c: ['00000', '00000', '01111', '10000', '10000', '10000', '01111'],
+        h: ['10000', '10000', '11110', '10001', '10001', '10001', '10001'],
+        i: ['00100', '00000', '01100', '00100', '00100', '00100', '01110'],
+        G: ['01110', '10001', '10000', '10111', '10001', '10001', '01111'],
+        t: ['01000', '01000', '11110', '01000', '01000', '01001', '00110']
+      };
+      const PAL = ['#ff004d', '#ffa300', '#ffec27', '#00e436', '#29adff', '#ff77a8'];
+      const cells = [];
+      [...'MochiGit'].forEach((ch, n) => GL[ch].forEach((row, y) => [...row].forEach((b, x) => { if (b === '1') cells.push([n * 6 + x, y]); })));
+      const S = 0.3, W = 8 * 6 - 1;
+      title = voxels(cells.map(([x, y]) => [(x - W / 2) * S, -y * S, 0, PAL[Math.floor(x / W * PAL.length)], S * 0.92]));
+      titleCells = cells; title.userData.W = W;
+      scene.add(title);
+      catS = cat(0.045); scene.add(catS);
+    },
+    resize(a) { aspect = a; cam.aspect = a; cam.updateProjectionMatrix(); },
+    update(t) {
+      const land = aspect >= 1;
+      carts.forEach((c, i) => {
+        const k = cl((t - 0.2 - i * 0.25) / 0.5);
+        c.position.set(land ? (i - 1) * 4.2 : (i - 1) * 3.4, (land ? 1.1 : 2.4) + step(Math.sin(t * 1.5 + i) * 0.25, 8) - step((1 - k) * 6, 2), 0);
+        c.rotation.y = step(Math.sin(t * 0.7 + i) * 0.35, 8);
+        c.scale.setScalar(land ? 1 : 0.85);
+      });
+      const W = title.userData.W, show = Math.floor((t - 1.2) * 28);
+      const m = new THREE.Matrix4(), S = 0.3;
+      titleCells.forEach(([x, y], i) => {
+        const on = x < show;
+        m.makeScale(on ? S * 0.92 : 0.001, on ? S * 0.92 : 0.001, on ? S * 0.92 : 0.001);
+        m.setPosition((x - W / 2) * S, -y * S + (on ? 0 : -0.5), 0);
+        title.setMatrixAt(i, m);
+      });
+      title.instanceMatrix.needsUpdate = true;
+      title.position.set(0, land ? -2.6 : -2.2, 0); title.scale.setScalar(land ? 1 : 0.62);
+      const ts = land ? 1 : 0.62;
+      catS.position.set((W / 2 - 2) * S * ts, title.position.y + 1.3 * ts + (Math.floor(t * 3) % 2) * 0.12, 0.5);
+      catS.visible = show > W;
+      cam.position.set(mouse.x * 0.8, 0.4 - mouse.y * 0.4, 16 * fitK(aspect));
+      cam.lookAt(0, -0.4, 0);
+    }
+  };
+})();
+
+/* ---------- 翻页、像素溶解、芯片音、输入 ---------- */
+const S = [S_ISLAND, S_LIST, S_CHAT, S_RAIL, S_RANK, S_AI, S_NOTE, S_END];
+S.forEach(s => { let p = null; s.ready = () => p || (p = catReady.then(() => s.build && s.build())); });
+const dlg = $('#dlg'), dlgc = $('#dlgc'), num = $('#num'), dz = $('#dz'), dctx = dz.getContext('2d');
+let cur = -1, sceneT = 0, busy = false, last = performance.now(), paused = false, auto = false, autoT = 0;
+
+function drawDialog(i) {
+  const [head, sub] = DLG[i], W = window.innerWidth;
+  const scale = W >= 1180 ? 4 : W >= 760 ? 3 : 2;
+  const maxW = Math.floor(Math.min(W * 0.9 - 44, 1180) / scale);
+  const hl = wrapText(head, 16, HEI, 'bold', maxW), sl = wrapText(sub, 12, SONG, '', maxW);
+  const hs = hl.map(l => txt(l, 16, '#ffec27', HEI, 'bold')), ss = sl.map(l => txt(l, 12, '#fff1e8'));
+  const w = Math.max(...hs.map(c => c.width), ...ss.map(c => c.width)), h = hs.length * 19 + 4 + ss.length * 15;
+  dlgc.width = w; dlgc.height = h;
+  const x = dlgc.getContext('2d'); x.imageSmoothingEnabled = false;
+  let y = 0; hs.forEach(c => { x.drawImage(c, 0, y); y += 19; }); y += 4; ss.forEach(c => { x.drawImage(c, 0, y); y += 15; });
+  dlgc.style.width = w * scale + 'px'; dlgc.style.height = h * scale + 'px';
+  dlgc.setAttribute('aria-label', head + '。' + sub);
+}
+let rvT = 0;
+const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+// 对话框逐字出现：22 步，每步 50ms
+function reveal() {
+  clearTimeout(rvT); let k = RM ? 22 : 0;
+  const tick = () => { dlgc.style.clipPath = `inset(0 ${100 - k * 100 / 22}% 0 0)`; if (k++ < 22) rvT = setTimeout(tick, 50); };
+  tick();
+}
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  R.setPixelRatio(cl(300 / h, 0.22, 0.55));
+  R.setSize(w, h, false);
+  S.forEach(s => s.resize(w / h));
+  dz.width = Math.ceil(w / 26); dz.height = Math.ceil(h / 26);
+  if (cur >= 0) { drawDialog(cur); dctx.clearRect(0, 0, dz.width, dz.height); }
+}
+window.addEventListener('resize', resize);
+function dissolve(cover) {
+  return new Promise(res => {
+    const n = dz.width * dz.height, idx = [...Array(n).keys()];
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    let k = 0; const per = Math.ceil(n / 10);
+    dctx.fillStyle = '#000';
+    const tick = () => {
+      for (let j = 0; j < per && k < n; j++, k++) { const p = idx[k], x = p % dz.width, y = (p / dz.width) | 0; if (cover) dctx.fillRect(x, y, 1, 1); else dctx.clearRect(x, y, 1, 1); }
+      if (k < n) setTimeout(tick, 30); else res();
+    };
+    tick();
+  });
+}
+
+let ac = null, master = null, soundOn = false, loopId = 0;
+const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);
+function beep(f0, f1, dur, vol, type = 'square', when = 0) {
+  if (!ac) return;
+  const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+const MEL = [72, 76, 79, 84, 79, 76, 72, 76, 74, 77, 81, 86, 81, 77, 74, 77];
+const BASS = [48, 48, 53, 55];
+function loopOn() {
+  clearInterval(loopId); let k = 0;
+  loopId = setInterval(() => {
+    if (!soundOn || paused) return;
+    beep(NOTE(MEL[k % MEL.length]), 0, 0.12, 0.035);
+    if (k % 4 === 0) beep(NOTE(BASS[(k / 4 | 0) % BASS.length]), 0, 0.3, 0.06, 'triangle');
+    k++;
+  }, 150);
+}
+$('#snd').addEventListener('click', e => {
+  soundOn = !soundOn;
+  try {
+    if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.9; master.connect(ac.destination); }
+    ac.resume().catch(() => {});
+  } catch (err) { soundOn = false; }
+  e.currentTarget.setAttribute('aria-pressed', String(soundOn));
+  if (soundOn) { beep(660, 1320, 0.12, 0.08); loopOn(); } else clearInterval(loopId);
+});
+$('#auto').addEventListener('click', e => { auto = !auto; autoT = 0; e.currentTarget.setAttribute('aria-pressed', String(auto)); });
+const fsBtn = $('#fs');
+if (!document.fullscreenEnabled) fsBtn.remove();
+else fsBtn.addEventListener('click', () => {
+  const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  if (p && p.catch) p.catch(() => {});
+});
+document.addEventListener('fullscreenchange', () => { if (document.body.contains(fsBtn)) fsBtn.textContent = document.fullscreenElement ? '退出' : '全屏'; });
+
+async function go(i, instant) {
+  i = cl(i, 0, S.length - 1);
+  if (busy || i === cur) return;
+  busy = true; autoT = 0;
+  if (soundOn) beep(cur < i ? 520 : 780, cur < i ? 1040 : 390, 0.1, 0.07);
+  clearTimeout(rvT); dlgc.style.clipPath = 'inset(0 100% 0 0)';
+  if (!instant) await dissolve(true);
+  await S[i].ready();
+  try { R.compile(S[i].scene, S[i].cam); } catch (e) { /* 第一帧再编译 */ }
+  cur = i; sceneT = 0;
+  if (S[i].enter) S[i].enter();
+  drawDialog(i); reveal();
+  num.textContent = `STAGE ${i + 1}/${S.length}`;
+  if (location.hash !== '#s' + (i + 1)) history.replaceState(null, '', '#s' + (i + 1));
+  busy = false;
+  dissolve(false);
+  const nx = S[i + 1]; if (nx) nx.ready();
+}
+const next = () => go(cur + 1), prev = () => go(cur - 1);
+$('#next').addEventListener('click', next);
+$('#prev').addEventListener('click', prev);
+window.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('button,a') && (e.key === 'Enter' || e.key === ' ')) return;
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(S.length - 1);
+});
+canvas.addEventListener('click', next);
+window.addEventListener('pointermove', e => { mouse.x = e.clientX / window.innerWidth * 2 - 1; mouse.y = e.clientY / window.innerHeight * 2 - 1; });
+window.addEventListener('hashchange', () => { const m = /^#s(\d+)$/.exec(location.hash); if (m) go(+m[1] - 1); });
+window.addEventListener('message', e => {
+  if (!e.data || typeof e.data !== 'object') return;
+  if (e.data.mm === 'pause') paused = true;
+  else if (e.data.mm === 'play') { paused = false; last = performance.now(); }
+  else if (e.data.mm === 'seek' && typeof e.data.t === 'number') sceneT = Math.max(0, e.data.t);
+});
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (cur < 0 || paused) return;
+  sceneT += dt;
+  if (auto && !busy && (autoT += dt) > 9) go(cur === S.length - 1 ? 0 : cur + 1);
+  const s = S[cur];
+  s.update(sceneT, dt);
+  R.render(s.scene, s.cam);
+  if (load.isConnected) load.remove();
+}
+
+const boot = data => {
+  resize();
+  dctx.fillStyle = '#000'; dctx.fillRect(0, 0, dz.width, dz.height);
+  const m = /^#s(\d+)$/.exec(location.hash);
+  const start = data && Number.isInteger(data.i) ? data.i : m ? +m[1] - 1 : 0;
+  go(start, true);
+  requestAnimationFrame(frame);
+};
+if (window.claude && window.claude.hot) window.claude.hot.snapshot(() => ({ i: cur }));
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(boot);
+else boot((window.claude && window.claude.hot && window.claude.hot.data) || {});
+})();
+</script>
+</body>
+</html>

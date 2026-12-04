@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>MochiGit · 焦糖丁</title>
+  <!-- 暹罗猫「焦糖丁」贴纸风图标：天蓝底板 + 吐司方脸的猫头 + 从底边伸进来挥手的爪子（手背朝前）。
+       眼睛是「满月蓝眼」：很大的竖椭圆，暹罗蓝虹膜占满、海军蓝大瞳孔、左上大右下小两颗白高光，两眼分得宽，嘴只是一个小小的 ω。
+       32px 及以上用这张；16 / 20 / 24px 用单独画的像素版 logo-16.svg / logo-20.svg / logo-24.svg。
+       底板铺满画布，圆角 rx = 58（边长的 22.66%），应用里 CSS 的 border-radius 要和它一致。
+       猫的坐标和 src/renderer/mascot.js 的零件（512 画布）相同，整体用 translate(-25.6 14) scale(.6) 放进图标。 -->
+  <defs>
+    <linearGradient id="i-h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf2"/><stop offset="1" stop-color="#f6e6d2"/></linearGradient>
+    <linearGradient id="i-y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf0e2"/><stop offset="1" stop-color="#ead3b8"/></linearGradient>
+    <linearGradient id="i-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d5640"/><stop offset="1" stop-color="#5e3c2a"/></linearGradient>
+    <radialGradient id="i-m" cx="256" cy="262" r="124" gradientUnits="userSpaceOnUse" gradientTransform="translate(256 262) scale(1 .74) translate(-256 -262)">
+      <stop offset="0" stop-color="#5a3826"/><stop offset=".4" stop-color="#6a4430"/><stop offset=".72" stop-color="#8a6048" stop-opacity=".72"/><stop offset="1" stop-color="#b48b6c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="i-s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8a6048" stop-opacity=".55"/><stop offset="1" stop-color="#8a6048" stop-opacity="0"/></radialGradient>
+    <!-- 虹膜：上面深一点的海蓝，往下变成亮天蓝（暹罗猫的蓝眼） -->
+    <linearGradient id="i-e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2468c0"/><stop offset=".55" stop-color="#3f95e6"/><stop offset="1" stop-color="#9ad9ff"/></linearGradient>
+    <radialGradient id="i-u" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#1a2a52"/><stop offset="1" stop-color="#0f1838"/></radialGradient>
+    <linearGradient id="i-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e6d2"/><stop offset=".45" stop-color="#e4cdb2"/><stop offset=".85" stop-color="#7d5640"/></linearGradient>
+    <clipPath id="i-c"><path d="M256 106L198 106C136 106 92 130 90 198C88 246 92 266 108 292L96 305L124 312C160 336 198 346 256 346C314 346 352 336 388 312L416 305L404 292C420 266 424 246 422 198C420 130 376 106 314 106L256 106Z"/></clipPath>
+    <clipPath id="i-ec"><ellipse cx="177" cy="242" rx="48" ry="59"/><ellipse cx="335" cy="242" rx="48" ry="59"/></clipPath>
+    <linearGradient id="i-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ade0f7"/><stop offset="1" stop-color="#6db8e8"/></linearGradient>
+    <linearGradient id="i-arm" gradientUnits="userSpaceOnUse" x1="150" y1="440" x2="122" y2="352"><stop offset="0" stop-color="#f6e6d2"/><stop offset=".45" stop-color="#e4cdb2"/><stop offset=".85" stop-color="#7d5640"/></linearGradient>
+    <clipPath id="i-plate"><rect width="256" height="256" rx="58"/></clipPath>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#i-bg)"/>
+  <path d="M30 40Q40 20 62 18" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".45"/>
+  <g clip-path="url(#i-plate)">
+    <g transform="translate(-25.6 14) scale(.6)">
+      <g fill="#2a1a10" stroke="#2a1a10" stroke-width="34" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 7)" opacity=".16"><path d="M118 200C104 152 100 102 108 64 112 46 128 42 140 52 168 74 196 96 222 118Z"/><path d="M394 200C408 152 412 102 404 64 400 46 384 42 372 52 344 74 316 96 290 118Z"/><path d="M256 106L198 106C136 106 92 130 90 198C88 246 92 266 108 292L96 305L124 312C160 336 198 346 256 346C314 346 352 336 388 312L416 305L404 292C420 266 424 246 422 198C420 130 376 106 314 106L256 106Z"/><path d="M150 440L122 352" fill="none" stroke-width="88"/><circle cx="118" cy="330" r="38"/></g><g fill="#fff" stroke="#fff" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"><path d="M118 200C104 152 100 102 108 64 112 46 128 42 140 52 168 74 196 96 222 118Z"/><path d="M394 200C408 152 412 102 404 64 400 46 384 42 372 52 344 74 316 96 290 118Z"/><path d="M256 106L198 106C136 106 92 130 90 198C88 246 92 266 108 292L96 305L124 312C160 336 198 346 256 346C314 346 352 336 388 312L416 305L404 292C420 266 424 246 422 198C420 130 376 106 314 106L256 106Z"/><path d="M150 440L122 352" fill="none" stroke-width="88"/><circle cx="118" cy="330" r="38"/></g><path d="M118 200C104 152 100 102 108 64 112 46 128 42 140 52 168 74 196 96 222 118Z" fill="url(#i-b)" stroke="#3b2619" stroke-width="6" stroke-linejoin="round"/><path d="M394 200C408 152 412 102 404 64 400 46 384 42 372 52 344 74 316 96 290 118Z" fill="url(#i-b)" stroke="#3b2619" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M136 166C127 128 127 98 132 78 150 88 172 106 192 126Z" fill="#f3a0ae" opacity=".6"/><path d="M376 166C385 128 385 98 380 78 362 88 340 106 320 126Z" fill="#f3a0ae" opacity=".6"/>
+      <path d="M256 106L198 106C136 106 92 130 90 198C88 246 92 266 108 292L96 305L124 312C160 336 198 346 256 346C314 346 352 336 388 312L416 305L404 292C420 266 424 246 422 198C420 130 376 106 314 106L256 106Z" fill="url(#i-h)"/>
+      <g clip-path="url(#i-c)"><ellipse cx="156" cy="126" rx="54" ry="34" fill="url(#i-s)"/><ellipse cx="356" cy="126" rx="54" ry="34" fill="url(#i-s)"/><ellipse cx="256" cy="262" rx="128" ry="96" fill="url(#i-m)"/></g>
+      <path d="M256 106L198 106C136 106 92 130 90 198C88 246 92 266 108 292L96 305L124 312C160 336 198 346 256 346C314 346 352 336 388 312L416 305L404 292C420 266 424 246 422 198C420 130 376 106 314 106L256 106Z" fill="none" stroke="#3b2619" stroke-width="6" stroke-linejoin="round"/>
+      <ellipse cx="124" cy="302" rx="22" ry="11" fill="#ffa3b6" opacity=".75"/><path d="M113 306l5-8M123 306l5-8M133 306l5-8" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/><ellipse cx="388" cy="302" rx="22" ry="11" fill="#ffa3b6" opacity=".75"/><path d="M377 306l5-8M387 306l5-8M397 306l5-8" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M245 284Q256 278 267 284Q265 292 256 297Q247 292 245 284Z" fill="#f48ba2" stroke="#24150d" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="252" cy="284" rx="3" ry="1.8" fill="#fff" opacity=".8"/><path d="M256 297V302M241 300Q248 312 256 302Q264 312 271 300" fill="none" stroke="#f6e2cf" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".35"/><path d="M256 297V302M241 300Q248 312 256 302Q264 312 271 300" fill="none" stroke="#24150d" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="177" cy="242" rx="48" ry="59" fill="url(#i-e)"/><ellipse cx="335" cy="242" rx="48" ry="59" fill="url(#i-e)"/><g clip-path="url(#i-ec)"><ellipse cx="177" cy="187" rx="54" ry="22" fill="#123a78" opacity=".35"/><path d="M145 276Q177 300 209 276Q177 288 145 276Z" fill="#d4f1ff" opacity=".7"/><ellipse cx="335" cy="187" rx="54" ry="22" fill="#123a78" opacity=".35"/><path d="M303 276Q335 300 367 276Q335 288 303 276Z" fill="#d4f1ff" opacity=".7"/></g><ellipse cx="177" cy="245" rx="26" ry="38" fill="url(#i-u)"/><ellipse cx="177" cy="242" rx="48" ry="59" fill="none" stroke="#3b2619" stroke-width="6" stroke-linejoin="round"/><ellipse cx="162" cy="218" rx="14" ry="16" fill="#fff"/><circle cx="194" cy="262" r="6.5" fill="#fff"/><ellipse cx="335" cy="245" rx="26" ry="38" fill="url(#i-u)"/><ellipse cx="335" cy="242" rx="48" ry="59" fill="none" stroke="#3b2619" stroke-width="6" stroke-linejoin="round"/><ellipse cx="320" cy="218" rx="14" ry="16" fill="#fff"/><circle cx="352" cy="262" r="6.5" fill="#fff"/><path d="M150 440L122 352" stroke="#3b2619" stroke-width="56" stroke-linecap="round"/><path d="M150 440L122 352" stroke="url(#i-arm)" stroke-width="44" stroke-linecap="round"/><g transform="rotate(-14 118 330)">
+      <ellipse cx="118" cy="330" rx="34" ry="37" fill="url(#i-b)" stroke="#3b2619" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M108 296q2 12 0 20M128 296q-2 12 0 20" fill="none" stroke="#3b2619" stroke-width="4.5" stroke-linecap="round"/>
+      <ellipse cx="106" cy="336" rx="9" ry="13" fill="#fff" opacity=".18"/></g>
+    </g>
+  </g>
+</svg>
