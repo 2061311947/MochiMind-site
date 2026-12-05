@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>隐私政策 · MochiGit</title>
-  <meta name="description" content="MochiGit 隐私政策：GitHub token 和 API Key 加密保存在你的电脑上；只和 GitHub、以及你自己配置的 AI 服务通信。没有统计、没有我们自己的服务器、不出售任何数据。" />
+  <meta name="description" content="MochiGit 隐私政策：GitHub token 和 API Key 加密保存在你的电脑上；只和 GitHub、你自己配置的 AI 服务通信，另外定时读取官网上公开的版本号文件。没有账号系统、没有统计、不出售任何数据。" />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <style>
     :root {
@@ -104,14 +104,14 @@
   <div class="wrap">
     <div class="summary">
       <div style="--c: var(--mint)"><h3>存在你的电脑上</h3><p>token、API Key 用系统加密保存；设置、笔记、AI 对话记录都只在本机。</p></div>
-      <div style="--c: var(--blue)"><h3>只连 GitHub 和你选的 AI</h3><p>用你的 token 访问 GitHub；只有你使用 AI 助手时，才把问题发给你自己配置的 AI 服务。</p></div>
-      <div style="--c: var(--pink)"><h3>没有我们自己的服务器</h3><p>没有账号系统、没有统计分析、没有崩溃上报，也不出售或分享任何数据。</p></div>
+      <div style="--c: var(--blue)"><h3>只连 GitHub 和你选的 AI</h3><p>用你的 token 访问 GitHub；只有你使用 AI 助手时，才把问题发给你自己配置的 AI 服务。另外会定时读取官网上公开的版本号，判断是否需要更新。</p></div>
+      <div style="--c: var(--pink)"><h3>没有账号系统和统计</h3><p>不收集你的数据：没有统计分析、没有崩溃上报，也不出售或分享任何数据。</p></div>
     </div>
 
     <article>
       <h2 id="scope"><span>1</span>这份政策说的是什么</h2>
       <p>MochiGit 是一个由个人开发者维护的 GitHub 桌面客户端（下文的「我们」指开发者），是独立的第三方软件，与 GitHub, Inc. 没有关联。这份政策说明软件会处理哪些信息、存在哪里、什么时候会发给谁，以及你可以怎样删除它们。</p>
-      <p>MochiGit <b>没有自己的服务器，也没有账号系统</b>：你登录的是你自己的 GitHub 账号，软件直接和 GitHub 通信，我们看不到你的任何数据。</p>
+      <p>MochiGit <b>没有账号系统，也不收集你的数据</b>：你登录的是你自己的 GitHub 账号，软件直接和 GitHub 通信，我们看不到你的任何数据。唯一会访问我们网站的，是下面第 3 节里的「版本检查」：读取一个公开的版本号文件。</p>
 
       <h2 id="local"><span>2</span>保存在你电脑上的内容</h2>
       <p>以下内容都保存在本机的 <code>%APPDATA%\MochiGit</code> 文件夹里，不会上传给我们：</p>
@@ -125,6 +125,7 @@
             <tr><td>每个账号自己的数据</td><td>置顶、免打扰、备注名、每个仓库上次打开的时间（用来算未读数）、星标笔记和榜单笔记、AI 对话记录（<code>users\&lt;用户名&gt;\</code>）。不同账号之间互相看不到</td></tr>
             <tr><td>飙升榜快照</td><td>飙升榜里看到的仓库每天的公开 star 数，最近 60 天（<code>star-snapshots.json</code>）</td></tr>
             <tr><td>错误日志</td><td>程序意外出错时的错误信息（<code>error.log</code>），只存在本机、不会上传。写入前会隐去 GitHub token 和常见格式的 API Key；超过 512 KB 就从头重写</td></tr>
+            <tr><td>版本检查结果</td><td>上次成功读到的「最低可用版本号」，用来在断网时也能判断当前版本还能不能用（只是一个版本号，不含任何个人信息）</td></tr>
             <tr><td>界面状态和缓存</td><td>分组折叠、分隔条位置、飙升榜筛选、看板娘发型等界面偏好，以及头像、README 图片的网页缓存（Electron 自带）</td></tr>
           </tbody>
         </table>
@@ -148,19 +149,20 @@
             <tr><td>飙升榜里的「AI 一句话介绍」</td><td data-label="发送的内容">这个仓库的基本信息和 README 开头（最多 6000 个字符）</td><td data-label="发给谁">同上</td></tr>
             <tr><td>测试 AI 连接</td><td data-label="发送的内容">一条固定的测试消息和你的 API Key（用于身份验证）</td><td data-label="发给谁">同上</td></tr>
             <tr><td>用本机 GitHub CLI 登录</td><td data-label="发送的内容">软件在本机运行 <code>gh auth status</code> / <code>gh auth token</code>；gh 自己会联网向 GitHub 确认登录状态</td><td data-label="发给谁">GitHub（由 GitHub CLI 发出）</td></tr>
+            <tr><td>版本检查（启动时和之后每 6 小时）</td><td data-label="发送的内容">读取公开文件 <code>https://mochimind.cc/git/version.json</code>。请求里<b>不带</b>账号、token、API Key 或任何你的数据，只有一个写着软件版本号的 User-Agent；网站的托管服务会像普通访问网页一样看到你的 IP 地址</td><td data-label="发给谁">MochiGit 官网 <code>mochimind.cc</code>。如果当前版本低于文件里写的最低版本，软件会要求你先更新（商店版跳到 Microsoft Store，安装包版打开下载页）才能继续使用</td></tr>
             <tr><td>点链接「在浏览器中打开」</td><td data-label="发送的内容">只是用你的默认浏览器打开这个 https 链接</td><td data-label="发给谁">链接指向的网站</td></tr>
           </tbody>
         </table>
       </div>
       <p>不使用 AI 助手时，<b>不会有任何内容发给 AI 服务</b>。AI 服务和 GitHub 如何处理收到的内容，适用它们各自的隐私政策和服务条款（GitHub 的见 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub General Privacy Statement</a>）。</p>
-      <p>MochiGit 目前<b>不会自动检查更新</b>，也不连接任何 MochiGit / MochiMind 自己的服务器。Microsoft Store 版的更新由 Microsoft Store 负责。</p>
+      <p>除了上面的版本检查，MochiGit 不连接任何 MochiGit / MochiMind 的服务器；它不会自己下载或安装任何东西。Microsoft Store 版的更新由 Microsoft Store 负责。</p>
       <div class="callout">私有仓库的 README 也会在你向 AI 提问时一起发给 AI 服务。不想让某个仓库的内容离开 GitHub，就不要在那个仓库的窗口里用 AI 助手。</div>
 
       <h2 id="not"><span>4</span>我们不做的事</h2>
       <ul>
         <li>没有统计分析、用户行为追踪或崩溃上报；</li>
         <li>没有广告；</li>
-        <li>没有我们自己的服务器和账号系统，不收集姓名、邮箱、手机号；</li>
+        <li>没有账号系统，不收集姓名、邮箱、手机号；版本检查只读取一个公开文件，不上传任何东西；</li>
         <li>不会出售、出租或分享你的任何数据。</li>
       </ul>
 
@@ -193,7 +195,7 @@
       <section lang="en" id="en">
         <h2 class="lang">English</h2>
         <p><b>MochiGit Privacy Policy</b> · Effective December 5, 2026 · Applies to MochiGit 1.0.0 and later for Windows (installer from this website and the Microsoft Store version).</p>
-        <p>MochiGit is an independent, third-party GitHub desktop client maintained by an individual developer ("we"). It is not affiliated with GitHub, Inc. MochiGit has <b>no servers of its own and no user accounts</b>; you sign in with your own GitHub account and the app talks to GitHub directly. We cannot see any of your data.</p>
+        <p>MochiGit is an independent, third-party GitHub desktop client maintained by an individual developer ("we"). It is not affiliated with GitHub, Inc. MochiGit has <b>no user accounts and collects none of your data</b>; you sign in with your own GitHub account and the app talks to GitHub directly. We cannot see any of your data. The only request to our website is the version check described below.</p>
 
         <h2><span>1</span>Stored on your computer</h2>
         <p>Everything is kept in <code>%APPDATA%\MochiGit</code> (for the Microsoft Store version, Windows keeps this folder in the app's private storage):</p>
@@ -203,6 +205,7 @@
           <li><b>AI settings</b>: provider, base URL, model and API key (encrypted the same way), plus trending and appearance settings.</li>
           <li><b>Per-account data</b>: pinned repositories, muted repositories, nicknames, last-opened times (for unread counts), notes and AI chat history.</li>
           <li><b>Trending snapshots</b> of public star counts (last 60 days), UI preferences, and the normal Electron web cache (avatars, README images).</li>
+          <li><b>Version check result</b>: the last minimum supported version number read from our website, so the check also works offline. It is just a version number.</li>
           <li><b>Error log</b> (<code>error.log</code>): details of unexpected errors, kept only on your computer and never uploaded. GitHub tokens and common API-key formats are masked before writing; the file starts over once it passes 512 KB.</li>
         </ul>
         <p>Tokens and API keys are decrypted and used only in the app's background process. They are never passed to the user interface; the local <code>error.log</code> masks GitHub tokens and common API-key formats.</p>
@@ -212,9 +215,10 @@
           <li><b>GitHub</b> (<code>api.github.com</code>): your token and the API requests needed for what you are doing: browsing stars, repositories, commits, issues, pull requests, releases, discussions, activity, notifications and trending. Starring and posting in discussions are done under your GitHub account; posts are public. The "GitHub Trending" list fetches the public page <code>github.com/trending</code> without your token; it can be turned off in settings.</li>
           <li><b>Images</b>: avatars and images in READMEs and release notes load like they do in a browser, from GitHub's image hosts or whatever https host the README author used, so those servers see your IP address.</li>
           <li><b>The AI provider you configure</b> (Anthropic, by default <code>api.anthropic.com</code>, or any OpenAI-compatible https endpoint you enter), <b>only when you use the AI features</b>: your question and the earlier messages of that conversation; in a repository window, also the repository's basic information and README (up to the first 60,000 characters, including private repositories); for the one-line summary in Trending, the basic information and the start of the README (up to 6,000 characters). Your API key is sent to that provider for authentication.</li>
+          <li><b>Version check</b> (at start-up and every 6 hours): the app reads the public file <code>https://mochimind.cc/git/version.json</code>. The request carries no account, token, API key or other data of yours, only a User-Agent with the app version; the website host sees your IP address as with any web page. If your version is older than the minimum listed there, the app asks you to update first (the Store version opens Microsoft Store, the installer version opens the download page) before you can keep using it.</li>
           <li><b>GitHub CLI</b>: when you choose to sign in with it, the app runs <code>gh auth status</code> / <code>gh auth token</code> locally; gh itself contacts GitHub.</li>
         </ul>
-        <p>MochiGit does not check for updates on its own and never contacts any MochiGit or MochiMind server. There is no analytics, no crash reporting and no advertising, and we never sell, rent or share your data. GitHub and your AI provider handle what they receive under their own privacy policies.</p>
+        <p>Apart from the version check, MochiGit never contacts any MochiGit or MochiMind server, and it never downloads or installs anything by itself. There is no analytics, no crash reporting and no advertising, and we never sell, rent or share your data. GitHub and your AI provider handle what they receive under their own privacy policies.</p>
 
         <h2><span>3</span>Deleting your data</h2>
         <ul>
