@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>隐私政策 · MochiGit</title>
+  <meta name="description" content="MochiGit 隐私政策：GitHub token 和 API Key 加密保存在你的电脑上；只和 GitHub、以及你自己配置的 AI 服务通信。没有统计、没有我们自己的服务器、不出售任何数据。" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #fbf3e8; --paper: #fffaf3; --ink: #3a2a22; --ink-2: #6b5649; --ink-3: #8c7768; --line: #ecdcc8;
+      --cocoa: #5e3c2a; --blue: #3d8bd9; --pink: #f19bb0; --mint: #3fae86; --latte: #c98a5a; --shadow: rgba(94, 60, 42, .18);
+      --round: "SF Pro Rounded", "Yuanti SC", "圆体-简", "YouYuan", "幼圆", "Microsoft YaHei", sans-serif;
+      --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #18203a; --paper: #212b4a; --ink: #f1e8dc; --ink-2: #c9bcae; --ink-3: #a1958a; --line: #33406a; --cocoa: #f1e8dc; --shadow: rgba(0, 0, 0, .45); }
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.8 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+    a { color: inherit; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 max(20px, 4vw); }
+
+    nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+    nav .wrap { display: flex; align-items: center; gap: 18px; height: 58px; }
+    .brand { display: flex; align-items: center; gap: 10px; font: 700 18px var(--round); text-decoration: none; white-space: nowrap; }
+    .brand img { width: 30px; height: 30px; border-radius: 22.66%; }
+    nav .links { margin-left: auto; display: flex; gap: 20px; font-size: 14.5px; color: var(--ink-2); white-space: nowrap; }
+    nav .links a { text-decoration: none; }
+    nav .links a:hover { color: var(--blue); }
+    nav .links a.dl { padding: 4px 14px; border-radius: 999px; background: #2f74bd; color: #fff; font-weight: 600; }
+    nav .links a.dl:hover { color: #fff; filter: brightness(1.08); }
+
+    .status { display: inline-flex; align-items: center; gap: 8px; padding: 5px 16px; border-radius: 999px; background: color-mix(in srgb, var(--pink) 26%, var(--paper)); color: var(--cocoa); font-weight: 600; font-size: 14px; }
+    .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); }
+
+    header { padding: 52px 0 8px; text-align: center; }
+    header h1 { margin: 16px 0 8px; font: 700 clamp(30px, 5vw, 44px)/1.25 var(--round); text-wrap: balance; }
+    header p { margin: 0 auto; max-width: 720px; color: var(--ink-3); font-size: 14.5px; }
+
+    .summary { max-width: 900px; margin: 34px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 18px; }
+    .summary div { --c: var(--blue); background: var(--paper); border: 1px solid var(--line); border-top: 5px solid var(--c); border-radius: 18px; padding: 18px 20px 16px; box-shadow: 0 18px 32px -26px var(--shadow); }
+    .summary h3 { margin: 0 0 4px; font: 700 18px/1.4 var(--round); }
+    .summary p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+
+    article { max-width: 800px; margin: 44px auto 0; background: var(--paper); border: 1px solid var(--line); border-radius: 22px; padding: 12px 40px 36px; box-shadow: 0 30px 60px -44px var(--shadow); }
+    article h2 { margin: 36px 0 10px; font: 700 22px/1.4 var(--round); padding-bottom: 6px; border-bottom: 1px dashed var(--line); scroll-margin-top: 76px; }
+    article h2 span { color: var(--blue); margin-right: 8px; }
+    article h2.lang { margin-top: 56px; border-bottom: 3px solid var(--cocoa); }
+    article [lang="en"] h2 { font-family: var(--font); }
+    article p, article li { color: var(--ink-2); }
+    article ul { padding-left: 22px; margin: 8px 0; }
+    article li { margin: 4px 0; }
+    article b { color: var(--ink); }
+    article a { color: var(--blue); }
+    code { font: 13.5px/1.5 Consolas, "Cascadia Mono", monospace; background: color-mix(in srgb, var(--ink) 8%, transparent); border-radius: 5px; padding: 1px 5px; word-break: break-all; }
+
+    .table { overflow-x: auto; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 540px; }
+    th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    th { font: 700 14px var(--round); color: var(--ink); background: color-mix(in srgb, var(--cocoa) 7%, transparent); }
+    td { color: var(--ink-2); }
+    td:first-child { color: var(--ink); font-weight: 600; }
+    .callout { margin: 14px 0; padding: 12px 16px; border-left: 4px solid var(--latte); border-radius: 0 12px 12px 0; background: color-mix(in srgb, var(--latte) 12%, transparent); color: var(--ink-2); font-size: 15px; }
+
+    footer { padding: 40px 0; text-align: center; color: var(--ink-3); font-size: 13.5px; }
+    footer a { text-decoration: none; }
+    footer a:hover { color: var(--blue); }
+
+    @media (max-width: 760px) {
+      nav .links a:not(.dl) { display: none; }
+      article { padding: 4px 20px 28px; border-radius: 16px; }
+      header { padding-top: 40px; }
+    }
+    @media (max-width: 560px) {
+      /* 手机上表格改成一条一条往下排，第三列「发给谁」不会被挤出屏幕 */
+      table { min-width: 0; }
+      thead { display: none; }
+      tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); }
+      td { display: block; border-bottom: 0; padding: 3px 4px; }
+      td:first-child { padding-top: 6px; }
+      td[data-label]::before { content: attr(data-label); display: block; font: 700 12px var(--round); color: var(--ink-3); letter-spacing: .02em; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="wrap">
+      <a class="brand" href="./"><img src="assets/logo.svg" alt="" /> MochiGit</a>
+      <div class="links"><a href="#local">存在本机</a><a href="#sent">发给谁</a><a href="#control">删除</a><a href="#en">English</a><a class="dl" href="./#download">下载</a></div>
+    </div>
+  </nav>
+
+  <header>
+    <div class="wrap">
+      <span class="status">隐私政策</span>
+      <h1>你的 token 和笔记在哪里，会发给谁</h1>
+      <p>生效日期：2026 年 12 月 5 日 · 适用于 MochiGit 1.0.0 及以后版本的 Windows 桌面软件（网站下载的安装包版和 Microsoft Store 版）· <a href="#en">English version below</a></p>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="summary">
+      <div style="--c: var(--mint)"><h3>存在你的电脑上</h3><p>token、API Key 用系统加密保存；设置、笔记、AI 对话记录都只在本机。</p></div>
+      <div style="--c: var(--blue)"><h3>只连 GitHub 和你选的 AI</h3><p>用你的 token 访问 GitHub；只有你使用 AI 助手时，才把问题发给你自己配置的 AI 服务。</p></div>
+      <div style="--c: var(--pink)"><h3>没有我们自己的服务器</h3><p>没有账号系统、没有统计分析、没有崩溃上报，也不出售或分享任何数据。</p></div>
+    </div>
+
+    <article>
+      <h2 id="scope"><span>1</span>这份政策说的是什么</h2>
+      <p>MochiGit 是一个由个人开发者维护的 GitHub 桌面客户端（下文的「我们」指开发者），是独立的第三方软件，与 GitHub, Inc. 没有关联。这份政策说明软件会处理哪些信息、存在哪里、什么时候会发给谁，以及你可以怎样删除它们。</p>
+      <p>MochiGit <b>没有自己的服务器，也没有账号系统</b>：你登录的是你自己的 GitHub 账号，软件直接和 GitHub 通信，我们看不到你的任何数据。</p>
+
+      <h2 id="local"><span>2</span>保存在你电脑上的内容</h2>
+      <p>以下内容都保存在本机的 <code>%APPDATA%\MochiGit</code> 文件夹里，不会上传给我们：</p>
+      <div class="table">
+        <table>
+          <thead><tr><th>内容</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>记住的 GitHub 账号</td><td>用户名和显示名称、头像地址、登录方式、上次登录时间、是否自动登录（<code>accounts.json</code>，<b>不含 token</b>）</td></tr>
+            <tr><td>GitHub token</td><td>只有用 Personal Access Token 登录并勾选「记住账号」时才保存，每个账号一个文件（<code>tokens\</code>）。用 Electron 的 safeStorage 加密：密钥由 Windows 的 DPAPI 绑定你当前的 Windows 用户，换个用户或复制到别的电脑都解不开。系统加密不可用时软件<b>拒绝保存</b>，不会以明文写入。<br />用本机 GitHub CLI 登录时<b>不保存 token</b>，每次登录向本机的 <code>gh auth token</code> 现取。</td></tr>
+            <tr><td>AI 设置</td><td>提供方、服务地址（Base URL）、模型名和 API Key（<code>settings.json</code>）。API Key 和 token 一样用 safeStorage 加密后才写入；同一个文件里还有飙升榜和外观设置</td></tr>
+            <tr><td>每个账号自己的数据</td><td>置顶、免打扰、备注名、每个仓库上次打开的时间（用来算未读数）、星标笔记和榜单笔记、AI 对话记录（<code>users\&lt;用户名&gt;\</code>）。不同账号之间互相看不到</td></tr>
+            <tr><td>飙升榜快照</td><td>飙升榜里看到的仓库每天的公开 star 数，最近 60 天（<code>star-snapshots.json</code>）</td></tr>
+            <tr><td>错误日志</td><td>程序意外出错时的错误信息（<code>error.log</code>），只存在本机、不会上传。写入前会隐去 GitHub token 和常见格式的 API Key；超过 512 KB 就从头重写</td></tr>
+            <tr><td>界面状态和缓存</td><td>分组折叠、分隔条位置、飙升榜筛选、看板娘发型等界面偏好，以及头像、README 图片的网页缓存（Electron 自带）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>token 和 API Key 只在软件的后台进程里解密使用，<b>从不发给界面</b>，界面只知道「有没有保存」；本机的错误日志也会先隐去 GitHub token 和常见格式的 API Key 再写入。</p>
+      <p><b>Microsoft Store 版</b>：Windows 会把上面这个文件夹放到这个应用自己的私有位置，内容和用途完全一样。</p>
+
+      <h2 id="sent"><span>3</span>什么时候会有内容离开你的电脑</h2>
+      <p>MochiGit 只会联系下面这些地方，而且都是为了完成你正在做的事：</p>
+      <div class="table">
+        <table>
+          <thead><tr><th>你在做什么</th><th>发送的内容</th><th>发给谁</th></tr></thead>
+          <tbody>
+            <tr><td>登录、浏览星标和仓库、看提交 / Issue / PR / 发布 / 讨论、动态、通知、今日日报</td><td data-label="发送的内容">你的 GitHub token（用于身份验证）和对应的 API 请求</td><td data-label="发给谁">GitHub（<code>api.github.com</code>）。token 只发给 <code>api.github.com</code></td></tr>
+            <tr><td>加星 / 取消星标、在讨论里发言</td><td data-label="发送的内容">你的操作和你写的内容；发言会以你的 GitHub 账号公开显示</td><td data-label="发给谁">GitHub</td></tr>
+            <tr><td>飙升榜、新星榜</td><td data-label="发送的内容">搜索条件和要查询的仓库名</td><td data-label="发给谁">GitHub 的搜索接口和 star 历史接口</td></tr>
+            <tr><td>「GitHub 趋势」榜单</td><td data-label="发送的内容">一个普通的网页请求，<b>不带 token</b></td><td data-label="发给谁"><code>github.com/trending</code> 网页。可以在设置里关掉</td></tr>
+            <tr><td>显示头像、README 和发布说明里的图片</td><td data-label="发送的内容">和浏览器打开网页一样：图片所在的服务器会看到你的 IP 地址</td><td data-label="发给谁">GitHub 的图片服务器（如 <code>avatars.githubusercontent.com</code>、<code>raw.githubusercontent.com</code>），以及 README 作者引用的其他 https 图片地址（例如徽章服务）</td></tr>
+            <tr><td>用 AI 助手提问（仓库窗口）</td><td data-label="发送的内容">你的问题、这个仓库里之前的对话、仓库的基本信息（名称、描述、语言、star 数、topics、默认分支、地址）和 README（最多前 6 万个字符）</td><td data-label="发给谁"><b>你自己在设置里配置的 AI 服务</b>：Anthropic（默认 <code>api.anthropic.com</code>）或你填写的 OpenAI 兼容服务地址（如 DeepSeek）。只接受 https 地址</td></tr>
+            <tr><td>全局 AI 助手</td><td data-label="发送的内容">你的问题和之前的对话</td><td data-label="发给谁">同上</td></tr>
+            <tr><td>飙升榜里的「AI 一句话介绍」</td><td data-label="发送的内容">这个仓库的基本信息和 README 开头（最多 6000 个字符）</td><td data-label="发给谁">同上</td></tr>
+            <tr><td>测试 AI 连接</td><td data-label="发送的内容">一条固定的测试消息和你的 API Key（用于身份验证）</td><td data-label="发给谁">同上</td></tr>
+            <tr><td>用本机 GitHub CLI 登录</td><td data-label="发送的内容">软件在本机运行 <code>gh auth status</code> / <code>gh auth token</code>；gh 自己会联网向 GitHub 确认登录状态</td><td data-label="发给谁">GitHub（由 GitHub CLI 发出）</td></tr>
+            <tr><td>点链接「在浏览器中打开」</td><td data-label="发送的内容">只是用你的默认浏览器打开这个 https 链接</td><td data-label="发给谁">链接指向的网站</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>不使用 AI 助手时，<b>不会有任何内容发给 AI 服务</b>。AI 服务和 GitHub 如何处理收到的内容，适用它们各自的隐私政策和服务条款（GitHub 的见 <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub General Privacy Statement</a>）。</p>
+      <p>MochiGit 目前<b>不会自动检查更新</b>，也不连接任何 MochiGit / MochiMind 自己的服务器。Microsoft Store 版的更新由 Microsoft Store 负责。</p>
+      <div class="callout">私有仓库的 README 也会在你向 AI 提问时一起发给 AI 服务。不想让某个仓库的内容离开 GitHub，就不要在那个仓库的窗口里用 AI 助手。</div>
+
+      <h2 id="not"><span>4</span>我们不做的事</h2>
+      <ul>
+        <li>没有统计分析、用户行为追踪或崩溃上报；</li>
+        <li>没有广告；</li>
+        <li>没有我们自己的服务器和账号系统，不收集姓名、邮箱、手机号；</li>
+        <li>不会出售、出租或分享你的任何数据。</li>
+      </ul>
+
+      <h2 id="security"><span>5</span>安全措施</h2>
+      <ul>
+        <li>所有 GitHub 和 AI 请求都由后台进程发出；界面运行在沙箱里，内容安全策略禁止页面自己联网，页面拿不到 token 和 API Key；</li>
+        <li>README、发布说明和 AI 回复在显示前都经过净化，外部链接只放行 https；</li>
+        <li>每个 GitHub 账号的数据分开保存，切换账号后看不到上一个账号的置顶、笔记和 AI 对话。</li>
+      </ul>
+
+      <h2 id="control"><span>6</span>查看和删除你的数据</h2>
+      <ul>
+        <li><b>AI 对话</b>：在 AI 助手里可以清空当前仓库（或全局）的对话记录；</li>
+        <li><b>记住的账号</b>：在登录窗口里移除一个记住的账号，会同时删除它保存的 token；</li>
+        <li><b>全部删除</b>：卸载 MochiGit 后，删除 <code>%APPDATA%\MochiGit</code> 文件夹即可（包括里面的错误日志 <code>error.log</code>；安装包版卸载时不会自动删除这个文件夹，以免误删你的笔记）。Microsoft Store 版卸载时，Windows 会一并删除它的数据；</li>
+        <li><b>撤销 GitHub 授权</b>：在 GitHub 的 <a href="https://github.com/settings/tokens" rel="noopener">Settings → Developer settings → Personal access tokens</a> 里删除你给 MochiGit 用的 token；用 GitHub CLI 登录的，在终端运行 <code>gh auth logout</code> 会删除本机保存的登录（gh 本身也会退出）；要在 GitHub 上彻底撤销，到 <a href="https://github.com/settings/applications" rel="noopener">Settings → Applications → Authorized OAuth Apps</a> 里撤销 GitHub CLI；</li>
+        <li><b>API Key</b>：在设置里可以随时删除；也可以到对应的 AI 服务后台把这个 Key 作废。</li>
+      </ul>
+      <p>已经发给 AI 服务的内容，需要按照该服务的规定向它申请删除。</p>
+
+      <h2 id="age"><span>7</span>年龄</h2>
+      <p>使用 MochiGit 需要一个 GitHub 账号，请遵守 GitHub 服务条款里的年龄要求。未成年人请在监护人的同意和指导下使用。</p>
+
+      <h2 id="changes"><span>8</span>政策更新</h2>
+      <p>软件的数据处理方式发生变化时，我们会更新这份政策并修改顶部的生效日期；如果是重要变化，会在下载页或软件里明显的位置说明。</p>
+
+      <h2 id="contact"><span>9</span>联系我们</h2>
+      <p>对这份政策或你的数据有任何问题，可以发邮件到 <a href="mailto:lze25@mails.tsinghua.edu.cn">lze25@mails.tsinghua.edu.cn</a>，或在 GitHub 上<a href="https://github.com/2061311947/MochiMind-site/issues" rel="noopener">提交 issue</a>，我们会尽快回复。</p>
+
+      <section lang="en" id="en">
+        <h2 class="lang">English</h2>
+        <p><b>MochiGit Privacy Policy</b> · Effective December 5, 2026 · Applies to MochiGit 1.0.0 and later for Windows (installer from this website and the Microsoft Store version).</p>
+        <p>MochiGit is an independent, third-party GitHub desktop client maintained by an individual developer ("we"). It is not affiliated with GitHub, Inc. MochiGit has <b>no servers of its own and no user accounts</b>; you sign in with your own GitHub account and the app talks to GitHub directly. We cannot see any of your data.</p>
+
+        <h2><span>1</span>Stored on your computer</h2>
+        <p>Everything is kept in <code>%APPDATA%\MochiGit</code> (for the Microsoft Store version, Windows keeps this folder in the app's private storage):</p>
+        <ul>
+          <li><b>Remembered GitHub accounts</b>: username and display name, avatar URL, sign-in method, last sign-in time, auto sign-in flag. No token.</li>
+          <li><b>GitHub token</b>: only when you sign in with a Personal Access Token and choose "remember". It is encrypted with Electron safeStorage, whose key is protected by Windows DPAPI for your Windows user. If system encryption is unavailable, the app refuses to save it rather than storing it in plain text. When you sign in through GitHub CLI, no token is stored; it is read from <code>gh auth token</code> each time.</li>
+          <li><b>AI settings</b>: provider, base URL, model and API key (encrypted the same way), plus trending and appearance settings.</li>
+          <li><b>Per-account data</b>: pinned repositories, muted repositories, nicknames, last-opened times (for unread counts), notes and AI chat history.</li>
+          <li><b>Trending snapshots</b> of public star counts (last 60 days), UI preferences, and the normal Electron web cache (avatars, README images).</li>
+          <li><b>Error log</b> (<code>error.log</code>): details of unexpected errors, kept only on your computer and never uploaded. GitHub tokens and common API-key formats are masked before writing; the file starts over once it passes 512 KB.</li>
+        </ul>
+        <p>Tokens and API keys are decrypted and used only in the app's background process. They are never passed to the user interface; the local <code>error.log</code> masks GitHub tokens and common API-key formats.</p>
+
+        <h2><span>2</span>What leaves your computer, and where it goes</h2>
+        <ul>
+          <li><b>GitHub</b> (<code>api.github.com</code>): your token and the API requests needed for what you are doing: browsing stars, repositories, commits, issues, pull requests, releases, discussions, activity, notifications and trending. Starring and posting in discussions are done under your GitHub account; posts are public. The "GitHub Trending" list fetches the public page <code>github.com/trending</code> without your token; it can be turned off in settings.</li>
+          <li><b>Images</b>: avatars and images in READMEs and release notes load like they do in a browser, from GitHub's image hosts or whatever https host the README author used, so those servers see your IP address.</li>
+          <li><b>The AI provider you configure</b> (Anthropic, by default <code>api.anthropic.com</code>, or any OpenAI-compatible https endpoint you enter), <b>only when you use the AI features</b>: your question and the earlier messages of that conversation; in a repository window, also the repository's basic information and README (up to the first 60,000 characters, including private repositories); for the one-line summary in Trending, the basic information and the start of the README (up to 6,000 characters). Your API key is sent to that provider for authentication.</li>
+          <li><b>GitHub CLI</b>: when you choose to sign in with it, the app runs <code>gh auth status</code> / <code>gh auth token</code> locally; gh itself contacts GitHub.</li>
+        </ul>
+        <p>MochiGit does not check for updates on its own and never contacts any MochiGit or MochiMind server. There is no analytics, no crash reporting and no advertising, and we never sell, rent or share your data. GitHub and your AI provider handle what they receive under their own privacy policies.</p>
+
+        <h2><span>3</span>Deleting your data</h2>
+        <ul>
+          <li>Clear AI chat history inside the AI assistant; removing a remembered account on the sign-in window also deletes its saved token.</li>
+          <li>To remove everything, uninstall MochiGit and delete the <code>%APPDATA%\MochiGit</code> folder, including <code>error.log</code> (the installer version keeps it on uninstall so your notes are not lost by accident; the Microsoft Store version's data is removed by Windows on uninstall).</li>
+          <li>Revoke the token on GitHub under <a href="https://github.com/settings/tokens" rel="noopener">Settings → Developer settings → Personal access tokens</a>. If you used GitHub CLI, <code>gh auth logout</code> removes the sign-in stored on this computer (and signs gh itself out) but does not revoke it; to revoke it on GitHub, go to <a href="https://github.com/settings/applications" rel="noopener">Settings → Applications → Authorized OAuth Apps</a> and revoke GitHub CLI. Delete or rotate your API key in your AI provider's console.</li>
+        </ul>
+
+        <h2><span>4</span>Changes and contact</h2>
+        <p>If the way MochiGit handles data changes, we will update this policy and its effective date. Questions: <a href="mailto:lze25@mails.tsinghua.edu.cn">lze25@mails.tsinghua.edu.cn</a>, or <a href="https://github.com/2061311947/MochiMind-site/issues" rel="noopener">open an issue on GitHub</a>.</p>
+      </section>
+    </article>
+  </div>
+
+  <footer>
+    <div class="wrap">© 2026 MochiMind 作者 · MochiGit · <a href="./">返回 MochiGit</a> · <a href="./#download">下载</a> · <a href="../">MochiMind 主页</a><br />MochiGit 是独立开发的第三方客户端，与 GitHub, Inc. 没有关联。</div>
+  </footer>
+</body>
+</html>
