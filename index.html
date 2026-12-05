@@ -173,6 +173,16 @@
     .tour iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
     @media (max-width: 600px) { .tour { aspect-ratio: 4 / 5; border-radius: 12px; } }
     .tour-first { padding: 36px 0 0; }
+    .family { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 18px; }
+    .family a { position: relative; display: block; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 30px 20px 18px; text-decoration: none; box-shadow: 0 16px 30px -24px var(--shadow); transition: transform .2s, box-shadow .2s; }
+    .family a:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -26px var(--shadow); }
+    .family a .tape { position: absolute; top: -12px; left: 18px; font-size: 12px; }
+    .family h3 { margin: 2px 0 2px; font: 700 19px/1.35 var(--font-read); }
+    .family small { display: block; color: var(--ink-3); font-size: 13px; }
+    .family p { margin: 8px 0 10px; color: var(--ink-2); font-size: 14.5px; line-height: 1.7; }
+    .family .go { color: var(--accent); font-weight: 600; font-size: 14px; }
+    .sibs { margin-top: 6px; }
+    .sibs a { margin: 0 4px; }
     .tour-first .sec-head { margin-bottom: 22px; }
     .tour-first + .hero { padding-top: 48px; }
   </style>
@@ -181,7 +191,7 @@
   <nav>
     <div class="wrap">
       <a class="brand" href="#top"><img src="assets/icon.svg" alt="" /> Mochi<em>Mind</em></a>
-      <div class="links"><a href="#tour">3D 演示</a><a href="#who">适合谁</a><a href="#features">功能</a><a href="#models">自带模型</a><a href="#privacy">隐私</a><a href="#support">支持与合作</a><a href="#get">下载</a></div>
+      <div class="links"><a href="#tour">3D 演示</a><a href="#who">适合谁</a><a href="#features">功能</a><a href="#models">自带模型</a><a href="#privacy">隐私</a><a href="#family">Mochi 系列</a><a href="#support">支持与合作</a><a href="#get">下载</a></div>
     </div>
   </nav>
 
@@ -377,6 +387,34 @@
     </div>
   </section>
 
+  <section id="family">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="tape mint">Mochi 系列</span>
+        <h2>同一个作者的其他软件</h2>
+        <p>都是独立的产品，各自下载、各自更新，和 MochiMind 互不影响。</p>
+      </div>
+      <div class="family">
+        <a href="https://canvas.mochimind.cc/intro/" rel="noopener"><span class="tape sakura">网页版 · Windows</span>
+          <h3>MochiPrint</h3><small>魔法画板</small>
+          <p>在无限画板上用 AI 生成图片、视频、音频和文字，节点连线，上一步的结果就是下一步的参考。</p>
+          <span class="go">去看看 →</span></a>
+        <a href="browser/"><span class="tape blue">Windows · 免费</span>
+          <h3>MochiBrowser</h3><small>麻薯隔绝浏览器</small>
+          <p>每个浏览器环境都像一台独立的电脑：各自的 cookie、指纹和出口 IP，多个账号互不关联。</p>
+          <span class="go">去看看 →</span></a>
+        <a href="git/"><span class="tape">原型开发中</span>
+          <h3>MochiGit</h3><small>把 GitHub 当聊天软件来用</small>
+          <p>星标仓库是一个个群，提交、Issue、PR、发布读成聊天记录，还有飙升榜和每个仓库的 AI 助手。</p>
+          <span class="go">去看看 →</span></a>
+        <a href="https://github.com/2061311947/MochiSandbox" rel="noopener"><span class="tape mint">开源 · 开发中</span>
+          <h3>MochiSandbox</h3><small>麻薯沙盒</small>
+          <p>基于 Sandboxie-Plus 的隐私隔离沙盒：软件在盒子里看到随机、用完即弃的机器身份，真实系统不被改动。</p>
+          <span class="go">看 GitHub 仓库 →</span></a>
+      </div>
+    </div>
+  </section>
+
   <section id="support">
     <div class="wrap">
       <div class="sec-head">
@@ -437,6 +475,7 @@
 
   <footer>
     <p>© 2026 MochiMind 作者 · 版权所有，保留一切权利 · <a href="license.html">许可声明</a> · <a href="privacy.html">隐私政策</a></p>
+    <p class="sibs">Mochi 系列：<a href="https://canvas.mochimind.cc/intro/" rel="noopener">MochiPrint 魔法画板</a>·<a href="browser/">MochiBrowser 麻薯隔绝浏览器</a>·<a href="git/">MochiGit</a>·<a href="https://github.com/2061311947/MochiSandbox" rel="noopener">MochiSandbox 麻薯沙盒</a></p>
   </footer>
 </body>
 </html>
