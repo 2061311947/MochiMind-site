@@ -146,6 +146,17 @@
     .warn-box { max-width: 640px; margin: 22px auto 0; text-align: left; background: var(--amber-soft); border-radius: 10px; padding: 12px 16px; font-size: 14px; color: var(--ink-2); }
     .warn-box b { color: var(--ink); }
 
+    .gege { display: grid; grid-template-columns: 1fr 1.5fr; gap: 30px; align-items: center; }
+    .gege-hero { text-align: center; }
+    .gege-hero img { width: min(340px, 100%); height: auto; filter: drop-shadow(0 18px 24px var(--shadow)); animation: gegeFloat 4.5s ease-in-out infinite; }
+    @keyframes gegeFloat { 50% { transform: translateY(-10px) } }
+    .gege-poses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+    .gege-poses figure { margin: 0; text-align: center; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 10px 6px 8px; transition: transform .2s; }
+    .gege-poses figure:hover { transform: translateY(-4px) rotate(-1deg); }
+    .gege-poses img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+    .gege-poses figcaption { font-size: 13px; color: var(--ink-2); }
+    @media (max-width: 760px) { .gege { grid-template-columns: 1fr; } }
+    @media (prefers-reduced-motion: reduce) { .gege-hero img { animation: none; } }
     .family { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 18px; }
     .family a { position: relative; display: block; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 30px 20px 18px; text-decoration: none; box-shadow: 0 16px 30px -24px var(--shadow); transition: transform .2s, box-shadow .2s; }
     .family a:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -26px var(--shadow); }
@@ -177,7 +188,7 @@
   <nav>
     <div class="wrap">
       <a class="brand" href="#top"><img src="assets/icon.png" alt="" /> 麻薯隔绝浏览器 <small>MochiBrowser</small></a>
-      <div class="links"><a href="#features">功能</a><a href="#safe">防泄露</a><a href="#themes">主题</a><a href="#how">怎么用</a><a href="#family">Mochi 系列</a><a href="https://mochimind.cc/#support">打赏作者</a><a class="dl" href="#get">下载</a></div>
+      <div class="links"><a href="#features">功能</a><a href="#safe">防泄露</a><a href="#themes">主题</a><a href="#gege">看板娘</a><a href="#how">怎么用</a><a href="#family">Mochi 系列</a><a href="https://mochimind.cc/#support">打赏作者</a><a class="dl" href="#get">下载</a></div>
     </div>
   </nav>
 
@@ -319,6 +330,35 @@
           <span class="tape">麻薯小人</span>
           <h3>Q 版主题里住着一只小麻薯</h3>
           <p>它会眨眼、会软软地弹；有环境在跑时笑成 ^ ^。点它会说话，有环境被 Google 认成中国时，还可能提醒你有几个。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gege">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="tape sakura">看板娘</span>
+        <h2>认识一下隔隔</h2>
+        <p>麻薯隔绝浏览器的看板娘，负责看好你的每一间「小房间」。</p>
+      </div>
+      <div class="gege">
+        <div class="gege-hero"><img src="assets/gege/gege-base.webp" width="567" height="640" loading="lazy" alt="看板娘隔隔：海军蓝长卷发、奶白小斗篷，身边飘着三间木头小房间" /></div>
+        <div>
+          <div class="note">
+            <span class="tape mint">隔隔 Gege</span>
+            <h3>每个环境，都是她看管的一间小房间</h3>
+            <p>海军蓝的长卷发，发尾是浅浅的水蓝；编发上别着三个小窗格发夹，奶白小斗篷的扣子是一个钥匙孔。她身边总飘着三间木头小房间（摆着书桌的、摆着床的、摆着书架的），就像你的三个环境，门各自锁着，谁也看不到谁。</p>
+            <p>在软件里，她会在新手引导、空白页、「关于」和需要更新的时候出来陪你。</p>
+          </div>
+          <div class="gege-poses">
+            <figure><img src="assets/gege/hello.webp" loading="lazy" alt="" /><figcaption>举钥匙欢迎</figcaption></figure>
+            <figure><img src="assets/gege/think.webp" loading="lazy" alt="" /><figcaption>托腮想事情</figcaption></figure>
+            <figure><img src="assets/gege/happy.webp" loading="lazy" alt="" /><figcaption>开心跳起来</figcaption></figure>
+            <figure><img src="assets/gege/shh.webp" loading="lazy" alt="" /><figcaption>嘘，保密</figcaption></figure>
+            <figure><img src="assets/gege/lock.webp" loading="lazy" alt="" /><figcaption>锁好小房门</figcaption></figure>
+            <figure><img src="assets/gege/sleep.webp" loading="lazy" alt="" /><figcaption>抱着小房间睡觉</figcaption></figure>
+          </div>
         </div>
       </div>
     </div>
