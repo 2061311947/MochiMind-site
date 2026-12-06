@@ -2,10 +2,10 @@
   "product": "MochiGit",
   "version": "1.0.0",
   "minVersion": "1.0.0",
-  "date": "2026-12-05",
+  "date": "2026-12-06",
   "exe": "https://github.com/2061311947/MochiMind-site/releases/download/git-v1.0.0/MochiGit-Setup-1.0.0.exe",
   "mirror": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/git-v1.0.0/MochiGit-Setup-1.0.0.exe",
   "page": "https://mochimind.cc/git/#download",
-  "size": "约 140 MB（146,221,628 字节）",
-  "sha256": "9cf4523aba4dda43699ae87624bb4a9c71bf59de7bff337ef064c1bb30e5f69e"
+  "size": "约 140 MB（146,224,589 字节）",
+  "sha256": "4663205d8b6acfbf9ce9a50520c122065f105835758ba7292352808b2a3b3764"
 }
