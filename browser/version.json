@@ -1,15 +1,15 @@
 {
   "product": "MochiBrowser",
-  "version": "2.1.1",
-  "date": "2026-12-05",
+  "version": "2.1.2",
+  "date": "2026-12-06",
   "notes": [
-    "浏览器窗口标题前面加「【环境名】」，中文也行",
-    "出口 IP 体检：标出机房 / 代理 / 宽带 / 移动网络",
-    "本机代理软件单独一张「跟随」卡片，写清同一个 IP",
-    "每个环境一个窗口颜色，和列表头像一致"
+    "看板娘「隔隔」",
+    "关闭时可以最小化到托盘，环境不中断",
+    "「关于」：打赏作者、联系作者、Mochi 系列",
+    "强制更新开关（默认关闭）"
   ],
-  "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/browser-v2.1.1/MochiBrowser-Setup-2.1.1.exe",
-  "github": "https://github.com/2061311947/MochiMind-site/releases/download/browser-v2.1.1/MochiBrowser-Setup-2.1.1.exe",
+  "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/browser-v2.1.2/MochiBrowser-Setup-2.1.2.exe",
+  "github": "https://github.com/2061311947/MochiMind-site/releases/download/browser-v2.1.2/MochiBrowser-Setup-2.1.2.exe",
   "page": "https://mochimind.cc/browser/#get",
-  "sha256": "092690c1020f6fba2781051d173ee8cc25f739c1bf2a0bd8251a689acd234396"
+  "sha256": "7144b88dab497cad9fc6e6180512573f08a1e70a97e1c719f2efe72661e9cfc3"
 }
