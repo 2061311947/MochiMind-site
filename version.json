@@ -1,16 +1,14 @@
 {
-  "version": "4.2.1",
-  "date": "2026-12-03",
+  "version": "4.2.2",
+  "date": "2026-12-07",
   "notes": [
-    "快捷键：选中卡片后 Tab 问下一层，Enter 在同一层再问一个",
-    "翻译全部可以随时停止，连续失败会自动停下并说明原因",
-    "用本机 Codex / Claude Code 翻译不再 30 秒就报错",
-    "主线卡片打开对照后，竖版主线连线不再歪斜",
-    "心灵鸡汤：多了几十句不署名的日常短句，名人名言少一些",
-    "不再双击空白处新建卡片（太容易误触）"
+    "麻薯兔：右下角的小助手，回答时陪你捣麻薯，答完告诉你用了多少 token",
+    "关闭窗口时可以选择最小化到托盘（后台继续运行）或退出，并记住选择",
+    "关于与支持：新增「Mochi 系列」",
+    "联系邮箱改为 2061311947liu@gmail.com"
   ],
-  "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/v4.2.1/MochiMind-Setup-4.2.1.exe",
-  "github": "https://github.com/2061311947/MochiMind-site/releases/download/v4.2.1/MochiMind-Setup-4.2.1.exe",
+  "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/v4.2.2/MochiMind-Setup-4.2.2.exe",
+  "github": "https://github.com/2061311947/MochiMind-site/releases/download/v4.2.2/MochiMind-Setup-4.2.2.exe",
   "page": "https://mochimind.cc/#get",
-  "sha256": "95e9102453fef9ce66318a61140ce7830eacb62a8d9545a763bace51807c40f5"
+  "sha256": "b72454cc88d0f73294cc0830a12f8ba4eaf12f85924ea5ad9a638d6309490ecb"
 }
