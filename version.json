@@ -1,14 +1,14 @@
 {
-  "version": "4.2.2",
-  "date": "2026-12-07",
+  "version": "4.2.3",
+  "date": "2026-12-11",
   "notes": [
-    "麻薯兔：右下角的小助手，回答时陪你捣麻薯，答完告诉你用了多少 token",
-    "关闭窗口时可以选择最小化到托盘（后台继续运行）或退出，并记住选择",
-    "关于与支持：新增「Mochi 系列」",
-    "联系邮箱改为 2061311947liu@gmail.com"
+    "双击英文单词查词：音标、发音、常用意思，例句和短语都有对应高亮",
+    "单词本：自带中考到 GRE 词本（默认考研），也可导入墨墨背单词，在原文和译文里标出",
+    "对照：选中一栏文字，另一栏标出对应的句子",
+    "心灵鸡汤新增「生活版」"
   ],
-  "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/v4.2.2/MochiMind-Setup-4.2.2.exe",
-  "github": "https://github.com/2061311947/MochiMind-site/releases/download/v4.2.2/MochiMind-Setup-4.2.2.exe",
+  "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/v4.2.3/MochiMind-Setup-4.2.3.exe",
+  "github": "https://github.com/2061311947/MochiMind-site/releases/download/v4.2.3/MochiMind-Setup-4.2.3.exe",
   "page": "https://mochimind.cc/#get",
-  "sha256": "b72454cc88d0f73294cc0830a12f8ba4eaf12f85924ea5ad9a638d6309490ecb"
+  "sha256": "7c826c5b0f770c841582abfe66cd3c6f8615151bd0bcb455bf9ab20b5b682bd2"
 }
