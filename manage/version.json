@@ -1,0 +1,16 @@
+{
+  "product": "MochiManage",
+  "version": "0.6.0",
+  "date": "2026-12-15",
+  "notes": [
+    "第一个公开版本：照片、视频、聊天文件搬到电脑或百度网盘，核对无误再删手机原件",
+    "电脑备份补传百度网盘：扫描哪些还没传，勾选上传，不用连手机",
+    "普通 / 私密两个文件夹，电脑和网盘上都分开存",
+    "百度限流时一起歇一会儿再自动接着传，界面上有倒计时"
+  ],
+  "exe": "https://github.com/2061311947/MochiMind-site/releases/download/manage-v0.6.0/MochiManage-Setup-0.6.0.exe",
+  "mirror": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/manage-v0.6.0/MochiManage-Setup-0.6.0.exe",
+  "page": "https://mochimind.cc/manage/#download",
+  "size": "约 147 MB（154,337,490 字节）",
+  "sha256": "234b48667811d981124f4f6449aa6863eede5fc8e695310af06fb8c34ab83e28"
+}

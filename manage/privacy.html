@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>隐私说明 · MochiManage</title>
+  <meta name="description" content="MochiManage 隐私说明：照片和文件只在你的手机、你的电脑和你自己的百度网盘之间搬；没有账号系统、没有统计、不经过我们的服务器。" />
+  <link rel="canonical" href="https://mochimind.cc/manage/privacy.html" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <style>
+    /* 幼圆只有常规体：浏览器自己加粗会让「可、时、丁」这些字变成空心的，所以声明成全字重，再用细描边加粗 */
+    @font-face { font-family: "Mochi Round"; src: local("YouYuan"), local("幼圆"); font-weight: 100 900; }
+    :root {
+      --bg: #fbf3e8; --paper: #fffaf3; --ink: #3a2a22; --ink-2: #6b5649; --ink-3: #8c7768; --line: #ecdcc8;
+      --cocoa: #5e3c2a; --blue: #1c768d; --ice: #8fdbe9; --pink: #f19bb0; --mint: #3fae86; --latte: #c98a5a; --shadow: rgba(94, 60, 42, .18);
+      --round: "SF Pro Rounded", "Yuanti SC", "圆体-简", "Mochi Round", "Microsoft YaHei", sans-serif;
+      --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #18203a; --paper: #212b4a; --ink: #f1e8dc; --ink-2: #c9bcae; --ink-3: #a1958a; --line: #33406a; --cocoa: #f1e8dc; --blue: #86d6e6; --shadow: rgba(0, 0, 0, .45); }
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    h1, h2, h3, th, .brand { -webkit-text-stroke: .03em currentColor; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.8 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+    a { color: inherit; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 max(20px, 4vw); }
+
+    nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+    nav .wrap { display: flex; align-items: center; gap: 18px; height: 58px; }
+    .brand { display: flex; align-items: center; gap: 10px; font: 700 18px var(--round); text-decoration: none; white-space: nowrap; }
+    .brand img { width: 30px; height: 30px; border-radius: 22.66%; }
+    nav .links { margin-left: auto; display: flex; align-items: center; gap: 20px; font-size: 14.5px; color: var(--ink-2); white-space: nowrap; }
+    nav .links a { text-decoration: none; }
+    nav .links a:hover { color: var(--blue); }
+    nav .links a.dl { padding: 4px 14px; border-radius: 999px; background: #1c768d; color: #fff; font-weight: 600; }
+    nav .links a.dl:hover { color: #fff; filter: brightness(1.08); }
+
+    .status { display: inline-flex; align-items: center; gap: 8px; padding: 5px 16px; border-radius: 999px; background: color-mix(in srgb, var(--ice) 34%, var(--paper)); color: var(--cocoa); font-weight: 600; font-size: 14px; }
+    .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+
+    header { padding: 52px 0 8px; text-align: center; }
+    header h1 { margin: 16px 0 8px; font: 700 clamp(30px, 5vw, 44px)/1.25 var(--round); text-wrap: balance; }
+    header p { text-wrap: balance; margin: 0 auto; max-width: 720px; color: var(--ink-3); font-size: 14.5px; }
+
+    .summary { max-width: 900px; margin: 34px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 18px; }
+    .summary div { --c: var(--blue); background: var(--paper); border: 1px solid var(--line); border-top: 5px solid var(--c); border-radius: 18px; padding: 18px 20px 16px; box-shadow: 0 18px 32px -26px var(--shadow); }
+    .summary h3 { margin: 0 0 4px; font: 700 18px/1.4 var(--round); }
+    .summary p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+
+    article { max-width: 800px; margin: 44px auto 0; background: var(--paper); border: 1px solid var(--line); border-radius: 22px; padding: 12px 40px 36px; box-shadow: 0 30px 60px -44px var(--shadow); }
+    article h2 { margin: 36px 0 10px; font: 700 22px/1.4 var(--round); padding-bottom: 6px; border-bottom: 1px dashed var(--line); scroll-margin-top: 76px; }
+    article h2 span { color: var(--blue); margin-right: 8px; }
+    article h2.lang { margin-top: 56px; border-bottom: 3px solid var(--cocoa); }
+    article [lang="en"] h2 { font-family: var(--font); }
+    article p, article li { color: var(--ink-2); }
+    article ul { padding-left: 22px; margin: 8px 0; }
+    article li { margin: 4px 0; }
+    article b { color: var(--ink); }
+    article a { color: var(--blue); }
+    code { font: 13.5px/1.5 Consolas, "Cascadia Mono", monospace; background: color-mix(in srgb, var(--ink) 8%, transparent); border-radius: 5px; padding: 1px 5px; word-break: break-all; }
+
+    .table { overflow-x: auto; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 14.5px; min-width: 540px; }
+    th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    th { font: 700 14px var(--round); color: var(--ink); background: color-mix(in srgb, var(--cocoa) 7%, transparent); }
+    td { color: var(--ink-2); }
+    td:first-child { color: var(--ink); font-weight: 600; }
+    .table code { font-size: 12.5px; word-break: normal; overflow-wrap: anywhere; }
+    .callout { margin: 14px 0; padding: 12px 16px; border-left: 4px solid var(--latte); border-radius: 0 12px 12px 0; background: color-mix(in srgb, var(--latte) 12%, transparent); color: var(--ink-2); font-size: 15px; }
+
+    footer { padding: 40px 0; text-align: center; color: var(--ink-3); font-size: 13.5px; }
+    footer a { text-decoration: none; }
+    footer a:hover { color: var(--blue); }
+
+    @media (max-width: 760px) {
+      nav .links a:not(.dl) { display: none; }
+      article { padding: 4px 20px 28px; border-radius: 16px; }
+      header { padding-top: 40px; }
+    }
+    @media (max-width: 560px) {
+      /* 手机上表格改成一条一条往下排，第三列「发给谁」不会被挤出屏幕 */
+      table { min-width: 0; }
+      thead { display: none; }
+      tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--line); }
+      td { display: block; border-bottom: 0; padding: 3px 4px; }
+      td:first-child { padding-top: 6px; }
+      td[data-label]::before { content: attr(data-label); display: block; font: 700 12px var(--round); color: var(--ink-3); letter-spacing: .02em; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="wrap">
+      <a class="brand" href="./"><img src="assets/logo.svg" alt="" /> MochiManage</a>
+      <div class="links"><a href="#phone">手机上读什么</a><a href="#local">存在本机</a><a href="#sent">发给谁</a><a href="#control">删除</a><a href="#en">English</a><a class="dl" href="./#download">下载</a></div>
+    </div>
+  </nav>
+
+  <header>
+    <div class="wrap">
+      <span class="status">隐私说明</span>
+      <h1>你的照片和文件会到哪里，不会到哪里</h1>
+      <p>生效日期：2026 年 12 月 15 日 · 适用于 MochiManage 0.6.0 及以后版本的 Windows 桌面软件 · <a href="#en">English summary below</a></p>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="summary">
+      <div style="--c: var(--mint)"><h3>只在你自己的设备间搬</h3><p>手机和电脑直接相连。文件不经过我们的服务器，我们也没有这样的服务器。</p></div>
+      <div style="--c: var(--blue)"><h3>网盘是你自己的</h3><p>只有你选了「百度网盘」，文件才会传上去，用的是你自己的账号和你自己建的应用。</p></div>
+      <div style="--c: var(--pink)"><h3>没有账号系统和统计</h3><p>不用注册，没有统计分析、没有崩溃上报，也不出售或分享任何数据。</p></div>
+    </div>
+
+    <article>
+      <h2 id="scope"><span>1</span>这份说明讲什么</h2>
+      <p>MochiManage（手机空间管家）由个人开发者维护（下文的「我们」指开发者），是独立的第三方软件，与百度、腾讯、Google 以及各手机厂商没有关联。这份说明讲清楚：软件会读取什么、存在哪里、什么时候会发给谁，以及怎么删掉。</p>
+
+      <h2 id="phone"><span>2</span>在手机上会读什么、做什么</h2>
+      <p>软件通过安卓自带的调试通道（ADB）连接手机，手机上不安装任何 App。你在手机上点「允许」之后，它会：</p>
+      <ul>
+        <li><b>列出文件：</b>读取手机公共存储里的文件名、大小和修改时间，用来分类。不读取各个 App 的私有数据，也不读取聊天记录：微信、QQ 只看它们「接收文件」的文件夹，WhatsApp 这类 App 只看它们放在公共目录里的图片和视频。</li>
+        <li><b>读取文件内容：</b>只在预览、生成缩略图、复制或迁移、核对校验值时读取。</li>
+        <li><b>删除文件：</b>只在你确认之后删除。迁移和释放空间只删已经备份、而且刚核对过的文件。</li>
+        <li><b>看各个 App 占了多少：</b>读取系统自己的存储统计。</li>
+        <li><b>自动清缓存时看屏幕：</b>只在你点了「让它们自己清理」之后，读取当前界面上的文字和按钮位置，并截图显示在电脑上给你看。这些内容只在电脑的内存里用，不保存、不上传；手机上的临时文件读完马上删。软件记住的「路线」只是按钮名字，比如「我 → 设置 → 清理缓存」。</li>
+      </ul>
+
+      <h2 id="local"><span>3</span>保存在你电脑上的内容</h2>
+      <p>备份出来的文件，放在你自己选的文件夹里。软件自己的数据在 <code>%APPDATA%\MochiManage</code>：</p>
+      <div class="table">
+        <table>
+          <thead><tr><th>内容</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>设置</td><td>备份文件夹的位置、同时传几个文件，以及你填的百度应用 AppKey、SecretKey 和应用名称（<code>data\settings.json</code>）</td></tr>
+            <tr><td>百度网盘登录凭证</td><td>扫码登录后百度发的 token（<code>data\baidu_token.json</code>）。软件<b>不会知道你的百度密码</b></td></tr>
+            <tr><td>备份记录</td><td>每个备份过的文件：来自哪台手机（设备序列号）、原来的路径、大小、时间、校验值、存到了哪里、手机上删了没有（<code>data\manifest.db</code>）。靠它跳过备份过的文件</td></tr>
+            <tr><td>缩略图</td><td>看过的照片的小图，免得每次重新读（<code>data\thumbs</code>）</td></tr>
+            <tr><td>日志</td><td>传输任务的记录和出错原因，里面会有文件名（<code>data\logs</code>），还有窗口程序的日志。只存在本机，超过大小就换新的</td></tr>
+            <tr><td>清理路线</td><td>自动清缓存时记住的按钮名字（<code>data\appclean_routes.json</code>）</td></tr>
+            <tr><td>临时副本</td><td>只传网盘时，文件先在电脑上过一下，传完就删（<code>data\staging</code>）；「用电脑打开」的副本放在系统临时文件夹，一天后自动清掉</td></tr>
+            <tr><td>adb 工具</td><td>你点「一键下载安装」时从 Google 官网下载的连接工具（<code>tools</code>）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="callout">AppKey、SecretKey 和登录凭证是<b>普通文件，没有加密</b>：能登录你这台电脑这个 Windows 账户的人就能读到。不要把 <code>MochiManage</code> 这个文件夹发给别人。「私密文件夹」也只是分开放，没有加密。</p>
+
+      <h2 id="sent"><span>4</span>什么时候会有内容离开你的电脑</h2>
+      <p>只有下面这几种情况：</p>
+      <div class="table">
+        <table>
+          <thead><tr><th>你在做什么</th><th>发送的内容</th><th>发给谁</th></tr></thead>
+          <tbody>
+            <tr><td>上传到百度网盘</td><td data-label="发送的内容">你选的文件、它们的名字、所在文件夹、大小、修改时间和校验值</td><td data-label="发给谁">百度网盘官方接口（你自己的账号）</td></tr>
+            <tr><td>登录、查看百度网盘</td><td data-label="发送的内容">你的 AppKey、SecretKey、登录凭证；会读回你的网盘昵称、会员类型和剩余空间</td><td data-label="发给谁">百度（<code>openapi.<wbr />baidu.com</code>、<code>pan.<wbr />baidu.com</code> 等）</td></tr>
+            <tr><td>点「一键下载安装」adb</td><td data-label="发送的内容">普通的下载请求</td><td data-label="发给谁">Google（<code>dl.google.com</code>）</td></tr>
+            <tr><td>检查新版本</td><td data-label="发送的内容">启动后一次，之后每 12 小时一次。读取一个公开的版本号文件，请求里只有「MochiManage/版本号」，没有手机、账号或文件信息</td><td data-label="发给谁">我们的网站 <code>mochimind.cc</code>，托管在 GitHub Pages</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>和访问任何网站一样，上面这些服务的服务器能看到你的 IP 地址。文件到了百度网盘之后，按<a href="https://pan.baidu.com/" rel="noopener">百度网盘</a>自己的规则处理。点「官网」「打赏」「联系作者」这类链接，会用你的浏览器或邮件软件打开。</p>
+      <p>软件的界面由本机后台提供，只监听 <code>127.0.0.1</code>，局域网里的其他设备连不上；每次启动都会换一个随机口令，别的网页也读不到。</p>
+
+      <h2 id="control"><span>5</span>怎么删除</h2>
+      <ul>
+        <li><b>断开手机：</b>在手机的开发者选项里关掉「USB 调试」，或者点「撤销 USB 调试授权」。</li>
+        <li><b>退出百度网盘：</b>在软件里点「退出登录」，本机的登录凭证就删了；也可以在百度账号的授权管理里取消这个应用。</li>
+        <li><b>删掉软件的全部数据：</b>卸载以后，再删除 <code>%APPDATA%\MochiManage</code> 文件夹。卸载本身不会删它，这样重装后还记得哪些备份过。</li>
+        <li><b>备份的文件：</b>在你自己的文件夹和网盘里，由你自己管理，卸载不影响它们。</li>
+      </ul>
+
+      <h2 id="change"><span>6</span>变更和联系方式</h2>
+      <p>这份说明如果有改动，会更新在这个页面上，并改掉上面的生效日期。有问题或建议，请写信到 <a href="mailto:2061311947liu@gmail.com">2061311947liu@gmail.com</a>。</p>
+
+      <div lang="en">
+        <h2 class="lang" id="en">English summary</h2>
+        <p>Effective 15 December 2026, for MochiManage 0.6.0 and later on Windows. MochiManage is an independent app by an individual developer and is not affiliated with Baidu, Tencent, Google or any phone maker.</p>
+        <ul>
+          <li><b>No accounts, analytics or crash reports.</b> Your files move directly between your phone, your PC and, only if you choose it, your own Baidu Netdisk. They never pass through a server of ours.</li>
+          <li><b>On the phone</b> (over Android's own ADB debugging, after you tap Allow) it lists files in shared storage and reads them to preview, copy and verify. It deletes only after you confirm. It does not read apps' private data or chat history.</li>
+          <li><b>Automatic cache cleaning</b> reads the text and buttons on the current screen and shows you a screenshot while it runs. This stays in memory on your PC and is neither saved nor uploaded.</li>
+          <li><b>On your PC</b>, under <code>%APPDATA%\MochiManage</code>: settings, your Baidu app keys and login token (<b>plain files, not encrypted</b>), backup records, thumbnails and local logs.</li>
+          <li><b>Network connections:</b> Baidu's official API when you use the netdisk; <code>dl.google.com</code> if you click to install adb; and <code>mochimind.cc</code> for a public version file at start-up and every 12 hours, sending only the app name and version. These servers can see your IP address, as any website can.</li>
+          <li><b>To remove everything:</b> uninstall, then delete <code>%APPDATA%\MochiManage</code>. Your backups stay where you put them.</li>
+          <li><b>Contact:</b> <a href="mailto:2061311947liu@gmail.com">2061311947liu@gmail.com</a></li>
+        </ul>
+      </div>
+    </article>
+  </div>
+
+  <footer>
+    <p>© 2026 MochiMind 作者 · <a href="./">MochiManage</a> · <a href="../#support">打赏作者</a> · <a href="../">MochiMind 主页</a><br />Mochi 系列：<a href="../">MochiMind</a> · <a href="../git/">MochiGit</a> · <a href="../browser/">MochiBrowser 麻薯隔绝浏览器</a> · <a href="https://canvas.mochimind.cc/intro/" rel="noopener">MochiPrint 魔法画板</a> · <a href="https://github.com/2061311947/MochiSandbox" rel="noopener">MochiSandbox 麻薯沙盒</a></p>
+  </footer>
+</body>
+</html>

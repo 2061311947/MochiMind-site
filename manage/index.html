@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MochiManage 手机空间管家 · 手机满了？搬走、对好、再删</title>
+  <meta name="description" content="MochiManage：把安卓手机里的照片、视频、录音、微信和 QQ 文件搬到电脑或百度网盘，逐个核对无误才删手机里的原件；还能替你点各个 App 自带的「清理缓存」。Windows 桌面软件，免费。" />
+  <link rel="canonical" href="https://mochimind.cc/manage/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://mochimind.cc/manage/" />
+  <meta property="og:title" content="MochiManage 手机空间管家" />
+  <meta property="og:description" content="手机满了？照片、视频、聊天文件搬到电脑或百度网盘，核对无误再删。" />
+  <meta property="og:image" content="https://mochimind.cc/manage/assets/og.jpg" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <style>
+    /* VOICE   everyday and careful: what it moves, when it deletes, what it will not touch
+       IDEA    a tidy move-out: pick, pack, check off, then clear the shelf
+       PICTURE the pixel 3D tour fills the first screen; below it real screenshots of the app
+       COLOUR  the family's 奶茶 #fbf3e8 ground and cocoa ink, with the app icon's icy teal as the accent
+       TYPE    system round face for headings, Segoe UI / YaHei for text
+       LAYOUT  nav, tour, title + download, three steps, screenshot rows, the four checks before deleting, speed and Baidu, download, family, footer */
+    /* 幼圆只有常规体：浏览器自己加粗会让「可、时、丁」这些字变成空心的，所以声明成全字重，再用细描边加粗 */
+    @font-face { font-family: "Mochi Round"; src: local("YouYuan"), local("幼圆"); font-weight: 100 900; }
+    :root {
+      --bg: #fbf3e8; --paper: #fffaf3; --ink: #3a2a22; --ink-2: #6b5649; --ink-3: #857061; --line: #ecdcc8;
+      --cocoa: #5e3c2a; --ac: #1c768d; --ac-btn: #1c768d; --ice: #8fdbe9; --pink: #f19bb0; --mint: #3fae86; --latte: #c98a5a; --shadow: rgba(94, 60, 42, .18);
+      --round: "SF Pro Rounded", "Yuanti SC", "圆体-简", "Mochi Round", "Microsoft YaHei", sans-serif;
+      --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #18203a; --paper: #212b4a; --ink: #f1e8dc; --ink-2: #c9bcae; --ink-3: #a1958a; --line: #33406a; --cocoa: #f1e8dc; --ac: #86d6e6; --ac-btn: #1f7c94; --shadow: rgba(0, 0, 0, .45); }
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    h1, h2, h3, th, .brand, .checks b, .girl-cap b, .family .tag, .steps li::before { -webkit-text-stroke: .03em currentColor; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.75 var(--font); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+    a { color: inherit; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 max(20px, 4vw); }
+    code { font: 13.5px ui-monospace, Consolas, monospace; background: color-mix(in srgb, var(--ink) 8%, transparent); padding: 1px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+    [id] { scroll-margin-top: 70px; }
+    .lk { color: var(--ac); font-weight: 600; text-decoration: none; }
+    .lk:hover { text-decoration: underline; }
+
+    nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+    nav .wrap { display: flex; align-items: center; gap: 18px; height: 58px; }
+    .brand { display: flex; align-items: center; gap: 10px; font: 700 18px var(--round); text-decoration: none; white-space: nowrap; }
+    .brand img { width: 30px; height: 30px; border-radius: 22.66%; }
+    nav .links { margin-left: auto; display: flex; align-items: center; gap: 20px; font-size: 14.5px; color: var(--ink-2); white-space: nowrap; }
+    nav .links a { text-decoration: none; }
+    nav .links a:hover { color: var(--ac); }
+    nav .links a.dl { padding: 4px 14px; border-radius: 999px; background: var(--ac-btn); color: #fff; font-weight: 600; }
+    nav .links a.dl:hover { color: #fff; filter: brightness(1.08); }
+
+    .tour-band { padding: 28px 0 8px; }
+    .tour { position: relative; max-width: 1080px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #7e2553; border: 4px solid var(--cocoa); box-shadow: 8px 8px 0 color-mix(in srgb, var(--cocoa) 35%, transparent); }
+    .tour iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+    .tour-note { text-align: center; margin: 14px 0 0; font-size: 14px; color: var(--ink-3); }
+
+    .hero { padding: 48px 0 16px; text-align: center; }
+    .status { display: inline-flex; align-items: center; gap: 8px; padding: 5px 16px; border-radius: 999px; background: color-mix(in srgb, var(--ice) 34%, var(--paper)); color: var(--cocoa); font-weight: 600; font-size: 14px; }
+    .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ac); }
+    .hero h1 { margin: 16px 0 12px; font: 700 clamp(34px, 5.4vw, 54px)/1.15 var(--round); letter-spacing: -.01em; text-wrap: balance; }
+    .hero h1 em { display: inline-block; font-style: normal; color: var(--ac); }
+    .hero p { margin: 0 auto; max-width: 660px; color: var(--ink-2); font-size: clamp(16px, 2vw, 18px); }
+    .hero .fine { margin-top: 14px; font-size: 13.5px; color: var(--ink-3); }
+    .hero .meta-line { margin-top: 12px; font-size: 13.5px; color: var(--ink-3); }
+
+    .cta { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 24px; border-radius: 999px; font-weight: 600; font-size: 15.5px; text-decoration: none; line-height: 1.4; transition: transform .15s, box-shadow .2s; }
+    a.btn:hover { transform: translateY(-2px); }
+    .btn.primary { background: var(--ac-btn); color: #fff; box-shadow: 0 12px 24px -14px var(--ac-btn); }
+    .btn.ghost { background: var(--paper); border: 1.5px solid var(--line); color: var(--ink); }
+
+    section { padding: 56px 0 8px; }
+    .head { margin-bottom: 26px; }
+    .head h2 { margin: 0 0 6px; font: 700 clamp(26px, 3.4vw, 34px)/1.25 var(--round); text-wrap: balance; }
+    .head p { margin: 0; color: var(--ink-2); max-width: 700px; }
+    .fine { margin: 14px 0 0; font-size: 13.5px; color: var(--ink-3); }
+
+    /* ---------- 界面截图 ---------- */
+    .shot { display: block; margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: var(--paper); box-shadow: 0 26px 50px -34px var(--shadow); }
+    .shot img { display: block; width: 100%; height: auto; }
+    a.shot { transition: transform .2s, box-shadow .2s; }
+    a.shot:hover { transform: translateY(-3px); box-shadow: 0 34px 60px -34px var(--shadow); }
+    a.shot:focus-visible, .btn:focus-visible, nav a:focus-visible, .family a:focus-visible { outline: 3px solid var(--ac); outline-offset: 3px; }
+    .hero .shot { margin-top: 38px; text-align: left; }
+
+    /* ---------- 三步 ---------- */
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; counter-reset: s; }
+    .steps li { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 22px 22px 20px 74px; box-shadow: 0 18px 32px -26px var(--shadow); }
+    .steps li::before { counter-increment: s; content: counter(s); position: absolute; left: 20px; top: 22px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--ice) 45%, var(--paper)); color: var(--cocoa); font: 700 19px/1 var(--round); }
+    .steps h3 { margin: 0 0 4px; font: 700 19px/1.4 var(--round); }
+    .steps p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+    /* ---------- 图文行 ---------- */
+    .row { display: grid; grid-template-columns: 1.45fr 1fr; gap: clamp(22px, 4vw, 48px); align-items: center; }
+    .row + .row { margin-top: 52px; }
+    .row h3 { margin: 0 0 8px; font: 700 clamp(21px, 2.4vw, 25px)/1.35 var(--round); text-wrap: balance; }
+    .row p { margin: 0 0 10px; color: var(--ink-2); }
+    .row ul { margin: 0; padding-left: 20px; color: var(--ink-2); font-size: 15px; }
+    .row li { margin: 5px 0; }
+    .row li b, .card li b { color: var(--ink); }
+    @media (min-width: 861px) { .row.flip { grid-template-columns: 1fr 1.45fr; } .row.flip > .shot { order: 2; } .row.tall { grid-template-columns: 1fr 1.2fr; } }
+
+    /* ---------- 删之前的四道核对 ---------- */
+    .checks { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 26px; align-items: center; }
+    .checks ol { list-style: none; margin: 0; padding: 0; counter-reset: c; border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: 0 18px 32px -26px var(--shadow); }
+    .checks li { counter-increment: c; display: grid; grid-template-columns: 34px 1fr; gap: 4px 14px; padding: 18px 22px; }
+    .checks li + li { border-top: 1px dashed var(--line); }
+    .checks li::before { content: "✓"; grid-row: 1 / span 2; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--mint) 24%, var(--paper)); color: color-mix(in srgb, var(--mint) 70%, var(--ink)); font-weight: 700; }
+    .checks b { font: 700 17px/1.5 var(--round); }
+    .checks span { color: var(--ink-2); font-size: 15px; }
+    .girl { position: relative; width: 100%; max-width: 250px; aspect-ratio: 1; margin: 0 auto; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--ice) 46%, transparent) 0, color-mix(in srgb, var(--ice) 18%, transparent) 70%, transparent 100%); }
+    .girl img, .girl video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+    .girl video { opacity: 0; }
+    .girl.is-live video { opacity: 1; }
+    .girl.is-live img { visibility: hidden; }
+    .girl-cap { text-wrap: balance; margin: 10px auto 0; max-width: 250px; text-align: center; font-size: 13.5px; line-height: 1.6; color: var(--ink-3); }
+    .girl-cap b { color: var(--ink); font-family: var(--round); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 22px 22px 18px; box-shadow: 0 18px 32px -26px var(--shadow); }
+    .card h3 { margin: 0 0 6px; font: 700 19px/1.4 var(--round); display: flex; align-items: center; gap: 10px; }
+    .card h3 i { flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--c, var(--ac)); }
+    .card p { margin: 0; color: var(--ink-2); font-size: 15px; }
+    .card ol, .card ul { margin: 8px 0 0; padding-left: 22px; color: var(--ink-2); font-size: 15px; }
+    .card li { margin: 5px 0; }
+
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; align-items: start; }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 15px; }
+    th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font: 700 14px var(--round); color: var(--ink-2); background: color-mix(in srgb, var(--cocoa) 6%, var(--paper)); }
+    td:first-child { font-weight: 700; }
+    td:nth-child(2) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: 0; }
+
+    /* ---------- 下载 ---------- */
+    .get { margin: 0 auto; max-width: 900px; background: var(--paper); border: 4px solid var(--cocoa); border-radius: 22px; box-shadow: 8px 8px 0 color-mix(in srgb, var(--cocoa) 35%, transparent); padding: 38px clamp(18px, 4vw, 44px) 32px; text-align: center; }
+    .get h2 { margin: 14px 0 6px; font: 700 clamp(26px, 3.4vw, 34px)/1.25 var(--round); }
+    .get > p { margin: 0 auto; max-width: 620px; color: var(--ink-2); }
+    .facts { display: inline-grid; grid-template-columns: auto auto; gap: 4px 16px; margin: 22px auto 0; font-size: 14px; color: var(--ink-2); text-align: left; }
+    .facts dt { color: var(--ink-3); white-space: nowrap; }
+    .facts dd { margin: 0; }
+    .facts code { font-size: 12px; word-break: break-all; }
+    .need { margin: 26px 0 0; text-align: left; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px 22px; }
+    .need h3 { margin: 0 0 4px; font: 700 17px/1.4 var(--round); }
+    .need ul { margin: 0; padding-left: 20px; color: var(--ink-2); font-size: 14.5px; }
+    .need li { margin: 5px 0; }
+    .warn-box { border-radius: 14px; padding: 14px 18px; background: color-mix(in srgb, #e9a84f 16%, var(--paper)); color: var(--ink-2); font-size: 14px; }
+    .warn-box b { color: var(--ink); }
+    .get .links-row { margin: 22px 0 0; max-width: none; text-wrap: balance; font-size: 14px; color: var(--ink-3); }
+
+    /* ---------- Mochi 系列（和其他产品页同一种卡片） ---------- */
+    .family { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 26px 18px; }
+    .family a { position: relative; display: block; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 30px 20px 18px; text-decoration: none; color: inherit; box-shadow: 0 16px 30px -24px var(--shadow); transition: transform .2s, box-shadow .2s; }
+    .family a:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -26px var(--shadow); }
+    .family .tag { position: absolute; top: -12px; left: 18px; padding: 2px 12px; border-radius: 999px; font: 700 12px/1.8 var(--round); color: var(--ink); background: color-mix(in srgb, var(--c, var(--ac)) 22%, var(--paper)); border: 1px solid color-mix(in srgb, var(--c, var(--ac)) 45%, var(--paper)); }
+    .family h3 { margin: 2px 0 2px; font: 700 19px/1.35 var(--round); }
+    .family small { display: block; color: var(--ink-3); font-size: 13px; }
+    .family p { margin: 8px 0 10px; color: var(--ink-2); font-size: 14.5px; line-height: 1.7; }
+    .family .go { color: var(--ac); font-weight: 600; font-size: 14px; }
+    .tip-row { margin: 22px 0 0; text-align: center; color: var(--ink-3); font-size: 14.5px; }
+
+    footer { padding: 44px 0 36px; text-align: center; color: var(--ink-3); font-size: 13.5px; }
+    footer a { text-decoration: none; }
+    footer a:hover { color: var(--ac); }
+
+    @media (max-width: 860px) {
+      .row { grid-template-columns: 1fr; gap: 18px; }
+      .row + .row { margin-top: 40px; }
+      .row.tall .shot { max-width: 520px; }
+      .checks { grid-template-columns: 1fr; }
+      .checks .girl { max-width: 200px; }
+    }
+    @media (max-width: 760px) { nav .links a:not(.dl) { display: none; } }
+    @media (max-width: 600px) {
+      .tour { aspect-ratio: 4 / 5; border-radius: 16px; border-width: 3px; box-shadow: 5px 5px 0 color-mix(in srgb, var(--cocoa) 35%, transparent); }
+      .hero { padding-top: 36px; }
+      .cta .btn { width: 100%; padding-inline: 16px; }
+      .steps li { padding: 18px 18px 18px 66px; }
+      .steps li::before { left: 16px; top: 18px; }
+      .checks li { padding: 16px; }
+      th, td { padding: 10px; font-size: 13.5px; }
+      td:nth-child(2) { white-space: normal; }
+      .get { border-width: 3px; box-shadow: 5px 5px 0 color-mix(in srgb, var(--cocoa) 35%, transparent); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .btn, a.btn:hover, a.shot, a.shot:hover, .family a, .family a:hover { transition: none; transform: none; }
+      .girl video { display: none; }
+      .girl.is-live img { visibility: visible; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="assets/logo.svg" alt="" /> MochiManage</a>
+      <div class="links"><a href="#tour">演示</a><a href="#how">怎么用</a><a href="#features">功能</a><a href="#safe">放心删</a><a href="#baidu">百度网盘</a><a href="#family">Mochi 系列</a><a class="dl" href="#download">下载</a></div>
+    </div>
+  </nav>
+
+  <div class="tour-band" id="tour">
+    <div class="wrap">
+      <div class="tour">
+        <iframe id="tour-frame" src="tour/#s1" title="MochiManage 像素风 3D 演示" allow="fullscreen" allowfullscreen></iframe>
+      </div>
+      <p class="tour-note">8 页像素风 3D 演示：点画面或按 ← → 翻页 · <a class="lk" href="tour/" target="_blank" rel="noopener">在新标签页全屏观看 →</a></p>
+    </div>
+  </div>
+
+  <header class="hero" id="top">
+    <div class="wrap">
+      <span class="status"><span>v<span data-v="version">0.6.0</span> · Windows · 免费</span></span>
+      <h1>手机满了？<em>搬走、对好、再删</em></h1>
+      <p>把安卓手机里的照片、视频、录音和聊天文件搬到电脑或百度网盘，逐个核对无误，才删手机里的原件。各个 App 的缓存也能顺手清一清。</p>
+      <div class="cta">
+        <a class="btn primary" data-dl="mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/manage-v0.6.0/MochiManage-Setup-0.6.0.exe">⬇ 下载 Windows 版（国内加速）</a>
+        <a class="btn ghost" href="#how">看看怎么用</a>
+      </div>
+      <div class="meta-line">Windows 10 / 11（64 位）· 配安卓手机，手机上不用装 App · 没有账号，没有广告 · <a class="lk" href="#download">其他下载方式和说明</a></div>
+      <a class="shot" href="assets/shots/home.webp" target="_blank" rel="noopener"><img src="assets/shots/home.webp" width="1600" height="1000" alt="概览页：手机存储用了多少、哪些还没备份、哪些可以清理，下面按类别列出照片、视频、截屏、录音、微信和 QQ 文件" /></a>
+      <p class="fine">页面上的截图来自软件自带的演示模式，照片和数字都是程序生成的示例。</p>
+    </div>
+  </header>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="head">
+        <h2>三步腾出空间</h2>
+        <p>走的是安卓自带的调试通道（ADB），用数据线或同一个 Wi-Fi 都行。</p>
+      </div>
+      <ol class="steps">
+        <li><h3>连上手机</h3><p>在手机的开发者选项里打开「USB 调试」，插上数据线，手机上点「允许」。软件里有一步步的说明。</p></li>
+        <li><h3>挑文件</h3><p>照片、视频、截屏、录音、微信和 QQ 文件已经分好类、按月份排好，点开就能预览，整个月可以一起勾。</p></li>
+        <li><h3>选复制还是迁移</h3><p>「复制」只备份，手机上的不动。「迁移」会在核对通过后删掉手机里的原件，空间就出来了。</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="head">
+        <h2>它能帮你做什么</h2>
+        <p>点图片可以看大图。</p>
+      </div>
+
+      <div class="row">
+        <a class="shot" href="assets/shots/photos.webp" target="_blank" rel="noopener"><img src="assets/shots/photos.webp" width="1600" height="1000" loading="lazy" alt="相机照片页：按月份排好的照片，底部是删除、释放空间、复制到、迁移到四个按钮" /></a>
+        <div>
+          <h3>先分好类，再慢慢挑</h3>
+          <p>几万个文件也不用一个个翻文件夹。</p>
+          <ul>
+            <li><b>看得见备份进度：</b>每一类有多少、占多大、备份了百分之几。</li>
+            <li><b>先看再决定：</b>照片、视频、音频、文本直接预览；Word、PDF 这类可以复制到电脑上打开看。</li>
+            <li><b>直接删也行：</b>不想要的选中就能从手机删掉；还没备份过的，要多勾一次确认。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="row tall flip">
+        <a class="shot" href="assets/shots/dialog.webp" target="_blank" rel="noopener"><img src="assets/shots/dialog.webp" width="1152" height="1248" loading="lazy" alt="迁移文件的确认窗口：选复制或迁移、普通或私密文件夹、存到电脑还是百度网盘" /></a>
+        <div>
+          <h3>放哪里、留不留，一个窗口选完</h3>
+          <ul>
+            <li><b>存到哪里：</b>电脑上的文件夹、NAS 共享文件夹（例如 <code style="white-space: nowrap">\\NAS\备份</code>）、百度网盘，可以同时选。</li>
+            <li><b>普通 / 私密：</b>想单独放的选「私密文件夹」，电脑和网盘上都分开存，互不干扰。</li>
+            <li><b>几路一起传：</b>默认同时传 4 个文件，大于 256 MB 的视频再切成几段一起拉。</li>
+            <li><b>断了接着来：</b>备份过的自动跳过，中途拔了线，下次接着传。</li>
+          </ul>
+          <p class="fine">私密文件夹是「分开放」，没有加密。怕别人看到，可以把它设在加密的硬盘分区里。</p>
+        </div>
+      </div>
+
+      <div class="row">
+        <a class="shot" href="assets/shots/pc.webp" target="_blank" rel="noopener"><img src="assets/shots/pc.webp" width="1600" height="1000" loading="lazy" alt="电脑上的备份传百度网盘：按文件夹列出哪些还没传，勾选后上传" /></a>
+        <div>
+          <h3>先搬到电脑，网盘慢慢传</h3>
+          <p>手机几分钟就腾出来了，传网盘可以晚点再说，不用一直连着手机。</p>
+          <ul>
+            <li>扫描电脑上的备份文件夹，标出哪些已经在网盘上、哪些还没传。</li>
+            <li>勾选以后补传，网盘上保持一样的文件夹。</li>
+            <li>普通和私密两个文件夹各算各的。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="row flip">
+        <a class="shot" href="assets/shots/clean.webp" target="_blank" rel="noopener"><img src="assets/shots/clean.webp" width="1600" height="1000" loading="lazy" alt="清理中心：列出微信、QQ、红果短剧、百度网盘等 App 的缓存大小和清理路线，右边实时显示手机画面" /></a>
+        <div>
+          <h3>让 App 自己清缓存</h3>
+          <p>替你打开微信、QQ、红果短剧、百度网盘，点它们设置里自带的「清理缓存」。App 只删自己认定的临时文件，<b>聊天记录和账号都不碰</b>。</p>
+          <ul>
+            <li>抖音、小红书、B 站、淘宝等常见 App 会自己找路，走通了就记住。</li>
+            <li>确认框里提到聊天记录、已下载的视频，或者有看不准的地方，就停下来交给你。</li>
+            <li>支付、银行、证券类 App 不列出，也不会点。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="safe">
+    <div class="wrap">
+      <div class="head">
+        <h2>为什么可以放心删</h2>
+        <p>「迁移」和「释放空间」只删已经备份好、而且刚刚又核对过一遍的文件。</p>
+      </div>
+      <div class="checks">
+        <ol>
+          <li><b>传的时候就核对</b><span>电脑一边收一边算校验值（MD5），手机上也算一遍，两边一样才算备份成功。</span></li>
+          <li><b>删之前，备份再查一遍</b><span>电脑上的从硬盘重新读一遍；网盘上的去网盘查，还在、大小一致才算数。</span></li>
+          <li><b>手机上刚改过的不删</b><span>真正动手前再核对一次大小和修改时间，扫描之后改过的文件会留下。</span></li>
+          <li><b>对不上就留着</b><span>没通过的原件一个不动，还会撤掉它「已备份」的标记，下次重新备份。</span></li>
+        </ol>
+        <div>
+          <div class="girl" data-girl>
+            <img src="assets/girls/caramel-cheer.webp" width="480" height="480" loading="lazy" alt="焦糖丁：戴贝雷帽的猫耳咖啡店长，开心地举手庆祝" />
+            <video muted loop playsinline autoplay preload="none" data-src="assets/girls/caramel-cheer.webm" disablepictureinpicture aria-hidden="true"></video>
+          </div>
+          <p class="girl-cap"><b>焦糖丁</b><br />全都对上了！空间也腾出来啦～</p>
+        </div>
+      </div>
+      <p class="fine">要留意：迁移完成后，手机里的原件是<b>直接删除，不进相册回收站</b>，所以每次都要在确认框里勾一下「我已了解」。第一次用，可以先用「复制」试试。</p>
+    </div>
+  </section>
+
+  <section id="baidu">
+    <div class="wrap">
+      <div class="head">
+        <h2>速度和百度网盘</h2>
+        <p>搬到电脑快不快，主要看数据线和接口；传网盘快不快，主要看家里宽带的上传速度。</p>
+      </div>
+      <div class="two">
+        <div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>怎么传</th><th>大致速度</th></tr></thead>
+              <tbody>
+                <tr><td>USB 2.0 数据线</td><td>30–40 MB/s</td></tr>
+                <tr><td>USB 3 数据线，插电脑的 USB 3 口</td><td>100 MB/s 以上</td></tr>
+                <tr><td>无线调试（5 GHz Wi-Fi）</td><td>20–60 MB/s</td></tr>
+                <tr><td>传百度网盘（50M 上行宽带）</td><td>最快约 6 MB/s</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fine">这是几种连接方式常见的速度，实际看你的手机和网络。一次传很多小文件时百度会限流，会慢不少：这时所有上传一起歇一会儿再自动接着传，界面上有倒计时；连着 10 分钟还不行才算失败，手机里的原件不会删。</p>
+        </div>
+        <div class="card" style="--c: var(--pink)">
+          <h3><i></i>传百度网盘，要先准备一次</h3>
+          <p>百度只允许第三方软件通过它的开放平台上传，所以要用你自己的免费应用，大约 5 分钟：</p>
+          <ol>
+            <li>登录百度网盘开放平台，完成个人开发者认证，创建一个应用。</li>
+            <li>把 AppKey、SecretKey 和应用名称填进 MochiManage。</li>
+            <li>用百度网盘 App 扫码登录，之后会自动续期。</li>
+          </ol>
+          <p style="margin-top: 8px">文件会放在网盘的「我的应用数据 / 你的应用名」下面，这是百度的规定。不用网盘的话，这一步可以跳过。</p>
+        </div>
+      </div>
+      <p class="fine">已知限制：只支持安卓，iPhone 不行。聊天记录里的图片和视频不会扫，只扫微信、QQ 收到的文件，聊天记录请在微信自己的「存储空间」里管理。小米、红米要在开发者选项里多开一个「USB 调试（安全设置）」，自动清缓存才点得动。</p>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <div class="get">
+        <span class="status">下载</span>
+        <h2>MochiManage <span data-v="version">0.6.0</span></h2>
+        <p>目前只有 <b>Windows 版</b>（Windows 10 / 11，64 位）。装好就能用，不用另外装 Python 之类的环境。</p>
+        <div class="cta">
+          <a class="btn primary" data-dl="mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/manage-v0.6.0/MochiManage-Setup-0.6.0.exe">⬇ 下载 Windows 版（国内加速）</a>
+          <a class="btn ghost" data-dl="github" href="https://github.com/2061311947/MochiMind-site/releases/download/manage-v0.6.0/MochiManage-Setup-0.6.0.exe">从 GitHub 下载</a>
+        </div>
+        <dl class="facts">
+          <dt>版本</dt><dd><span data-v="version">0.6.0</span>（<span data-v="date">2026-12-15</span>）</dd>
+          <dt>系统</dt><dd>Windows 10 / 11，64 位</dd>
+          <dt>大小</dt><dd data-v="size">约 147 MB（154,337,490 字节）</dd>
+          <dt>SHA-256</dt><dd><code data-v="sha256">234b48667811d981124f4f6449aa6863eede5fc8e695310af06fb8c34ab83e28</code></dd>
+        </dl>
+
+        <div class="need">
+          <div>
+            <h3>需要准备什么</h3>
+            <ul>
+              <li><b>一台安卓手机，打开「USB 调试」。</b>设置 → 关于手机 → 连点 7 次「版本号」，再到开发者选项里打开。</li>
+              <li><b>一根能传数据的线。</b>有的线只能充电；安卓 11 以上也可以走无线调试。</li>
+              <li><b>adb（连接工具）。</b>电脑上没有的话，在软件里点一下，从 Google 官网下载，约 7 MB。</li>
+              <li><b>想先看看？</b>不连手机也能打开软件，慢慢看界面和设置。</li>
+            </ul>
+          </div>
+          <div class="warn-box">
+            <b>安装时如果 Windows 提示「Windows 已保护你的电脑」：</b>这是因为安装包没有购买代码签名证书，不是病毒。点「更多信息」→「仍要运行」即可。安装时可以自己选安装位置。<br /><br />
+            「国内加速」下载经第三方镜像 gh-proxy.com 转发 GitHub 上的原版文件；下载慢或打不开时，改用「从 GitHub 下载」。担心文件被改动，可以在 PowerShell 里运行 <code>Get-FileHash 文件名</code>，结果应和上面的 SHA-256 一致。
+          </div>
+        </div>
+        <p class="links-row">MochiManage 不收集使用数据，只会读取官网上的版本号文件来看有没有新版本 · <a class="lk" href="privacy.html">隐私说明：数据存在哪、发给谁 →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="family">
+    <div class="wrap">
+      <div class="head">
+        <h2>Mochi 系列：同一个作者的其他软件</h2>
+        <p>都是独立的产品，各自下载、各自更新，和 MochiManage 互不影响。</p>
+      </div>
+      <div class="family">
+        <a href="../" style="--c: var(--pink)"><span class="tag">Windows · Mac · 手机 · 免费</span>
+          <h3>MochiMind</h3><small>会长成思维导图的 AI 学习笔记本</small>
+          <p>在无限画布上和 AI 一起学：答案是卡片，追问是分支，公式清清楚楚。本地优先，自带免费模型。</p>
+          <span class="go">去看看 →</span></a>
+        <a href="../git/" style="--c: var(--latte)"><span class="tag">Windows · 免费</span>
+          <h3>MochiGit</h3><small>把 GitHub 当聊天软件来用</small>
+          <p>星标的仓库是一个个群，提交、Issue、发布读起来就是聊天记录；还有飙升榜、AI 助手和星标笔记。</p>
+          <span class="go">去看看 →</span></a>
+        <a href="../browser/" style="--c: var(--ac)"><span class="tag">Windows · 免费</span>
+          <h3>MochiBrowser</h3><small>麻薯隔绝浏览器</small>
+          <p>每个浏览器环境都像一台独立的电脑：各自的 cookie、指纹和出口 IP，多个账号互不关联。</p>
+          <span class="go">去看看 →</span></a>
+        <a href="https://canvas.mochimind.cc/intro/" rel="noopener" style="--c: var(--pink)"><span class="tag">网页版 · Windows</span>
+          <h3>MochiPrint</h3><small>魔法画板</small>
+          <p>在无限画板上用 AI 生成图片、视频、音频和文字，节点连线，上一步的结果就是下一步的参考。</p>
+          <span class="go">去看看 →</span></a>
+        <a href="https://github.com/2061311947/MochiSandbox" rel="noopener" style="--c: var(--mint)"><span class="tag">开源 · 开发中</span>
+          <h3>MochiSandbox</h3><small>麻薯沙盒</small>
+          <p>基于 Sandboxie-Plus 的隐私隔离沙盒：软件在盒子里看到随机、用完即弃的机器身份，真实系统不被改动。</p>
+          <span class="go">看 GitHub 仓库 →</span></a>
+      </div>
+      <p class="tip-row">MochiManage 免费使用。喜欢的话，<a class="lk" href="../#support">打赏作者，请作者喝杯奶茶 →</a></p>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 MochiMind 作者 · MochiManage · <a href="privacy.html">隐私说明</a> · <a href="../#support">打赏作者</a> · <a href="mailto:2061311947liu@gmail.com">联系作者</a> · <a href="../">MochiMind 主页</a><br />Mochi 系列：<a href="../">MochiMind</a> · <a href="../git/">MochiGit</a> · <a href="../browser/">MochiBrowser 麻薯隔绝浏览器</a> · <a href="https://canvas.mochimind.cc/intro/" rel="noopener">MochiPrint 魔法画板</a> · <a href="https://github.com/2061311947/MochiSandbox" rel="noopener">MochiSandbox 麻薯沙盒</a><br />MochiManage 是独立开发的第三方软件，与百度、腾讯、Google 等公司没有关联。</p>
+  </footer>
+
+  <script>
+    // 演示滚出视野时暂停渲染，省电也不抢显卡
+    {
+      const f = document.getElementById('tour-frame');
+      if (f && 'IntersectionObserver' in window) {
+        new IntersectionObserver(([e]) => {
+          if (f.contentWindow) f.contentWindow.postMessage({ mm: e.isIntersecting ? 'play' : 'pause' }, location.origin);
+        }, { threshold: 0.05 }).observe(f);
+      }
+    }
+
+    // 下载信息以 version.json 为准（软件里的「检查更新」读的也是它）；读不到就用页面上写好的
+    {
+      const ok = (v) => typeof v === 'string' && v && v !== 'PENDING';
+      fetch('version.json', { cache: 'no-cache' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((v) => {
+          if (!v) return;
+          for (const k of ['version', 'date', 'size', 'sha256']) {
+            if (ok(v[k])) document.querySelectorAll('[data-v="' + k + '"]').forEach((el) => (el.textContent = v[k]));
+          }
+          if (ok(v.mirror)) document.querySelectorAll('a[data-dl="mirror"]').forEach((a) => (a.href = v.mirror));
+          if (ok(v.exe)) document.querySelectorAll('a[data-dl="github"]').forEach((a) => (a.href = v.exe));
+        })
+        .catch(() => {});
+    }
+
+    // 看板娘：先显示静帧；滚到眼前才下载并播放透明 webm，滚走就暂停。
+    // 「减少动态效果」时只放静帧；Safari / iPhone 播不了带透明的 VP9，也只放静帧。
+    {
+      const arts = [...document.querySelectorAll('[data-girl]')];
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      const ua = navigator.userAgent;
+      const webkitOnly = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) || (/Safari\//.test(ua) && !/(Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS)\//.test(ua));
+      const canWebm = !webkitOnly && document.createElement('video').canPlayType('video/webm; codecs="vp9"') !== '';
+      const visible = new Set();
+      const start = (art) => {
+        const v = art.querySelector('video');
+        if (!canWebm || calm.matches) return;
+        if (!v.getAttribute('src')) {
+          v.addEventListener('loadeddata', () => { if (!calm.matches) art.classList.add('is-live'); });
+          v.addEventListener('error', () => art.classList.remove('is-live'));
+          v.src = v.dataset.src;
+        }
+        const p = v.play();
+        if (p && p.catch) p.catch(() => {});
+        if (v.readyState >= 2) art.classList.add('is-live');
+      };
+      const stop = (art) => { const v = art.querySelector('video'); if (v.getAttribute('src')) v.pause(); };
+      const refresh = () => arts.forEach((a) => (document.hidden || calm.matches || !visible.has(a) ? stop(a) : start(a)));
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((es) => { for (const e of es) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target); refresh(); }, { rootMargin: '120px 0px' });
+        arts.forEach((a) => io.observe(a));
+      }
+      document.addEventListener('visibilitychange', refresh);
+      calm.addEventListener('change', () => { if (calm.matches) arts.forEach((a) => a.classList.remove('is-live')); refresh(); });
+    }
+  </script>
+</body>
+</html>
