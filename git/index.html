@@ -4,25 +4,27 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MochiGit · 把 GitHub 当聊天软件来用</title>
-  <meta name="description" content="MochiGit：把星标仓库当成群，把提交、Issue、PR、发布读成聊天记录；自带飙升榜、每个仓库一个 AI 助手和星标笔记，还有三位会动的看板娘；自带「本地收藏」和阅读窗口：网页快照和 PDF 能高亮批注、边看边写心得、一键发到博客，配套浏览器插件一键存网页。Windows 桌面客户端，1.2.0 可以下载了。" />
+  <meta name="description" content="MochiGit：把星标仓库当成群，把提交、Issue、PR、发布读成聊天记录；自带飙升榜、每个仓库一个 AI 助手和星标笔记，还有三位会动的看板娘。另一大特色是你自己的收藏库：网页快照和 PDF 一键存进电脑，高亮批注、边看边写心得、一键发到博客。Windows 桌面客户端，1.2.0 可以下载了。" />
   <meta property="og:title" content="MochiGit" />
   <meta property="og:description" content="把 GitHub 当聊天软件来用" />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <style>
     /* VOICE   everyday: a friendly product page, honest about what is ready (Windows only, Store still in review)
        IDEA    the app's own 萌猫 skin: milk-tea paper, cocoa banner, Siamese-blue accent, paw-pink badges
-       PICTURE the pixel 3D tour fills the first screen; then the three 看板娘 cards; below them chat-style feature cards
+       PICTURE the pixel 3D tour fills the first screen; then the three 看板娘 cards; then the two halves of the app, kept apart:
+               GitHub (chat bubbles on cards) and 收藏 (one big file folder holding real screenshots)
        COLOUR  奶茶 #fbf3e8 ground, cocoa #5e3c2a, Siamese blue #3d8bd9, paw pink #f19bb0; night 夜巡 #18203a
        TYPE    system round face (幼圆 / SF Rounded) for headings, Segoe UI / YaHei for text
-       LAYOUT  nav, tour, title + download, mascots, feature grid, trending table, AI and safety in two columns, download, footer */
+       LAYOUT  nav, tour, title + download, mascots, GitHub half (feature grid, trending table), 收藏 half (folder), AI and safety in two columns, download, footer */
     :root {
       --bg: #fbf3e8; --paper: #fffaf3; --ink: #3a2a22; --ink-2: #6b5649; --ink-3: #8c7768; --line: #ecdcc8;
       --cocoa: #5e3c2a; --blue: #3d8bd9; --blue-btn: #2f74bd; --pink: #f19bb0; --mint: #3fae86; --latte: #c98a5a; --shadow: rgba(94, 60, 42, .18);
+      --folder: #f6e2c0; --bar: #6d4a39; --bar-ink: #f6e8da; --bar-on: #5e3c2a;
       --round: "SF Pro Rounded", "Yuanti SC", "圆体-简", "YouYuan", "幼圆", "Microsoft YaHei", sans-serif;
       --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #18203a; --paper: #212b4a; --ink: #f1e8dc; --ink-2: #c9bcae; --ink-3: #a1958a; --line: #33406a; --cocoa: #f1e8dc; --shadow: rgba(0, 0, 0, .45); }
+      :root { --bg: #18203a; --paper: #212b4a; --ink: #f1e8dc; --ink-2: #c9bcae; --ink-3: #a1958a; --line: #33406a; --cocoa: #f1e8dc; --shadow: rgba(0, 0, 0, .45); --folder: #2b3659; --bar: #3b4a7a; --bar-ink: #dfe5fb; --bar-on: #1f2b55; }
     }
     * { box-sizing: border-box; min-width: 0; }
     html { scroll-behavior: smooth; }
@@ -54,7 +56,10 @@
     .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); }
     .hero h1 { margin: 16px 0 12px; font: 700 clamp(34px, 5.4vw, 54px)/1.15 var(--round); letter-spacing: -.01em; text-wrap: balance; }
     .hero h1 em { font-style: normal; color: var(--blue); }
-    .hero p { margin: 0 auto; max-width: 640px; color: var(--ink-2); font-size: clamp(16px, 2vw, 18px); }
+    .hero p { margin: 0 auto; max-width: 640px; color: var(--ink-2); font-size: clamp(16px, 2vw, 18px); text-wrap: pretty; }
+    .hero p + p { margin-top: 8px; }
+    .hero p a { color: var(--blue); font-weight: 600; text-decoration: none; }
+    .hero p a:hover { text-decoration: underline; }
     .hero .meta-line { margin-top: 12px; font-size: 13.5px; color: var(--ink-3); }
     .hero .meta-line a { color: var(--blue); text-decoration: none; font-weight: 600; }
 
@@ -124,6 +129,36 @@
     .card p a { color: var(--blue); text-decoration: none; font-weight: 600; }
     .bubble { margin-top: 12px; display: inline-block; max-width: 100%; padding: 6px 12px; border-radius: 4px 14px 14px 14px; background: color-mix(in srgb, var(--c, var(--blue)) 14%, var(--bg)); border-left: 4px solid var(--c, var(--blue)); font-size: 13.5px; color: var(--ink); }
 
+    /* 软件标题栏上的「GitHub ｜ 收藏」切换：两大特色的开头各放一个，点一下跳到另一块 */
+    .modes { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--bar); }
+    .modes a { padding: 3px 15px; border-radius: 999px; font: 700 14.5px/1.65 var(--font); color: var(--bar-ink); text-decoration: none; white-space: nowrap; }
+    .modes a[aria-current] { background: #fff; color: var(--bar-on); }
+    .modes a:not([aria-current]):hover { background: color-mix(in srgb, #fff 18%, transparent); }
+    .modes a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .head .modes { margin-bottom: 14px; }
+
+    /* ---------- 收藏库：一个大文件夹 ---------- */
+    #library { padding: 76px 0 30px; scroll-margin-top: 12px; }
+    .folder { filter: drop-shadow(8px 8px 0 color-mix(in srgb, var(--cocoa) 35%, var(--bg))); }
+    .folder-tab { position: relative; z-index: 1; display: inline-block; margin-bottom: -5px; padding: 12px 20px 11px; background: var(--folder); border: 4px solid var(--cocoa); border-bottom: 0; border-radius: 22px 22px 0 0; line-height: 0; }
+    .folder-body { background: var(--folder); border: 4px solid var(--cocoa); border-radius: 0 22px 22px 22px; padding: 30px clamp(18px, 3.4vw, 38px) 26px; }
+    .lib-top { display: grid; grid-template-columns: 1fr minmax(240px, 300px); gap: 12px clamp(24px, 4vw, 48px); }
+    .folder .head { margin-bottom: 26px; }
+    .step { display: grid; grid-template-columns: 50px 1fr; gap: 0 16px; }
+    .step + .step { margin-top: 24px; }
+    .step > b { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 14px; background: var(--cocoa); color: var(--folder); font: 700 25px/1 var(--round); }
+    .step h3 { margin: 0 0 4px; font: 700 20px/1.4 var(--round); }
+    .step p { margin: 0; color: var(--ink-2); font-size: 15px; }
+    .folder .fine { margin-top: 22px; color: var(--ink-2); }
+    .shot { margin: 0; }
+    .lib-top .shot { margin-top: -74px; } /* 主面板从文件夹里露出一截 */
+    .shot a { display: block; border-radius: 14px; }
+    .shot a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .shot img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--cocoa) 30%, transparent); box-shadow: 0 18px 30px -20px rgba(58, 42, 34, .55); }
+    .shot.wide { margin: 34px 0 28px; }
+    .lib-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px clamp(24px, 4vw, 48px); }
+    .lib-pair .step + .step { margin-top: 0; }
+
     .scroll { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 15px; }
     th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -183,6 +218,22 @@
       .girl-card .girl-art { max-width: 210px; margin: 0 auto 4px; }
       .cta .btn { width: 100%; padding-inline: 16px; }
     }
+    @media (max-width: 700px) {
+      .lib-top { grid-template-columns: 1fr; gap: 28px; }
+      .lib-top .shot { max-width: 320px; margin: 0 auto; }
+    }
+    @media (max-width: 600px) {
+      #library { padding-top: 60px; }
+      .folder { filter: drop-shadow(5px 5px 0 color-mix(in srgb, var(--cocoa) 35%, var(--bg))); }
+      .folder-tab, .folder-body { border-width: 3px; }
+      .folder-tab { margin-bottom: -4px; padding: 10px 14px 9px; }
+      .folder-body { padding: 24px 16px 20px; }
+      .step { grid-template-columns: 42px 1fr; gap: 0 12px; }
+      .step > b { width: 42px; height: 42px; border-radius: 12px; font-size: 21px; }
+      /* 手机上把阅读窗口放大成能看清字的大小，左右滑着看 */
+      .shot.wide { margin-inline: -16px; padding-inline: 16px; overflow-x: auto; }
+      .shot.wide a { width: 680px; }
+    }
     @media (max-width: 600px) { .tour { aspect-ratio: 4 / 5; border-radius: 16px; border-width: 3px; box-shadow: 5px 5px 0 color-mix(in srgb, var(--cocoa) 35%, transparent); } .hero { padding-top: 36px; } th, td { padding: 10px 10px; font-size: 13px; } .get { border-width: 3px; box-shadow: 5px 5px 0 color-mix(in srgb, var(--cocoa) 35%, transparent); } }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -197,7 +248,7 @@
   <nav>
     <div class="wrap">
       <a class="brand" href="#top"><img src="assets/logo.svg" alt="" /> MochiGit</a>
-      <div class="links"><a href="#tour">演示</a><a href="#girls">看板娘</a><a href="#features">功能</a><a href="#trending">飙升榜</a><a href="#ai">AI 与安全</a><a href="#family">Mochi 系列</a><a class="dl" href="#download">下载</a></div>
+      <div class="links"><a href="#tour">演示</a><a href="#girls">看板娘</a><a href="#features">GitHub 功能</a><a href="#trending">飙升榜</a><a href="#library">收藏库</a><a href="#ai">AI 与安全</a><a href="#family">Mochi 系列</a><a class="dl" href="#download">下载</a></div>
     </div>
   </nav>
 
@@ -215,6 +266,7 @@
       <span class="status"><span>v<span data-v="version">1.2.0</span> 正式版 · Windows</span></span>
       <h1>把 GitHub 当<em>聊天软件</em>来用</h1>
       <p>星标的仓库是一个个群，提交、Issue、PR、发布读起来就是聊天记录。看看今天谁更新了，哪个项目在涨 star，问问每个仓库自己的 AI 助手。</p>
+      <p>另一大特色是<a href="#library">你自己的收藏库</a>：存网页和论文，划重点，边看边写心得。</p>
       <div class="cta">
         <a class="btn primary" data-dl="mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/git-v1.2.0/MochiGit-Setup-1.2.0.exe">⬇ 下载 Windows 版（国内加速）</a>
         <a class="btn ghost" href="#girls">认识三位看板娘</a>
@@ -289,8 +341,9 @@
   <section id="features">
     <div class="wrap">
       <div class="head">
-        <h2>熟悉的聊天软件布局，装的是 GitHub</h2>
-        <p>窄长的主面板放仓库列表，双击打开宽大的仓库窗口；多个仓库合并在同一个窗口里切换。</p>
+        <nav class="modes" aria-label="MochiGit 的两大特色"><a href="#features" aria-current="true">GitHub</a><a href="#library">收藏</a></nav>
+        <h2>给 GitHub 补上的功能</h2>
+        <p>熟悉的聊天软件布局：窄长的主面板放仓库列表，双击打开宽大的仓库窗口，多个仓库合并在同一个窗口里切换。</p>
       </div>
       <div class="grid">
         <div class="card" style="--c:#3d8bd9"><h3><i></i>星标仓库就是群</h3>
@@ -313,33 +366,9 @@
           <p>给仓库写笔记，和关注的人的动态排在同一条时间线上，像一本属于自己的思想博客。</p>
           <span class="bubble">笔记　这个库的缓存设计值得学</span>
         </div>
-        <div class="card" style="--c:#5e3c2a"><h3><i></i>三套主题</h3>
-          <p>萌猫（默认，暹罗猫焦糖丁陪着你）、<a href="#girls">看板娘</a>、经典简约，各有浅色和深色，还能减少动画。</p>
-          <span class="bubble">奶茶 · 夜巡</span>
-        </div>
-        <div class="card" style="--c:#c27a4a"><h3><i></i>本地收藏</h3>
-          <p>标题栏上一点切到「收藏」：网页快照和文献就放在电脑上真实的文件夹里，文件夹在原地展开、收起，可以新建、拖动、改名，拖进来的 PDF、Word 直接收下。</p>
-          <span class="bubble">论文 · 求真 · 网页收藏</span>
-        </div>
-        <div class="card" style="--c:#4f7fd1"><h3><i></i>浏览器插件一键收藏</h3>
-          <p>在 Edge 或 Chrome 里点一下「MochiGit 收藏助手」，整页存成离线快照，打开的是 PDF 就直接收下这个 PDF。只和本机的 MochiGit 通信，第一次在 MochiGit 里点「允许」就连好了。</p>
-          <span class="bubble">已收藏：网页收藏/三遍读法.mhtml</span>
-        </div>
-        <div class="card" style="--c:#9b6bd8"><h3><i></i>标签、备注、全库搜索</h3>
-          <p>每份收藏都能加标签、写备注；一个搜索框查遍标题、网址、标签和备注，连心得正文和批注里的话也能搜到。</p>
-          <span class="bubble">搜索「Transformer」· 2 项</span>
-        </div>
-        <div class="card" style="--c:#3f9d8f"><h3><i></i>阅读窗口</h3>
-          <p>双击收藏，网页快照、PDF、图片都在一个窗口里分标签看，不再跳到浏览器，快照里的脚本也不运行。点快照里的链接，就在窗口里打开在线网页，看完一键存进收藏。1.2.0 新增。</p>
-          <span class="bubble">原文 ｜ 心得</span>
-        </div>
-        <div class="card" style="--c:#e0a030"><h3><i></i>高亮和批注</h3>
-          <p>在快照和 PDF 里选中文字，点颜色就能高亮，也可以写批注；右边列出全部批注，点一下跳回原文。1.2.0 新增。</p>
-          <span class="bubble">第 3 页 · 这里和上一篇的结论相反</span>
-        </div>
-        <div class="card" style="--c:#d9658b"><h3><i></i>边看边写，一键发博客</h3>
-          <p>每份收藏配一份 Markdown 心得，就放在原文件旁边：左边看原文，右边写，选中原话点一下就摘进心得。写完一键发到你的 GitHub Pages 博客。1.2.0 新增。</p>
-          <span class="bubble">已发布：yourname.github.io</span>
+        <div class="card" style="--c:#c27a4a"><h3><i></i>通知和动态</h3>
+          <p>GitHub 的未读通知直接列在主面板里，有新的就亮角标；关注的人星标、发布、推送了什么，也排成一条动态。</p>
+          <span class="bubble">2 条未读 · 有人 @ 了你</span>
         </div>
       </div>
       <p class="fine">卡片里的小气泡是界面示意，内容为示例。</p>
@@ -349,7 +378,7 @@
   <section id="trending">
     <div class="wrap">
       <div class="head">
-        <h2>飙升榜：这段时间谁在涨 star</h2>
+        <h2>飙升榜：最近谁在涨 star</h2>
         <p>GitHub 没有官方的趋势接口，所以 MochiGit 自己统计，在独立的榜单窗口里看。</p>
       </div>
       <div class="scroll">
@@ -361,6 +390,57 @@
             <tr><td>GitHub 趋势</td><td>读取 github.com/trending 网页。这是非官方数据源，网页结构一改就可能失效，可以在设置里关掉。</td></tr>
           </tbody>
         </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="library">
+    <div class="wrap">
+      <div class="folder">
+        <div class="folder-tab"><nav class="modes" aria-label="MochiGit 的两大特色"><a href="#features">GitHub</a><a href="#library" aria-current="true">收藏</a></nav></div>
+        <div class="folder-body">
+          <div class="lib-top">
+            <div>
+              <div class="head">
+                <h2>你自己的收藏库</h2>
+                <p>和 GitHub 那边是两回事：这里收的是你看过的网页和文献，自己存、自己整理，读完写下心得。在软件标题栏上点「收藏」就切过来。</p>
+              </div>
+              <div class="step"><b aria-hidden="true">收</b><div>
+                <h3>看到就收下</h3>
+                <p>在 Edge 或 Chrome 里点一下「MochiGit 收藏助手」，整页存成离线快照，打开的是 PDF 就直接收下这个 PDF；电脑里的 PDF、Word 拖进来就行。插件只和本机的 MochiGit 通信，第一次在 MochiGit 里点「允许」就连好了。</p>
+              </div></div>
+              <div class="step"><b aria-hidden="true">理</b><div>
+                <h3>整理在真实的文件夹里</h3>
+                <p>收藏就是电脑上看得见的文件。文件夹在原地展开、收起，可以新建、拖动、改名；每份都能加标签、写备注。一个搜索框查遍标题、网址、标签和备注，连心得正文和批注里的话也能搜到。</p>
+              </div></div>
+            </div>
+            <figure class="shot">
+              <picture>
+                <source srcset="assets/library/panel-dark.webp" media="(prefers-color-scheme: dark)" />
+                <img src="assets/library/panel.webp" width="680" height="1152" loading="lazy" alt="MochiGit 主面板切到「收藏」：论文、网页收藏等文件夹在原地展开，每份收藏带着标签、心得和批注数" />
+              </picture>
+            </figure>
+          </div>
+          <figure class="shot wide">
+            <a href="assets/library/reader.webp" target="_blank" rel="noopener" title="看大图">
+              <picture>
+                <source srcset="assets/library/reader-dark.webp" media="(prefers-color-scheme: dark)" />
+                <img src="assets/library/reader.webp" width="2030" height="1216" loading="lazy" alt="阅读窗口：左边是网页快照，两句话划了黄色和绿色高亮；右边是正在写的 Markdown 心得，引用了划过的原话" />
+              </picture>
+            </a>
+          </figure>
+          <div class="lib-pair">
+            <div class="step"><b aria-hidden="true">读</b><div>
+              <h3>在阅读窗口里划重点</h3>
+              <p>双击收藏，网页快照、PDF、图片都在一个窗口里分标签看，不再跳到浏览器，快照里的脚本也不运行。选中文字，点颜色就能高亮，也可以写批注；右边列出全部批注，点一下跳回原文。</p>
+            </div></div>
+            <div class="step"><b aria-hidden="true">写</b><div>
+              <h3>边看边写，一键发博客</h3>
+              <p>每份收藏配一份 Markdown 心得，就放在原文件旁边：左边看原文，右边写，选中原话点一下就摘进心得。写完一键发到你的 GitHub Pages 博客。</p>
+            </div></div>
+          </div>
+          <p class="fine">图是 1.2.0 的实际界面，里面的收藏是示例。阅读窗口、批注和心得都是 1.2.0 新增的。</p>
+        </div>
       </div>
     </div>
   </section>
