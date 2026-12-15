@@ -86,6 +86,11 @@
     .hero .shot { margin-top: 38px; text-align: left; }
 
     /* ---------- 三步 ---------- */
+    .with-girl { display: grid; grid-template-columns: 1fr auto 148px; gap: 14px; align-items: end; margin-bottom: 14px; }
+    .with-girl .girl { max-width: 148px; }
+    .say { position: relative; align-self: center; padding: 9px 16px; border-radius: 16px 16px 4px 16px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 14px 26px -22px var(--shadow); font-size: 14.5px; line-height: 1.6; }
+    .head .say { color: var(--ink); }
+    .say b { display: block; font: 700 13px/1.6 var(--round); color: var(--ac); }
     .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; counter-reset: s; }
     .steps li { position: relative; background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 22px 22px 20px 74px; box-shadow: 0 18px 32px -26px var(--shadow); }
     .steps li::before { counter-increment: s; content: counter(s); position: absolute; left: 20px; top: 22px; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--ice) 45%, var(--paper)); color: var(--cocoa); font: 700 19px/1 var(--round); }
@@ -167,6 +172,10 @@
     footer a:hover { color: var(--ac); }
 
     @media (max-width: 860px) {
+      .with-girl { grid-template-columns: 1fr 104px; }
+      .with-girl > div:first-child { grid-column: 1 / -1; }
+      .with-girl .girl { max-width: 104px; }
+      .say { justify-self: end; }
       .row { grid-template-columns: 1fr; gap: 18px; }
       .row + .row { margin-top: 40px; }
       .row.tall .shot { max-width: 520px; }
@@ -227,9 +236,16 @@
 
   <section id="how">
     <div class="wrap">
-      <div class="head">
-        <h2>三步腾出空间</h2>
-        <p>走的是安卓自带的调试通道（ADB），用数据线或同一个 Wi-Fi 都行。</p>
+      <div class="head with-girl">
+        <div>
+          <h2>三步腾出空间</h2>
+          <p>走的是安卓自带的调试通道（ADB），用数据线或同一个 Wi-Fi 都行。</p>
+        </div>
+        <p class="say"><b>星标小邮差</b>选好要搬的文件，我来跑腿！</p>
+        <div class="girl" data-girl>
+          <img src="assets/girls/courier-run.webp" width="480" height="480" loading="lazy" alt="星标小邮差：背着邮包、戴蓝帽子的送信员，正在往前跑" />
+          <video muted loop playsinline autoplay preload="none" data-src="assets/girls/courier-run.webm" disablepictureinpicture aria-hidden="true"></video>
+        </div>
       </div>
       <ol class="steps">
         <li><h3>连上手机</h3><p>在手机的开发者选项里打开「USB 调试」，插上数据线，手机上点「允许」。软件里有一步步的说明。</p></li>
