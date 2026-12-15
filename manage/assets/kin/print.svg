@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 512 512">
+    <defs>
+      <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f3e8d4"/></linearGradient>
+      <linearGradient id="trail" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#a78bfa"/><stop offset=".6" stop-color="#e879f9"/><stop offset="1" stop-color="#fbbf24"/></linearGradient>
+    </defs>
+    <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg2)" stroke="#e6d8bd" stroke-width="6"/>
+    <rect x="92" y="100" width="280" height="228" rx="34" fill="#251f3b" transform="rotate(-5 232 214)"/>
+    <path d="M 150 270 C 190 190, 250 230, 290 170 S 330 140, 338 132" stroke="url(#trail)" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M 338 108 Q 341.96 126.04 360 130 Q 341.96 133.96 338 152 Q 334.04 133.96 316 130 Q 334.04 126.04 338 108 Z" fill="#ffd98a" opacity="1"/><path d="M 178 140 Q 179.8 148.2 188 150 Q 179.8 151.8 178 160 Q 176.2 151.8 168 150 Q 176.2 148.2 178 140 Z" fill="#e9dcff" opacity="0.9"/><path d="M 330 242 Q 331.44 248.56 338 250 Q 331.44 251.44 330 258 Q 328.56 251.44 322 250 Q 328.56 248.56 330 242 Z" fill="#f4b9d8" opacity="0.9"/>
+    
+  <defs>
+    <radialGradient id="mochiFill" cx="38%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff8ec"/><stop offset="1" stop-color="#f1dcc0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="232" cy="433.44" rx="95.68" ry="16.64" fill="#000" opacity=".25"/>
+  <path d="M 128 380.4
+           C 128 266, 336 266, 336 380.4
+           C 336 437.6, 128 437.6, 128 380.4 Z" fill="url(#mochiFill)"/>
+  <ellipse cx="188.32" cy="321.12" rx="22.88" ry="12.48" fill="#fff" opacity=".9" transform="rotate(-24 188.32 321.12)"/>
+  <circle cx="200.8" cy="366.88" r="7.8" fill="#2b2620"/>
+  <circle cx="263.2" cy="366.88" r="7.8" fill="#2b2620"/>
+  <ellipse cx="177.92000000000002" cy="387.68" rx="13.52" ry="7.8" fill="#f4a3b4" opacity=".85"/>
+  <ellipse cx="286.08" cy="387.68" rx="13.52" ry="7.8" fill="#f4a3b4" opacity=".85"/>
+  <path d="M 221.6 381.44 Q 232 391.84000000000003 242.4 381.44" stroke="#2b2620" stroke-width="4.68" fill="none" stroke-linecap="round"/>
+    <path d="M 318 356 L 380 270" stroke="#2b2620" stroke-width="13" stroke-linecap="round"/>
+    <path d="M 384 246 Q 386.88 259.12 400 262 Q 386.88 264.88 384 278 Q 381.12 264.88 368 262 Q 381.12 259.12 384 246 Z" fill="#c9a6ff" opacity="1"/>
+    <circle cx="414" cy="98" r="20" fill="#e0a550"/></svg>
