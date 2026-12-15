@@ -97,14 +97,14 @@
     <div class="wrap">
       <span class="status">隐私政策</span>
       <h1>你的 token 和笔记在哪里，会发给谁</h1>
-      <p>生效日期：2026 年 12 月 11 日 · 适用于 MochiGit 1.0.0 及以后版本的 Windows 桌面软件（网站下载的安装包版和 Microsoft Store 版），以及配套的浏览器插件「MochiGit 收藏助手」· <a href="#en">English version below</a></p>
+      <p>生效日期：2026 年 12 月 15 日 · 适用于 MochiGit 1.0.0 及以后版本的 Windows 桌面软件（网站下载的安装包版和 Microsoft Store 版），以及配套的浏览器插件「MochiGit 收藏助手」· <a href="#en">English version below</a></p>
     </div>
   </header>
 
   <div class="wrap">
     <div class="summary">
       <div style="--c: var(--mint)"><h3>存在你的电脑上</h3><p>token、API Key 用系统加密保存；设置、笔记、AI 对话记录都只在本机。</p></div>
-      <div style="--c: var(--blue)"><h3>只连 GitHub 和你选的 AI</h3><p>用你的 token 访问 GitHub；只有你使用 AI 助手时，才把问题发给你自己配置的 AI 服务。另外会定时读取官网上公开的版本号，判断是否需要更新。</p></div>
+      <div style="--c: var(--blue)"><h3>只连 GitHub、你选的 AI 和你打开的网页</h3><p>用你的 token 访问 GitHub；只有你使用 AI 助手时，才把问题发给你自己配置的 AI 服务；在阅读窗口里打开在线网页时，和浏览器一样直接访问那个网站。另外会定时读取官网上公开的版本号，判断是否需要更新。</p></div>
       <div style="--c: var(--pink)"><h3>没有账号系统和统计</h3><p>不收集你的数据：没有统计分析、没有崩溃上报，也不出售或分享任何数据。</p></div>
     </div>
 
@@ -126,7 +126,8 @@
             <tr><td>飙升榜快照</td><td>飙升榜里看到的仓库每天的公开 star 数，最近 60 天（<code>star-snapshots.json</code>）</td></tr>
             <tr><td>错误日志</td><td>程序意外出错时的错误信息（<code>error.log</code>），只存在本机、不会上传。写入前会隐去 GitHub token 和常见格式的 API Key；超过 512 KB 就从头重写</td></tr>
             <tr><td>版本检查结果</td><td>上次成功读到的「最低可用版本号」，用来在断网时也能判断当前版本还能不能用（只是一个版本号，不含任何个人信息）</td></tr>
-            <tr><td>界面状态和缓存</td><td>分组折叠、分隔条位置、飙升榜筛选、看板娘发型等界面偏好，以及头像、README 图片的网页缓存（Electron 自带）</td></tr>
+            <tr><td>界面状态和缓存</td><td>分组折叠、分隔条位置、主面板和侧栏的位置大小、飙升榜筛选、看板娘发型等界面偏好，以及头像、README 图片的网页缓存（Electron 自带）</td></tr>
+            <tr><td>在线网页的登录状态和缓存</td><td>在阅读窗口里打开的在线网页，和浏览器一样在本机保存 Cookie、登录状态和缓存（<code>Partitions\mochigit-web\</code>）。只给这些网页自己用，MochiGit 不读取、不上传。网页要的权限除了全屏和写剪贴板，其他（摄像头、麦克风、位置、通知等）一律拒绝</td></tr>
           </tbody>
         </table>
       </div>
@@ -150,6 +151,8 @@
             <tr><td>测试 AI 连接</td><td data-label="发送的内容">一条固定的测试消息和你的 API Key（用于身份验证）</td><td data-label="发给谁">同上</td></tr>
             <tr><td>用本机 GitHub CLI 登录</td><td data-label="发送的内容">软件在本机运行 <code>gh auth status</code> / <code>gh auth token</code>；gh 自己会联网向 GitHub 确认登录状态</td><td data-label="发给谁">GitHub（由 GitHub CLI 发出）</td></tr>
             <tr><td>版本检查（启动时和之后每 6 小时）</td><td data-label="发送的内容">读取公开文件 <code>https://mochimind.cc/git/version.json</code>。请求里<b>不带</b>账号、token、API Key 或任何你的数据，只有一个写着软件版本号的 User-Agent；网站的托管服务会像普通访问网页一样看到你的 IP 地址</td><td data-label="发给谁">MochiGit 官网 <code>mochimind.cc</code>。如果当前版本低于文件里写的最低版本，软件会要求你先更新（商店版跳到 Microsoft Store，安装包版打开下载页）才能继续使用</td></tr>
+            <tr><td>在阅读窗口里打开在线网页（点快照里的链接、点「原网页」）</td><td data-label="发送的内容">和浏览器打开网页一样：网站会看到你的 IP 地址；如果你在阅读窗口里登录过这个网站，也会带上登录状态。<b>不带</b> GitHub token</td><td data-label="发给谁">你打开的网站，以及网页引用的其他地址</td></tr>
+            <tr><td>点「发布到博客」</td><td data-label="发送的内容">这篇心得的标题和正文，用你的 GitHub 账号上传；第一次发布前会先请你确认，没有博客仓库时经你同意才新建</td><td data-label="发给谁">GitHub：你自己的<b>公开</b>仓库 <code>&lt;用户名&gt;.github.io</code>，由 GitHub Pages 生成<b>任何人都能看到</b>的网页</td></tr>
             <tr><td>点链接「在浏览器中打开」</td><td data-label="发送的内容">只是用你的默认浏览器打开这个 https 链接</td><td data-label="发给谁">链接指向的网站</td></tr>
           </tbody>
         </table>
@@ -161,12 +164,12 @@
       <h2 id="extension"><span>4</span>本地收藏和浏览器插件「MochiGit 收藏助手」</h2>
       <p>带「本地收藏」功能的 MochiGit 可以把网页快照和文献整理在你自己的电脑上，配套的浏览器插件（Microsoft Edge / Google Chrome）负责把网页交给 MochiGit。</p>
       <ul>
-        <li><b>收藏都在你的电脑上</b>：收藏的网页快照（.mhtml）和文献就是收藏位置里的普通文件（默认 <code>文档\MochiGit 收藏</code>，可以在设置里改）；标题、来源网址、标签、笔记记在其中的 <code>.mochigit\index.json</code>。MochiGit 不会把它们上传到任何地方。</li>
+        <li><b>收藏都在你的电脑上</b>：收藏的网页快照（.mhtml）和文献就是收藏位置里的普通文件（默认 <code>文档\MochiGit 收藏</code>，可以在设置里改）；标题、来源网址、标签、备注记在其中的 <code>.mochigit\index.json</code>；高亮和批注存在 <code>.mochigit\annotations\</code>；心得是和原文件放在一起的 Markdown 文件（<code>&lt;文件名&gt;.心得.md</code>）。除非你点「发布到博客」，MochiGit 不会把它们上传到任何地方。</li>
         <li><b>只在本机通信</b>：MochiGit 运行时在 <code>127.0.0.1:47326</code> 开一个只有这台电脑能连的小服务，只接受浏览器插件的请求，而且必须带「配对码」；普通网页无法调用。第一次在插件里点「连接 MochiGit」时，MochiGit 会弹窗问你，<b>你点「允许」后</b>才把配对码交给插件（也可以手动复制）。配对码保存在 MochiGit 的 <code>settings.json</code> 和插件自己的存储里，可以随时在设置里重新生成，旧的立刻失效。</li>
         <li><b>插件什么时候读网页</b>：只有在你点插件图标、再点「保存」时，插件才读取<b>当前这一个</b>标签页：用浏览器自带的功能把整页存成 MHTML（如果当前打开的是 PDF，就以你在这个网站的登录状态下载这个 PDF），连同页面标题和网址发给本机的 MochiGit。不会发给我们，也不会发给任何其他服务器。</li>
         <li><b>插件的权限</b>：<code>activeTab</code>（只在你点图标时临时访问当前标签页）、<code>pageCapture</code>（把页面存成 MHTML）、<code>storage</code>（保存配对码和上次选的文件夹）、访问 <code>http://127.0.0.1:47326</code>（只连本机的 MochiGit）。插件不读取浏览历史，不在后台读取任何网页，没有统计、没有广告。</li>
-        <li><b>离线预览</b>：在 MochiGit 里打开网页快照时不运行其中的脚本，也不联网加载快照里引用的外部资源（统计、广告都连不出去）。</li>
-        <li><b>删除</b>：在 MochiGit 里删除收藏会把文件移到回收站，也可以直接删除收藏文件夹；卸载插件会清除插件里保存的配对码。</li>
+        <li><b>在阅读窗口里看收藏</b>：网页快照、PDF、图片、文本都在 MochiGit 自己的阅读窗口里打开。快照里的脚本不运行，也不联网加载快照里引用的外部资源（统计、广告都连不出去）。点快照里的链接，会在阅读窗口里新开一个在线网页，这时才会联网（见第 3 节）；在线网页点「存进收藏」，就把当前页面存成快照，只保存在这台电脑上。</li>
+        <li><b>删除</b>：在 MochiGit 里删除收藏，文件和它的心得会移到回收站，它的高亮和批注会直接删除；也可以直接删除收藏文件夹；卸载插件会清除插件里保存的配对码。</li>
       </ul>
 
       <h2 id="not"><span>5</span>我们不做的事</h2>
@@ -188,6 +191,8 @@
       <ul>
         <li><b>AI 对话</b>：在 AI 助手里可以清空当前仓库（或全局）的对话记录；</li>
         <li><b>记住的账号</b>：在登录窗口里移除一个记住的账号，会同时删除它保存的 token；</li>
+        <li><b>在线网页的登录状态</b>：退出 MochiGit 后，删除 <code>%APPDATA%\MochiGit\Partitions\mochigit-web</code> 文件夹，就清掉了在阅读窗口里登录过的网站；</li>
+        <li><b>已发布的博客文章</b>：在 GitHub 上你的 <code>&lt;用户名&gt;.github.io</code> 仓库里删除对应的文章文件（<code>_posts</code> 文件夹里）或整个仓库，网页过几分钟就会下线；</li>
         <li><b>全部删除</b>：卸载 MochiGit 后，删除 <code>%APPDATA%\MochiGit</code> 文件夹即可（包括里面的错误日志 <code>error.log</code>；安装包版卸载时不会自动删除这个文件夹，以免误删你的笔记）。Microsoft Store 版卸载时，Windows 会一并删除它的数据；</li>
         <li><b>撤销 GitHub 授权</b>：在 GitHub 的 <a href="https://github.com/settings/tokens" rel="noopener">Settings → Developer settings → Personal access tokens</a> 里删除你给 MochiGit 用的 token；用 GitHub CLI 登录的，在终端运行 <code>gh auth logout</code> 会删除本机保存的登录（gh 本身也会退出）；要在 GitHub 上彻底撤销，到 <a href="https://github.com/settings/applications" rel="noopener">Settings → Applications → Authorized OAuth Apps</a> 里撤销 GitHub CLI；</li>
         <li><b>API Key</b>：在设置里可以随时删除；也可以到对应的 AI 服务后台把这个 Key 作废。</li>
@@ -205,7 +210,7 @@
 
       <section lang="en" id="en">
         <h2 class="lang">English</h2>
-        <p><b>MochiGit Privacy Policy</b> · Effective December 11, 2026 · Applies to MochiGit 1.0.0 and later for Windows (installer from this website and the Microsoft Store version) and to its companion browser extension "MochiGit 收藏助手" (MochiGit Collector).</p>
+        <p><b>MochiGit Privacy Policy</b> · Effective December 15, 2026 · Applies to MochiGit 1.0.0 and later for Windows (installer from this website and the Microsoft Store version) and to its companion browser extension "MochiGit 收藏助手" (MochiGit Collector).</p>
         <p>MochiGit is an independent, third-party GitHub desktop client maintained by an individual developer ("we"). It is not affiliated with GitHub, Inc. MochiGit has <b>no user accounts and collects none of your data</b>; you sign in with your own GitHub account and the app talks to GitHub directly. We cannot see any of your data. The only request to our website is the version check described below.</p>
 
         <h2><span>1</span>Stored on your computer</h2>
@@ -215,7 +220,8 @@
           <li><b>GitHub token</b>: only when you sign in with a Personal Access Token and choose "remember". It is encrypted with Electron safeStorage, whose key is protected by Windows DPAPI for your Windows user. If system encryption is unavailable, the app refuses to save it rather than storing it in plain text. When you sign in through GitHub CLI, no token is stored; it is read from <code>gh auth token</code> each time.</li>
           <li><b>AI settings</b>: provider, base URL, model and API key (encrypted the same way), plus trending and appearance settings.</li>
           <li><b>Per-account data</b>: pinned repositories, muted repositories, nicknames, last-opened times (for unread counts), notes and AI chat history.</li>
-          <li><b>Trending snapshots</b> of public star counts (last 60 days), UI preferences, and the normal Electron web cache (avatars, README images).</li>
+          <li><b>Trending snapshots</b> of public star counts (last 60 days), UI preferences (including the main window position and size), and the normal Electron web cache (avatars, README images).</li>
+          <li><b>Live web page sessions</b>: cookies, sign-in state and cache of web pages you open in the reading window, kept like a browser does (<code>Partitions\mochigit-web</code>). Only those pages use them; MochiGit does not read or upload them. Pages may use full screen and write to the clipboard; every other permission (camera, microphone, location, notifications and so on) is denied.</li>
           <li><b>Version check result</b>: the last minimum supported version number read from our website, so the check also works offline. It is just a version number.</li>
           <li><b>Error log</b> (<code>error.log</code>): details of unexpected errors, kept only on your computer and never uploaded. GitHub tokens and common API-key formats are masked before writing; the file starts over once it passes 512 KB.</li>
         </ul>
@@ -227,23 +233,26 @@
           <li><b>Images</b>: avatars and images in READMEs and release notes load like they do in a browser, from GitHub's image hosts or whatever https host the README author used, so those servers see your IP address.</li>
           <li><b>The AI provider you configure</b> (Anthropic, by default <code>api.anthropic.com</code>, or any OpenAI-compatible https endpoint you enter), <b>only when you use the AI features</b>: your question and the earlier messages of that conversation; in a repository window, also the repository's basic information and README (up to the first 60,000 characters, including private repositories); for the one-line summary in Trending, the basic information and the start of the README (up to 6,000 characters). Your API key is sent to that provider for authentication.</li>
           <li><b>Version check</b> (at start-up and every 6 hours): the app reads the public file <code>https://mochimind.cc/git/version.json</code>. The request carries no account, token, API key or other data of yours, only a User-Agent with the app version; the website host sees your IP address as with any web page. If your version is older than the minimum listed there, the app asks you to update first (the Store version opens Microsoft Store, the installer version opens the download page) before you can keep using it.</li>
+          <li><b>Web pages you open in the reading window</b> (by clicking a link in a snapshot, or "Original page"): loaded as in a browser, so the site sees your IP address and, if you signed in to it there, your session. Your GitHub token is never sent to them.</li>
+          <li><b>Publishing a note to your blog</b> (only when you click "Publish to blog"): the note's title and text are uploaded with your GitHub account to your own <b>public</b> repository <code>&lt;username&gt;.github.io</code>, which GitHub Pages turns into a website <b>anyone can see</b>. MochiGit asks you to confirm before the first post and creates the repository only with your consent.</li>
           <li><b>GitHub CLI</b>: when you choose to sign in with it, the app runs <code>gh auth status</code> / <code>gh auth token</code> locally; gh itself contacts GitHub.</li>
         </ul>
         <p>Apart from the version check, MochiGit never contacts any MochiGit or MochiMind server, and it never downloads or installs anything by itself. There is no analytics, no crash reporting and no advertising, and we never sell, rent or share your data. GitHub and your AI provider handle what they receive under their own privacy policies.</p>
 
         <h2 id="extension-en"><span>3</span>Local library and the browser extension</h2>
         <ul>
-          <li><b>Your library stays on your computer</b>: saved web page snapshots (.mhtml) and documents are ordinary files in your library folder (by default <code>Documents\MochiGit 收藏</code>, changeable in Settings); titles, source URLs, tags and notes are kept in <code>.mochigit\index.json</code> inside it. MochiGit never uploads them.</li>
+          <li><b>Your library stays on your computer</b>: saved web page snapshots (.mhtml) and documents are ordinary files in your library folder (by default <code>Documents\MochiGit 收藏</code>, changeable in Settings); titles, source URLs, tags and remarks are kept in <code>.mochigit\index.json</code> inside it, highlights and annotations in <code>.mochigit\annotations\</code>, and your notes as Markdown files next to the originals (<code>&lt;name&gt;.心得.md</code>). MochiGit uploads none of them unless you click "Publish to blog".</li>
           <li><b>Local-only channel</b>: while MochiGit runs it listens on <code>127.0.0.1:47326</code>, reachable only from this computer. It accepts requests only from the browser extension and only with the pairing code; web pages cannot use it. The first time you click "Connect MochiGit" in the extension, MochiGit asks you, and hands the pairing code to the extension <b>only after you click "Allow"</b> (you can also copy it manually). The pairing code is stored in MochiGit's <code>settings.json</code> and in the extension's own storage, and can be regenerated in Settings at any time.</li>
           <li><b>When the extension reads a page</b>: only when you click its toolbar icon and then "Save", and only the current tab. It saves the page as MHTML with the browser's built-in page capture (or, if the tab is a PDF, downloads that PDF with your existing session for that site) and sends it, with the page title and URL, to MochiGit on this computer. Nothing is sent to us or to any other server.</li>
           <li><b>Permissions</b>: <code>activeTab</code> (temporary access to the current tab when you click the icon), <code>pageCapture</code> (save the page as MHTML), <code>storage</code> (pairing code and last folder), and <code>http://127.0.0.1:47326</code> (the local MochiGit only). The extension does not read your browsing history, does not read pages in the background, and has no analytics or ads.</li>
-          <li><b>Offline preview</b>: when you open a snapshot in MochiGit, its scripts do not run and external resources referenced by the snapshot are not loaded.</li>
-          <li><b>Deleting</b>: deleting an item in MochiGit moves the file to the Recycle Bin; you can also delete the library folder. Removing the extension deletes its stored pairing code.</li>
+          <li><b>Reading window</b>: snapshots, PDFs, images and text files open in MochiGit's own reading window. A snapshot's scripts do not run and external resources it references are not loaded. Links in a snapshot open as live web pages in the reading window, which is when the app connects to those sites (see section 2). "Save to library" on a live page stores a snapshot on this computer only.</li>
+          <li><b>Deleting</b>: deleting an item in MochiGit moves the file and its note to the Recycle Bin and removes its highlights and annotations; you can also delete the library folder. Removing the extension deletes its stored pairing code.</li>
         </ul>
 
         <h2><span>4</span>Deleting your data</h2>
         <ul>
           <li>Clear AI chat history inside the AI assistant; removing a remembered account on the sign-in window also deletes its saved token.</li>
+          <li>Live web page sign-ins: quit MochiGit and delete <code>%APPDATA%\MochiGit\Partitions\mochigit-web</code>. Published posts: delete the post file (in <code>_posts</code>) or the whole <code>&lt;username&gt;.github.io</code> repository on GitHub; the pages go offline within minutes.</li>
           <li>To remove everything, uninstall MochiGit and delete the <code>%APPDATA%\MochiGit</code> folder, including <code>error.log</code> (the installer version keeps it on uninstall so your notes are not lost by accident; the Microsoft Store version's data is removed by Windows on uninstall).</li>
           <li>Revoke the token on GitHub under <a href="https://github.com/settings/tokens" rel="noopener">Settings → Developer settings → Personal access tokens</a>. If you used GitHub CLI, <code>gh auth logout</code> removes the sign-in stored on this computer (and signs gh itself out) but does not revoke it; to revoke it on GitHub, go to <a href="https://github.com/settings/applications" rel="noopener">Settings → Applications → Authorized OAuth Apps</a> and revoke GitHub CLI. Delete or rotate your API key in your AI provider's console.</li>
         </ul>
