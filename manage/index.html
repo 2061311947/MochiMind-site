@@ -74,8 +74,8 @@
     .beat b { color: var(--ink); }
 
     /* 开头：一张大清单，三件事挨个打勾 */
-    .open .lead { font-size: 20px; color: var(--ink); }
-    .open h1 { margin-block: 14px 22px; font: 800 clamp(60px, 7.6vw, 116px)/1.16 var(--sans); letter-spacing: -.03em; }
+    .open { padding-block: 32px; } .open .lead { font-size: 20px; color: var(--ink); } /* 大字也看屏幕高度：笔记本上首屏要放得下 */
+    .open h1 { margin-block: 14px 22px; font: 800 clamp(60px, min(7.6vw, 12vh), 116px)/1.16 var(--sans); letter-spacing: -.03em; }
     .open h1 span { display: flex; align-items: center; gap: .2em; }
     .open h1 svg { flex: none; width: .64em; height: .64em; }
     .open h1 circle { fill: var(--tc); }
@@ -88,7 +88,7 @@
     .btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
     .btn.plain { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--hair); }
     .small { font-size: 14.5px; line-height: 1.7; color: var(--ink-3); }
-    .beat .hint { margin-top: 44px; font-size: 15px; color: var(--ink-3); }
+    .beat .hint { margin-top: clamp(22px, 4vh, 44px); font-size: 15px; color: var(--ink-3); }
     .hint svg { width: 14px; height: 14px; margin-right: 8px; vertical-align: -1px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; animation: nod 1.8s ease-in-out infinite; }
     @keyframes nod { 50% { transform: translateY(5px); } }
 
@@ -141,7 +141,7 @@
       :root { --bar: 56px; } body { font-size: 16px; }
       .bar { grid-template-columns: auto minmax(0, 1fr) auto; } .who span { display: none; } .free { font-size: 12px; line-height: 1.2; text-align: right; } .free b { display: block; font-size: 17px; } .disk a { font-size: 13px; }
       .story { display: block; } #stage { height: 43vh; height: 43svh; border-radius: 0 0 30px 30px; z-index: 5; } #hold { right: 10px; bottom: 8px; }
-      .beat { min-height: 0; padding: 44px 20px 76px; } .beat > * { max-width: none; } .open { padding-top: 28px; } .open h1 { font-size: clamp(54px, 17vw, 84px); margin-block: 8px 16px; } .beat .hint { margin-top: 28px; }
+      .beat { min-height: 0; padding: 44px 20px 76px; } .beat > * { max-width: none; } .open { padding-top: 28px; } .open h1 { font-size: clamp(54px, 17vw, 84px); margin-block: 8px 16px; } .open { padding-bottom: 64px; }
       .beat h2 b { font-size: 84px; } .btn { width: 100%; justify-content: center; } .know, .kin { padding-top: 76px; } .slip { padding-inline: 20px; } .stub { margin-inline: -20px; padding-inline: 20px; }
       html { scroll-padding-top: calc(var(--bar) + 43svh); }
     }
