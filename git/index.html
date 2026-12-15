@@ -11,7 +11,7 @@
   <style>
     /* VOICE   everyday: a friendly product page, honest about what is ready (Windows only, Store still in review)
        IDEA    the app's own 萌猫 skin: milk-tea paper, cocoa banner, Siamese-blue accent, paw-pink badges
-       PICTURE the pixel 3D tour fills the first screen; then the three 看板娘 cards; then the two halves of the app, kept apart:
+       PICTURE a 7-page picture book (tour/) fills the first screen; then the three 看板娘 cards; then the two halves of the app, kept apart:
                GitHub (chat bubbles on cards) and 收藏 (one big file folder holding real screenshots)
        COLOUR  奶茶 #fbf3e8 ground, cocoa #5e3c2a, Siamese blue #3d8bd9, paw pink #f19bb0; night 夜巡 #18203a
        TYPE    system round face (幼圆 / SF Rounded) for headings, Segoe UI / YaHei for text
@@ -19,12 +19,12 @@
     :root {
       --bg: #fbf3e8; --paper: #fffaf3; --ink: #3a2a22; --ink-2: #6b5649; --ink-3: #8c7768; --line: #ecdcc8;
       --cocoa: #5e3c2a; --blue: #3d8bd9; --blue-btn: #2f74bd; --pink: #f19bb0; --mint: #3fae86; --latte: #c98a5a; --shadow: rgba(94, 60, 42, .18);
-      --folder: #f6e2c0; --bar: #6d4a39; --bar-ink: #f6e8da; --bar-on: #5e3c2a;
+      --folder: #f6e2c0; --bar: #6d4a39; --bar-ink: #f6e8da; --bar-on: #5e3c2a; --tour: #dff0f9;
       --round: "SF Pro Rounded", "Yuanti SC", "圆体-简", "YouYuan", "幼圆", "Microsoft YaHei", sans-serif;
       --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
     }
     @media (prefers-color-scheme: dark) {
-      :root { --bg: #18203a; --paper: #212b4a; --ink: #f1e8dc; --ink-2: #c9bcae; --ink-3: #a1958a; --line: #33406a; --cocoa: #f1e8dc; --shadow: rgba(0, 0, 0, .45); --folder: #2b3659; --bar: #3b4a7a; --bar-ink: #dfe5fb; --bar-on: #1f2b55; }
+      :root { --bg: #18203a; --paper: #212b4a; --ink: #f1e8dc; --ink-2: #c9bcae; --ink-3: #a1958a; --line: #33406a; --cocoa: #f1e8dc; --shadow: rgba(0, 0, 0, .45); --folder: #2b3659; --bar: #3b4a7a; --bar-ink: #dfe5fb; --bar-on: #1f2b55; --tour: #232d57; }
     }
     * { box-sizing: border-box; min-width: 0; }
     html { scroll-behavior: smooth; }
@@ -45,7 +45,7 @@
     nav .links a.dl:hover { color: #fff; filter: brightness(1.08); }
 
     .tour-band { padding: 28px 0 8px; }
-    .tour { position: relative; max-width: 1080px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #1d2b53; border: 4px solid var(--cocoa); box-shadow: 8px 8px 0 color-mix(in srgb, var(--cocoa) 35%, transparent); }
+    .tour { position: relative; max-width: 1080px; margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: var(--tour); border: 4px solid var(--cocoa); box-shadow: 8px 8px 0 color-mix(in srgb, var(--cocoa) 35%, transparent); }
     .tour iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
     .tour-note { text-align: center; margin: 14px 0 0; font-size: 14px; color: var(--ink-3); }
     .tour-note a { color: var(--blue); font-weight: 600; text-decoration: none; }
@@ -255,9 +255,9 @@
   <div class="tour-band" id="tour">
     <div class="wrap">
       <div class="tour">
-        <iframe id="tour-frame" src="tour/#s1" title="MochiGit 像素风 3D 演示" allow="fullscreen" allowfullscreen></iframe>
+        <iframe id="tour-frame" src="tour/#s1" title="MochiGit 小绘本：7 页看懂怎么用"></iframe>
       </div>
-      <p class="tour-note">8 页像素风 3D 演示：点画面或按 ← → 翻页 · <a href="tour/" target="_blank" rel="noopener">在新标签页全屏观看 →</a></p>
+      <p class="tour-note">7 页小绘本：点画面、左右滑或按 ← → 翻页，画面里的仓库和消息都是示例 · <a href="tour/" target="_blank" rel="noopener">在新标签页全屏看 →</a></p>
     </div>
   </div>
 
