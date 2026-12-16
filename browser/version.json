@@ -1,15 +1,13 @@
 {
   "product": "MochiBrowser",
-  "version": "2.1.2",
-  "date": "2026-12-06",
+  "version": "2.1.3",
+  "date": "2026-12-17",
   "notes": [
-    "看板娘「隔隔」",
-    "关闭时可以最小化到托盘，环境不中断",
-    "「关于」：打赏作者、联系作者、Mochi 系列",
-    "强制更新开关（默认关闭）"
+    "「关于」里的 Mochi 系列补上 MochiManage，新增 MochiRoute（开着 VPN 时，自己选哪些程序走 VPN）",
+    "功能和浏览器内核与 2.1.2 一样"
   ],
-  "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/browser-v2.1.2/MochiBrowser-Setup-2.1.2.exe",
-  "github": "https://github.com/2061311947/MochiMind-site/releases/download/browser-v2.1.2/MochiBrowser-Setup-2.1.2.exe",
+  "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/browser-v2.1.3/MochiBrowser-Setup-2.1.3.exe",
+  "github": "https://github.com/2061311947/MochiMind-site/releases/download/browser-v2.1.3/MochiBrowser-Setup-2.1.3.exe",
   "page": "https://mochimind.cc/browser/#get",
-  "sha256": "7144b88dab497cad9fc6e6180512573f08a1e70a97e1c719f2efe72661e9cfc3"
+  "sha256": "5e9b00f7fa7e3a1385512c80bc933775780aa37f6716c92e63dff0815efd5de2"
 }
