@@ -62,6 +62,8 @@
     .hero p a:hover { text-decoration: underline; }
     .hero .meta-line { margin-top: 12px; font-size: 13.5px; color: var(--ink-3); }
     .hero .meta-line a { color: var(--blue); text-decoration: none; font-weight: 600; }
+    .hero .wrap { position: relative; }
+    .hero-cat { position: absolute; left: 64px; top: 22px; width: 152px; height: auto; }
 
     .cta { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 24px; border-radius: 999px; font-weight: 600; font-size: 15.5px; text-decoration: none; line-height: 1.4; transition: transform .15s, box-shadow .2s; }
@@ -213,6 +215,7 @@
       .girl-card .girl-art { grid-row: 1 / span 9; margin: 0; }
     }
     @media (max-width: 760px) { nav .links a:not(.dl) { display: none; } }
+    @media (max-width: 1140px) { .hero-cat { position: static; display: block; width: 124px; margin: 0 auto 14px; } }
     @media (max-width: 560px) {
       .girl-card { display: flex; align-items: stretch; padding: 12px 18px 20px; }
       .girl-card .girl-art { max-width: 210px; margin: 0 auto 4px; }
@@ -263,6 +266,7 @@
 
   <header class="hero" id="top">
     <div class="wrap">
+      <img class="hero-cat" src="assets/cat.svg" width="453" height="512" alt="焦糖丁：咬着星星不松口的暹罗猫" />
       <span class="status"><span>v<span data-v="version">1.2.1</span> 正式版 · Windows</span></span>
       <h1>把 GitHub 当<em>聊天软件</em>来用</h1>
       <p>星标的仓库是一个个群，提交、Issue、PR、发布读起来就是聊天记录。看看今天谁更新了，哪个项目在涨 star，问问每个仓库自己的 AI 助手。</p>
