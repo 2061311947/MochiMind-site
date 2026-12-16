@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>隐私说明 · MochiRoute</title>
+  <meta name="description" content="MochiRoute 隐私说明：流量在你自己的电脑上分路，不经过我们的服务器；连过哪些网站不存盘、不上传；没有账号，没有统计。" />
+  <link rel="canonical" href="https://mochimind.cc/route/privacy.html" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <style>
+    /* 和介绍页同一套：抹茶底的开头，一条路从麻薯身边过去；正文每节左边是题目，右边是内容 */
+    :root {
+      --matcha: #b9e2ac; --matcha-ink: #17402a; --matcha-ink-2: #2c5a3f; --ear: #25744a;
+      --paper: #f7faf1; --ink: #14301f; --ink-2: #41584a; --ink-3: #587063; --line: #d5e3cd; --vpn: #1f7a47; --vpn-soft: #dcefdb; --amber: #f2ab3c;
+      --sans: "MiSans", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif; --pad: clamp(18px, 4vw, 56px);
+    }
+    @media (prefers-color-scheme: dark) { :root { --matcha: #1f4b35; --matcha-ink: #eaf6e2; --matcha-ink-2: #bfdcc2; --ear: #62c287; --paper: #101b14; --ink: #e8f2e6; --ink-2: #b3c6b5; --ink-3: #92a897; --line: #2a3d31; --vpn: #7fdb9f; --vpn-soft: #1d3d2b; } }
+    * { box-sizing: border-box; min-width: 0; } html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.85 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+    h1, h2, p, ul { margin: 0; } a { color: var(--vpn); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+    .wrap { max-width: calc(1080px + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); }
+    .hero { background: var(--matcha); color: var(--matcha-ink); overflow: hidden; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 18px; } .top a { color: inherit; }
+    .who { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; text-decoration: none; } .who img { width: 36px; height: 36px; display: block; }
+    h1 { max-width: 12em; padding-top: clamp(14px, 4vh, 40px); font-size: clamp(32px, 4.4vw, 56px); line-height: 1.3; font-weight: 800; letter-spacing: -.015em; text-wrap: balance; }
+    .when { margin-top: 12px; font-size: 15px; color: var(--matcha-ink-2); }
+    .pass { display: block; width: 100%; height: auto; margin-top: 6px; overflow: visible; }
+    .gist { list-style: none; padding: 34px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px clamp(24px, 4vw, 52px); } .gist b { display: block; font-size: 18px; } .gist li { color: var(--ink-2); font-size: 16px; line-height: 1.75; } .gist b { color: var(--ink); }
+    section { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 10px clamp(24px, 5vw, 70px); padding: 44px 0 0; margin-top: 44px; border-top: 1px solid var(--line); }
+    h2 { font-size: 21px; line-height: 1.5; font-weight: 700; } section p + p, section ul + p, .table + p { margin-top: 14px; } section p, section li { color: var(--ink-2); } section b { color: var(--ink); }
+    section ul { padding-left: 1.2em; } section li { margin: 7px 0; }
+    code { font: .86em ui-monospace, Consolas, monospace; color: var(--ink); overflow-wrap: anywhere; }
+    table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.7; } th, td { text-align: left; vertical-align: top; padding: 12px 20px 12px 0; border-bottom: 1px solid var(--line); } th { padding-block: 4px 8px; font-weight: 400; font-size: 14px; color: var(--ink-3); } td { color: var(--ink-2); } td:first-child { width: 170px; color: var(--ink); font-weight: 600; }
+    .note { padding: 14px 20px; border-radius: 14px; background: var(--vpn-soft); }
+    footer { margin-top: 80px; padding-block: 28px 44px; border-top: 1px solid var(--line); font-size: 15px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 6px 26px; }
+    @media (max-width: 820px) { section { grid-template-columns: 1fr; padding-top: 32px; margin-top: 34px; } .gist { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { body { font-size: 16.5px; } thead { display: none; } tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); } td, td:first-child { display: block; width: auto; border: 0; padding: 2px 0; } td[data-label]::before { content: attr(data-label); display: block; font-size: 13.5px; color: var(--ink-3); } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="top"><a class="who" href="./"><img src="assets/logo.svg" width="36" height="36" alt="" />MochiRoute</a><a href="./">回到介绍页</a></div>
+      <h1>流量从它这里过，它不留</h1>
+      <p class="when">2026 年 12 月 17 日起生效，适用于 MochiRoute 1.2.0 及以后的版本</p>
+      <svg class="pass" viewBox="0 0 1080 210" role="img" aria-label="一条路从麻薯身边经过，分成两条继续往前，没有通向别处的支线">
+        <defs><radialGradient id="rice" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff9ee"/><stop offset="1" stop-color="#f1dcc0"/></radialGradient></defs>
+        <g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-400 162H560" style="stroke:var(--matcha-ink)"/>
+          <path d="M600 152H690C770 152 770 96 850 96H1500" style="stroke:var(--ear)"/><path d="M600 170H690C770 170 770 190 850 190H1500" stroke="#fffaf0"/>
+        </g>
+        <g transform="translate(440 8) scale(.42)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M202 296C200 230 176 188 139 124M92 180L136 116L204 140" stroke="#fffaf0" stroke-width="50"/><path d="M310 296C312 230 336 188 373 124M308 140L376 116L420 180" style="stroke:var(--ear)" stroke-width="50"/>
+          <path d="M98 393.3C98 219.5 414 219.5 414 393.3C414 480.2 98 480.2 98 393.3Z" fill="url(#rice)"/><ellipse cx="190" cy="300" rx="33" ry="16" fill="#fff" transform="rotate(-24 190 300)"/>
+          <circle cx="209" cy="366" r="13.5" fill="#2b2620"/><circle cx="303" cy="366" r="13.5" fill="#2b2620"/><ellipse cx="171" cy="397" rx="23" ry="13" fill="#f4a3b4" opacity=".9"/><ellipse cx="341" cy="397" rx="23" ry="13" fill="#f4a3b4" opacity=".9"/>
+          <path d="M240 388Q256 405 272 388" stroke="#2b2620" stroke-width="8.5"/>
+        </g>
+      </svg>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <ul class="gist">
+      <li><b>分路在你自己的电脑上做</b>流量从你的电脑直接出去，或者交给你的 VPN 软件，不经过我们的服务器。我们也没有这样的服务器。</li>
+      <li><b>连过哪些网站，不存也不传</b>界面上的实时连接只在内存里，最多留 300 条，退出就没了。</li>
+      <li><b>没有账号，没有统计</b>不用注册，不上报使用情况和崩溃，也不出售或分享任何数据。</li>
+    </ul>
+
+    <section id="see">
+      <h2>它会看到什么</h2>
+      <div>
+        <p>MochiRoute 由个人开发者维护（下文的“我们”指开发者）。要决定一个连接走哪条路，它得知道是谁在连、连到哪里，所以运行时会看到：</p>
+        <ul>
+          <li><b>正在运行和装着的程序：</b>名字、图标和所在位置，用来列在左边的清单里。装着的程序从开始菜单、桌面快捷方式、卸载列表和应用商店里找。</li>
+          <li><b>每个连接的程序、网站名和流量大小：</b>用来分路和显示实时连接。强制模式接住的连接，网站名从连接开头的几个字节里读。</li>
+        </ul>
+        <p><b>网页内容它看不到。</b>HTTPS 连接是加密的，MochiRoute 原样转发，不解密，也不往电脑里装证书。没有加密的 HTTP 也只是转发，不保存、不分析。</p>
+      </div>
+    </section>
+
+    <section id="local">
+      <h2>存在你电脑上的</h2>
+      <div>
+        <p>都在安装位置的 <code>data</code> 文件夹里，默认是 <code>%LOCALAPPDATA%\Programs\MochiRoute\data</code>：</p>
+        <div class="table"><table>
+          <thead><tr><th>内容</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>你的选择</td><td>每个程序选了哪条路、程序的名字和所在位置，还有各个开关和你手动填的代理地址（<code>config.json</code>）</td></tr>
+            <tr><td>原来的网络设置</td><td>开始分流之前的系统代理和环境变量，还原时要用，还原后就删掉（<code>takeover.json</code>）</td></tr>
+            <tr><td>官网的版本信息</td><td>上次读到的版本文件（<code>update.json</code>）</td></tr>
+            <tr><td>出错记录</td><td>出错的时间和原因，里面可能有文件位置。超过 512 KB 就清掉重写（<code>error.log</code>）</td></tr>
+          </tbody>
+        </table></div>
+        <p>打开强制模式后，还会在 <code>C:\Program Files\MochiRoute</code> 放两个程序和一份运行配置，配置里有各个程序的走法，只有管理员能读。</p>
+      </div>
+    </section>
+
+    <section id="sent">
+      <h2>它自己会联系谁</h2>
+      <div>
+        <p>你的程序上网时，选“直连”的直接连到它要去的网站，选“VPN”的交给你的 VPN 软件，之后按那家 VPN 的规则处理。除此以外，MochiRoute 自己只在下面几种情况联网：</p>
+        <div class="table"><table>
+          <thead><tr><th>什么时候</th><th>发送的内容</th><th>发给谁</th></tr></thead>
+          <tbody>
+            <tr><td>检查新版本</td><td data-label="发送的内容">启动后一次，之后每 6 小时一次。读取一个公开的版本文件，请求里只有“MochiRoute/版本号”。直连读不到时改走 VPN</td><td data-label="发给谁">我们的网站 <code>mochimind.cc</code>，托管在 GitHub Pages</td></tr>
+            <tr><td>打开强制模式</td><td data-label="发送的内容">开启前后各发一个空请求，只看有没有回应，确认网络没断</td><td data-label="发给谁">微软、百度、腾讯的网站（<code>www.msftconnecttest.com</code>、<code>www.baidu.com</code>、<code>www.qq.com</code>）</td></tr>
+            <tr><td>你点“检测出口”</td><td data-label="发送的内容">从两条线各打开一个网页，读回网站看到的 IP 和地区，显示给你</td><td data-label="发给谁"><code>chatgpt.com</code>、<code>www.cloudflare.com</code></td></tr>
+            <tr><td>你点“官网”“打赏作者”等链接</td><td data-label="发送的内容">用你的浏览器或邮件软件打开</td><td data-label="发给谁">链接指向的网站</td></tr>
+          </tbody>
+        </table></div>
+        <p>和访问任何网站一样，上面这些网站能看到你的 IP 地址。</p>
+      </div>
+    </section>
+
+    <section id="change">
+      <h2>它会改哪些系统设置</h2>
+      <div>
+        <ul>
+          <li><b>分流时：</b>当前用户的系统代理，以及环境变量 <code>HTTP_PROXY</code>、<code>HTTPS_PROXY</code>、<code>NO_PROXY</code>、<code>NODE_USE_ENV_PROXY</code>、<code>GIT_CONFIG_*</code>。停止分流、退出或崩溃时还原。</li>
+          <li><b>打开强制模式时：</b>登记一个计划任务 <code>MochiRoute\Force</code>。生效期间多一块虚拟网卡，关掉就没了。</li>
+          <li><b>你打开“开机自动启动”时：</b>加一个启动项。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="remove">
+      <h2>怎么删除</h2>
+      <div>
+        <p>在 Windows“设置 → 应用”里卸载 MochiRoute。它会先还原系统设置，再删除程序、快捷方式和上面列出的所有文件。用过强制模式的话，会弹一次管理员确认，把那两个程序和计划任务一起删掉。</p>
+        <p>只想删掉强制模式的组件，在“设置”里关掉强制模式，再点“移除强制模式的组件”。</p>
+      </div>
+    </section>
+
+    <section id="contact">
+      <h2>变更和联系方式</h2>
+      <div><p>这份说明如果有改动，会更新在这个页面上，并改掉上面的生效日期。有问题或建议，请写信到 <a href="mailto:2061311947liu@gmail.com?subject=MochiRoute">2061311947liu@gmail.com</a>。</p></div>
+    </section>
+
+    <section id="en" lang="en">
+      <h2>English summary</h2>
+      <div>
+        <p>Effective 17 December 2026, for MochiRoute 1.2.0 and later on Windows. MochiRoute is made by an individual developer.</p>
+        <ul>
+          <li><b>Routing happens on your own PC.</b> Traffic goes straight out or to your own VPN client. It never passes through a server of ours.</li>
+          <li><b>What it sees:</b> running and installed programs, and for each connection the program, the host name and the amount of data. This stays in memory (the last 300 connections) and is neither saved nor sent. HTTPS is forwarded as is and never decrypted, and no certificate is installed.</li>
+          <li><b>Stored on your PC</b>, in the <code>data</code> folder next to the program: your choices, the network settings to restore, the last version file and an error log.</li>
+          <li><b>Its own connections:</b> a public version file on <code>mochimind.cc</code> at start-up and every 6 hours, sending only the app name and version; an empty request to Microsoft, Baidu and Tencent when the forced mode starts; <code>chatgpt.com</code> and <code>www.cloudflare.com</code> when you click to check your exit IP. These sites can see your IP address, as any website can.</li>
+          <li><b>No accounts, analytics or crash reports.</b> Uninstalling restores your settings and removes all of the files above.</li>
+          <li><b>Contact:</b> <a href="mailto:2061311947liu@gmail.com?subject=MochiRoute">2061311947liu@gmail.com</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <footer><a href="./">MochiRoute 介绍页</a><a href="../#support">请作者喝杯奶茶</a><a href="../">MochiMind 主页</a><span>© 2026 MochiMind 作者</span></footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MochiRoute：开着 VPN，程序各走各路</title>
+  <meta name="description" content="开着 VPN 时，自己选哪些程序走 VPN，其余的直连。微信、网盘、游戏不绕路，浏览器、终端、AI 工具走 VPN。内置 301 个常用软件的默认走法，Windows 免费软件。" />
+  <link rel="canonical" href="https://mochimind.cc/route/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://mochimind.cc/route/" />
+  <meta property="og:title" content="MochiRoute：开着 VPN，程序各走各路" />
+  <meta property="og:description" content="哪些程序走 VPN，哪些直连，自己一个个选。Windows 免费软件。" />
+  <meta property="og:image" content="https://mochimind.cc/route/assets/og.jpg" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <style>
+    /* 这一页自己的样子，不套其他产品页的模板
+       想法   软件做的事就是“分轨”，所以整页只有一种图形：圆头的粗线。标题是线画的字，“走”的最后一笔是一条路，
+              通到麻薯面前；下面的调度台、强制模式的示意图、四步安装、同系列的软件，都是同一种线和站
+       颜色   取自软件图标：抹茶底、深松绿的字、绿线是 VPN、米白线是直连，琥珀色的小球是正在走的数据
+       字     正文用系统黑体；大字只有标题那四个，是手画的 */
+    :root {
+      --matcha: #b9e2ac; --matcha-ink: #17402a; --matcha-ink-2: #2c5a3f; --ear: #25744a;
+      --pine: #14372a; --pine-2: #1d4837; --pine-3: #2b5c48; --on-pine: #f3f7ec; --on-pine-2: #b7cfbf;
+      --go: #7fdb9f; --rice: #fff9ec; --amber: #f2ab3c;
+      --paper: #f7faf1; --card: #ffffff; --ink: #14301f; --ink-2: #41584a; --ink-3: #587063; --line: #d5e3cd; --vpn: #1f7a47; --vpn-soft: #dcefdb;
+      --sans: "MiSans", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+      --wide: 1240px; --pad: clamp(18px, 4vw, 56px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --matcha: #1f4b35; --matcha-ink: #eaf6e2; --matcha-ink-2: #bfdcc2; --ear: #62c287;
+        --pine: #0e241b; --pine-2: #173628; --pine-3: #2b5c48;
+        --paper: #101b14; --card: #18271e; --ink: #e8f2e6; --ink-2: #b3c6b5; --ink-3: #92a897; --line: #2a3d31; --vpn: #7fdb9f; --vpn-soft: #1d3d2b;
+      }
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.8 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+    h1, h2, h3, p, ul, ol, dl, dd { margin: 0; } ul, ol { padding: 0; list-style: none; }
+    a { color: var(--vpn); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+    .wrap { max-width: calc(var(--wide) + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    h2 { font-size: clamp(28px, 3.1vw, 42px); line-height: 1.3; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
+    .lead { max-width: 37em; margin-top: 12px; color: var(--ink-2); font-size: 18px; text-wrap: pretty; }
+    .t { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ---------- 开头 ---------- */
+    .hero { background: var(--matcha); color: var(--matcha-ink); }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 18px; }
+    .who { display: flex; align-items: center; gap: 10px; color: inherit; font-weight: 700; font-size: 18px; text-decoration: none; } .who img { width: 36px; height: 36px; display: block; }
+    .top nav { display: flex; gap: clamp(14px, 2.4vw, 34px); font-size: 16px; } .top nav a { color: inherit; text-decoration: none; padding: 6px 0; } .top nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+    h1 { padding-top: clamp(10px, 4vh, 46px); } h1 svg { display: block; width: 100%; height: auto; overflow: visible; } h1 .tall { display: none; }
+    .ink { stroke: var(--matcha-ink); }
+    .pitch { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 26px 60px; align-items: center; padding-block: 30px clamp(44px, 7vh, 80px); }
+    .pitch > p { max-width: 29em; font-size: clamp(18px, 1.5vw, 21px); line-height: 1.75; text-wrap: pretty; }
+    .take { display: flex; align-items: center; gap: 22px; } .take small { display: block; font-size: 14.5px; line-height: 1.65; color: var(--matcha-ink-2); }
+    /* 按钮是一块路牌：右边是尖的 */
+    .sign { display: inline-flex; align-items: center; min-height: 58px; padding: 0 46px 0 26px; border-radius: 10px; background: var(--pine); color: var(--on-pine); font-weight: 700; font-size: 18px; line-height: 1.3; text-decoration: none; white-space: nowrap;
+      clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 0 100%); transition: padding .2s cubic-bezier(.3, 1.3, .5, 1), background-color .2s; }
+    .sign:hover { padding-right: 58px; background: var(--pine-2); } .sign:focus-visible { outline-offset: -7px; }
+    @media (prefers-color-scheme: dark) { .sign { background: var(--go); color: #0e241b; } .sign:hover { background: #98e7b3; } }
+
+    /* ---------- 调度台 ---------- */
+    .yard { background: var(--pine); color: var(--on-pine); padding-block: clamp(56px, 8vw, 100px); }
+    .yard .lead { color: var(--on-pine-2); }
+    .board { position: relative; display: grid; grid-template-columns: minmax(0, 372px) minmax(90px, 1fr) minmax(0, 420px); margin-top: 44px; }
+    .board > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .apps { display: grid; gap: 10px; align-content: space-between; }
+    .apps li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 8px 10px 8px 18px; border-radius: 14px; background: var(--pine-2); }
+    .apps b { display: block; font-size: 17px; line-height: 1.4; } .apps small { display: block; font-size: 14px; line-height: 1.4; color: var(--on-pine-2); }
+    /* 和软件里一样的“直连 / VPN”开关 */
+    .lane { flex: none; display: grid; grid-template-columns: 1fr 1fr; width: 132px; padding: 3px; border: 0; border-radius: 99px; background: rgba(255, 255, 255, .1); color: var(--on-pine-2); font: 600 14px/34px var(--sans); cursor: pointer; }
+    .lane span { border-radius: 99px; transition: background-color .2s, color .2s; }
+    .lane[aria-checked="false"] span:first-child { background: var(--rice); color: #14372a; } .lane[aria-checked="true"] span:last-child { background: var(--go); color: #0e2a1c; }
+    .ends { grid-column: 3; display: grid; gap: 18px; align-content: space-between; }
+    .end { border-radius: 18px; padding: 14px 20px 14px 22px; }
+    .end.v { background: var(--go); color: #0e2a1c; } .end.d { background: var(--rice); color: #2a2a20; }
+    .end header { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; } .end h3 { font-size: 18px; } .end h3 small { font-weight: 400; font-size: 14.5px; margin-left: 8px; opacity: .82; }
+    .end li { display: flex; align-items: center; min-height: 38px; font-size: 16px; line-height: 1.45; } .end .none { font-size: 15px; padding: 6px 0 10px; opacity: .85; }
+    .power { display: inline-flex; align-items: center; gap: 8px; border: 0; padding: 4px 0; background: none; color: inherit; font: 600 14px/1.4 var(--sans); cursor: pointer; }
+    .power i { width: 38px; height: 22px; border-radius: 99px; background: #0e2a1c; position: relative; transition: background-color .2s; } .power i::after { content: ""; position: absolute; top: 3px; left: 19px; width: 16px; height: 16px; border-radius: 50%; background: var(--go); transition: left .2s, background-color .2s; }
+    .power[aria-checked="false"] i { background: rgba(14, 42, 28, .35); } .power[aria-checked="false"] i::after { left: 3px; background: #fff; }
+    .board.off .end.v { background: var(--pine-3); color: var(--on-pine); }
+    .board.off .lane[aria-checked="true"] span:last-child { background: rgba(127, 219, 159, .35); color: var(--on-pine); }
+    .flow { animation: flow 1.1s linear infinite; } @keyframes flow { to { stroke-dashoffset: -64; } }
+
+    /* ---------- 名单 ---------- */
+    section.plain { padding-block: clamp(64px, 9vw, 118px) 0; }
+    .find { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 20px 40px; align-items: center; margin-top: 30px; }
+    .find input { width: 100%; height: 56px; padding: 0 20px; border: 2px solid var(--ink); border-radius: 14px; background: var(--card); color: var(--ink); font: 17px var(--sans); } .find input::placeholder { color: var(--ink-3); }
+    .find input:focus-visible { outline-offset: 2px; border-radius: 14px; }
+    .key { display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 15.5px; color: var(--ink-2); } .key b { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .key li::before, .index li::before { content: ""; display: inline-block; width: 18px; height: 8px; border-radius: 9px; margin-right: 9px; vertical-align: 2px; background: var(--c); box-shadow: inset 0 0 0 1.5px var(--e, transparent); }
+    .v { --c: var(--vpn); } .d { --c: var(--card); --e: var(--ink-3); } .f { --c: var(--line); }
+    .index { margin-top: 34px; columns: 4 240px; column-gap: 40px; max-height: 560px; overflow: hidden; -webkit-mask: linear-gradient(#000 72%, transparent); mask: linear-gradient(#000 72%, transparent); }
+    .index.open { max-height: none; -webkit-mask: none; mask: none; }
+    .index section { padding-bottom: 22px; } .index h3 { break-after: avoid; font-size: 15px; line-height: 1.6; padding-bottom: 5px; margin-bottom: 7px; border-bottom: 1px solid var(--line); color: var(--ink-3); font-weight: 600; }
+    .index li { font-size: 15.5px; line-height: 1.9; } .index [hidden] { display: none; }
+    .more { margin-top: 18px; border: 0; padding: 8px 0; background: none; color: var(--vpn); font: 600 16px var(--sans); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; cursor: pointer; }
+    .nobody { margin-top: 30px; color: var(--ink-2); }
+
+    /* ---------- 界面 ---------- */
+    .shot { margin: 38px 0 0; } .shot img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 40px 70px -46px rgba(20, 55, 42, .6); }
+    .shot figcaption { margin-top: 14px; font-size: 14.5px; color: var(--ink-3); }
+
+    /* ---------- 强制模式 ---------- */
+    .force { margin-top: clamp(64px, 9vw, 118px); background: var(--matcha); color: var(--matcha-ink); padding-block: clamp(56px, 8vw, 96px); } .force .lead { color: var(--matcha-ink-2); }
+    .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 30px clamp(30px, 5vw, 80px); margin-top: 40px; }
+    .modes svg { display: block; width: 100%; height: auto; overflow: visible; } .modes text { font: 600 16px var(--sans); fill: var(--matcha-ink); } .modes figure { margin: 0; } .modes figcaption { font-weight: 700; font-size: 19px; margin-bottom: 6px; }
+    .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px clamp(24px, 4vw, 56px); margin-top: 44px; } .facts dt { font-weight: 700; font-size: 18px; } .facts dd { color: var(--ink-2); font-size: 16px; line-height: 1.75; margin-top: 4px; } .force dd { color: var(--matcha-ink-2); }
+
+    /* ---------- 四步 ---------- */
+    .stops { position: relative; display: grid; grid-template-columns: 1.5fr 1.15fr 1.15fr 1fr; gap: clamp(22px, 3vw, 44px); margin-top: 46px; counter-reset: stop; }
+    .stops > li { position: relative; padding-top: 54px; counter-increment: stop; }
+    .stops > li::before { content: ""; position: absolute; left: 0; right: calc(-1 * clamp(22px, 3vw, 44px)); top: 13px; height: 10px; background: var(--vpn); } .stops > li:first-child::before { left: 18px; } .stops > li:last-child::before { right: auto; width: 18px; }
+    .stops > li::after { content: counter(stop); position: absolute; left: 0; top: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--paper); border: 5px solid var(--vpn); font: 700 15px/30px var(--sans); text-align: center; }
+    .stops h3 { font-size: 20px; line-height: 1.5; } .stops p { color: var(--ink-2); font-size: 16px; line-height: 1.75; margin-top: 6px; }
+    .stops .sign { margin-top: 16px; } .stops .alt { display: block; margin-top: 12px; font-size: 16px; }
+    .meta { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.9; color: var(--ink-3); } .meta code { font: 13px/1.7 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+
+    /* ---------- 先说清楚、同系列 ---------- */
+    .know { display: grid; grid-template-columns: 1fr 1fr; gap: 28px clamp(30px, 5vw, 80px); margin-top: 34px; } .know dt { font-weight: 700; font-size: 18px; } .know dd { color: var(--ink-2); font-size: 16.5px; margin-top: 4px; }
+    .kin { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; margin-top: 44px; } .kin::before { content: ""; position: absolute; left: 0; right: 0; top: 31px; height: 10px; border-radius: 9px; background: var(--line); }
+    .kin a { position: relative; display: block; color: var(--ink); text-decoration: none; } .kin img, .kin svg { display: block; width: 72px; height: 72px; border-radius: 20px; box-shadow: 0 0 0 8px var(--paper); background: var(--paper); transition: transform .2s cubic-bezier(.3, 1.4, .5, 1); } .kin a:hover :is(img, svg) { transform: translateY(-6px); }
+    .kin b { display: block; margin-top: 16px; font-size: 17px; line-height: 1.4; } .kin small { display: block; margin-top: 3px; font-size: 14.5px; line-height: 1.6; color: var(--ink-3); }
+    .end-line { margin-top: clamp(70px, 9vw, 120px); background: var(--pine); color: var(--on-pine-2); padding-block: 34px 44px; font-size: 14.5px; } .end-line a { color: var(--on-pine); } .end-line nav { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-bottom: 14px; font-size: 16px; } .end-line p + p { margin-top: 4px; }
+
+    @media (max-width: 1000px) {
+      .pitch { grid-template-columns: 1fr; } .board { grid-template-columns: minmax(0, 320px) minmax(56px, 1fr) minmax(0, 330px); }
+      .stops { grid-template-columns: 1fr; gap: 0; } .stops > li { padding: 0 0 34px 62px; } .stops > li::before, .stops > li:first-child::before { left: 13px; right: auto; top: 18px; bottom: -18px; width: 10px; height: auto; } .stops > li:last-child::before { display: none; }
+      .kin { grid-template-columns: repeat(3, 1fr); row-gap: 34px; } .kin::before { display: none; } .facts { grid-template-columns: 1fr; gap: 18px; }
+    }
+    @media (max-width: 760px) {
+      body { font-size: 16.5px; } .top nav a:not(.keep) { display: none; } h1 .long { display: none; } h1 .tall { display: block; } .pitch { padding-top: 14px; } .lead { font-size: 17px; }
+      .take { flex-direction: column; align-items: stretch; gap: 14px; } .sign { justify-content: center; }
+      /* 手机上线走右边：从程序出来，进竖着的干线，再拐进下面的站 */
+      .board { display: block; padding-right: 34px; } .apps { gap: 8px; } .ends { margin-top: 30px; gap: 12px; } .apps li { min-height: 58px; padding-left: 14px; } .apps small { display: none; } .lane { width: 122px; }
+      .find, .modes, .know { grid-template-columns: 1fr; } .index { max-height: 480px; columns: 2 150px; column-gap: 24px; } .index li { font-size: 15px; }
+      .shot { overflow-x: auto; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); } .shot img { width: 780px; max-width: none; } .shot figcaption { position: sticky; left: 0; max-width: calc(100vw - 2 * var(--pad)); }
+    }
+    @media (max-width: 460px) { .kin { grid-template-columns: 1fr 1fr; } .end h3 small { display: block; margin: 0; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <!-- 标题的字和麻薯，宽屏和手机两种摆法共用 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <radialGradient id="rice" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff9ee"/><stop offset="1" stop-color="#f1dcc0"/></radialGradient>
+      <filter id="soft" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="11" flood-color="#0f3320" flood-opacity=".26"/></filter>
+      <symbol id="ge" viewBox="0 0 204 244" overflow="visible"><path class="t" d="M106 22Q86 64 46 97M92 55H152Q126 121 32 152M68 83Q114 132 180 148"/><rect class="t" x="64" y="169" width="84" height="57" rx="8"/></symbol>
+      <symbol id="words" viewBox="0 0 860 244" overflow="visible">
+        <use href="#ge" width="204" height="244"/>
+        <path class="t" d="M270 60H358M314 26V104M240 104H388M316 104V197M316 146H368M274 138Q270 190 236 227"/>
+        <use href="#ge" x="424" width="204" height="244"/>
+        <g stroke-width="23"><rect class="t" x="658" y="34" width="58" height="54" rx="8"/><path class="t" d="M688 88V206M688 138H724M658 128V212M648 220L728 200M786 24Q774 62 746 92M778 52H828Q810 116 744 148M766 82Q792 126 846 143"/><rect class="t" x="768" y="168" width="60" height="57" rx="8"/></g>
+      </symbol>
+      <symbol id="mochi" viewBox="0 0 512 512" overflow="visible">
+        <g filter="url(#soft)">
+          <path class="t" d="M202 296C200 230 176 188 139 124M92 180L136 116L204 140" stroke="#fffaf0" stroke-width="50"/>
+          <path class="t" d="M310 296C312 230 336 188 373 124M308 140L376 116L420 180" style="stroke:var(--ear)" stroke-width="50"/>
+          <path d="M98 393.3C98 219.5 414 219.5 414 393.3C414 480.2 98 480.2 98 393.3Z" fill="url(#rice)"/>
+        </g>
+        <ellipse cx="190" cy="300" rx="33" ry="16" fill="#fff" transform="rotate(-24 190 300)"/>
+        <g class="eyes"><circle cx="209" cy="366" r="13.5" fill="#2b2620"/><circle cx="303" cy="366" r="13.5" fill="#2b2620"/></g>
+        <ellipse cx="171" cy="397" rx="23" ry="13" fill="#f4a3b4" opacity=".9"/><ellipse cx="341" cy="397" rx="23" ry="13" fill="#f4a3b4" opacity=".9"/>
+        <path class="t" d="M240 388Q256 405 272 388" stroke="#2b2620" stroke-width="8.5"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="hero" id="top">
+    <div class="wrap">
+      <div class="top">
+        <a class="who" href="#top"><img src="assets/logo.svg" width="36" height="36" alt="" />MochiRoute</a>
+        <nav aria-label="这一页的内容"><a href="#try">试一下</a><a href="#list">默认走法</a><a href="#force">强制模式</a><a class="keep" href="#get">下载</a></nav>
+      </div>
+      <h1>
+        <span class="sr">各走各路</span>
+        <svg class="long" viewBox="19 4 1240 332" aria-hidden="true">
+          <g class="ink" stroke-width="25"><path class="t road" d="M266 178Q306 272 446 272H1000"/><use href="#words" width="860" height="244"/></g>
+          <use href="#mochi" x="904" y="-76" width="410" height="410"/>
+          <circle class="ball" r="13" fill="#f2ab3c" cx="1109" cy="89"/>
+        </svg>
+        <svg class="tall" viewBox="14 4 860 668" aria-hidden="true">
+          <g class="ink" stroke-width="27"><path class="t road" d="M266 178Q306 276 446 276H776Q846 276 846 346V458Q846 534 766 534H560"/><use href="#words" width="860" height="244"/></g>
+          <use href="#mochi" x="222" y="230" width="440" height="440"/>
+          <circle class="ball" r="15" fill="#f2ab3c" cx="442" cy="407"/>
+        </svg>
+      </h1>
+      <div class="pitch">
+        <p>开着 VPN，不用什么都绕出国。微信、网盘、游戏照样直连，浏览器、终端和 AI 工具走 VPN。每个程序走哪条，你来选。</p>
+        <div class="take">
+          <a class="sign" data-dl="mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-v1.2.0/MochiRoute-Setup-1.2.0.exe">下载 Windows 版</a>
+          <small>版本 <span data-v="version">1.2.0</span>，约 22 MB，免费<br />不提供 VPN，要配合你自己的 VPN 软件</small>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="yard" id="try">
+      <div class="wrap">
+        <h2>点一下，换条路</h2>
+        <p class="lead">软件里就是这样选的，改完立刻生效。绿线走 VPN，白线直连。</p>
+        <div class="board" id="board">
+          <svg aria-hidden="true"></svg>
+          <ul class="apps" aria-label="程序">
+            <li data-vpn="YouTube 正常打开" data-direct="YouTube 打不开"><div><b>Chrome</b><small>看 YouTube</small></div><button class="lane" type="button" role="switch" aria-checked="true" aria-label="Chrome 走 VPN"><span>直连</span><span>VPN</span></button></li>
+            <li data-vpn="代码推得上 GitHub" data-direct="GitHub 时通时不通"><div><b>终端</b><small>git push</small></div><button class="lane" type="button" role="switch" aria-checked="true" aria-label="终端走 VPN"><span>直连</span><span>VPN</span></button></li>
+            <li data-vpn="Claude 正常对话" data-direct="Claude 连不上"><div><b>Claude</b><small>聊天、写代码</small></div><button class="lane" type="button" role="switch" aria-checked="true" aria-label="Claude 走 VPN"><span>直连</span><span>VPN</span></button></li>
+            <li data-vpn="微信绕出国再回来，发图变慢" data-direct="微信发图秒到"><div><b>微信</b><small>发图片</small></div><button class="lane" type="button" role="switch" aria-checked="false" aria-label="微信走 VPN"><span>直连</span><span>VPN</span></button></li>
+            <li data-vpn="下载吃掉 VPN 流量" data-direct="下载不花 VPN 流量"><div><b>百度网盘</b><small>下载大文件</small></div><button class="lane" type="button" role="switch" aria-checked="false" aria-label="百度网盘走 VPN"><span>直连</span><span>VPN</span></button></li>
+            <li data-vpn="原神延迟变高" data-direct="原神延迟最低"><div><b>原神</b><small>联机</small></div><button class="lane" type="button" role="switch" aria-checked="false" aria-label="原神走 VPN"><span>直连</span><span>VPN</span></button></li>
+          </ul>
+          <div class="ends" aria-live="polite">
+            <section class="end v"><header><h3>VPN<small>从国外出去</small></h3><button class="power" type="button" role="switch" aria-checked="true"><span>VPN 开着</span><i></i></button></header><ul><li>YouTube 正常打开</li><li>代码推得上 GitHub</li><li>Claude 正常对话</li></ul><p class="none" hidden></p></section>
+            <section class="end d"><header><h3>直连<small>从本地网络出去</small></h3></header><ul><li>微信发图秒到</li><li>下载不花 VPN 流量</li><li>原神延迟最低</li></ul><p class="none" hidden>没有程序走这条</p></section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="plain wrap" id="list">
+      <h2>常用软件，装好就选好了</h2>
+      <p class="lead">内置 301 个软件的默认走法，大多不用自己动手。不合适再改，以你选的为准。</p>
+      <div class="find">
+        <input type="search" id="q" placeholder="搜一下你在用的，例如 微信" aria-label="搜索软件" autocomplete="off" />
+        <ul class="key"><li class="d"><b>148</b> 个直连</li><li class="v"><b>52</b> 个走 VPN</li><li class="f"><b>101</b> 个不作建议，默认直连</li></ul>
+      </div>
+      <div class="index" id="index">
+        <section><h3>网页</h3><ul><li class="v">Google Chrome</li><li class="v">Microsoft Edge</li><li class="v">Firefox</li><li class="v">Brave</li><li class="v">Opera</li><li class="v">Vivaldi</li><li class="v">Arc</li><li class="v">Zen</li><li class="v">LibreWolf</li><li class="v">Waterfox</li><li class="v">Floorp</li><li class="v">Thorium</li><li class="v">Comet</li><li class="d">360安全浏览器</li><li class="d">360极速浏览器</li><li class="d">QQ浏览器</li><li class="d">搜狗高速浏览器</li><li class="d">夸克浏览器</li><li class="d">2345加速浏览器</li><li class="d">猎豹浏览器</li><li class="d">傲游浏览器</li><li class="d">星愿浏览器</li></ul></section>
+        <section><h3>AI 工具</h3><ul><li class="v">ChatGPT</li><li class="v">Codex</li><li class="v">Claude</li><li class="v">Gemini</li><li class="v">Perplexity</li><li class="v">Poe</li><li class="v">Cursor</li><li class="v">Windsurf</li><li class="v">Antigravity</li><li class="v">Kiro</li><li class="v">Trae 国际版</li><li class="d">Trae CN</li><li class="d">豆包</li><li class="d">腾讯元宝</li><li class="d">ima</li><li class="d">Kimi</li><li class="d">智谱清言</li><li class="d">千问</li><li class="f">Cherry Studio</li><li class="f">Chatbox</li><li class="f">LM Studio</li><li class="f">Ollama</li><li class="f">Jan</li><li class="f">CC Switch</li></ul></section>
+        <section><h3>聊天和会议</h3><ul><li class="d">微信</li><li class="d">QQ</li><li class="d">TIM</li><li class="d">企业微信</li><li class="d">钉钉</li><li class="d">飞书</li><li class="d">腾讯会议</li><li class="d">YY</li><li class="d">KOOK</li><li class="d">CCtalk</li><li class="d">ClassIn</li><li class="v">Telegram</li><li class="v">Discord</li><li class="v">WhatsApp</li><li class="v">Messenger</li><li class="v">Signal</li><li class="v">LINE</li><li class="v">KakaoTalk</li><li class="v">Viber</li><li class="v">Zalo</li><li class="v">Element</li><li class="f">Zoom</li><li class="f">Microsoft Teams</li><li class="f">Slack</li><li class="f">Skype</li><li class="f">Lark</li><li class="f">TeamSpeak</li></ul></section>
+        <section><h3>网盘和同步</h3><ul><li class="d">百度网盘</li><li class="d">夸克网盘</li><li class="d">阿里云盘</li><li class="d">115</li><li class="d">123云盘</li><li class="d">天翼云盘</li><li class="d">中国移动云盘</li><li class="d">坚果云</li><li class="d">小米云服务</li><li class="v">Google Drive</li><li class="v">Dropbox</li><li class="v">MEGA</li><li class="v">Proton Drive</li><li class="f">OneDrive</li><li class="f">Seafile</li><li class="f">Syncthing</li></ul></section>
+        <section><h3>影音和直播</h3><ul><li class="d">QQ音乐</li><li class="d">网易云音乐</li><li class="d">酷狗音乐</li><li class="d">酷我音乐</li><li class="d">汽水音乐</li><li class="d">波点音乐</li><li class="d">喜马拉雅</li><li class="d">洛雪音乐</li><li class="d">Listen 1</li><li class="d">YesPlayMusic</li><li class="d">哔哩哔哩</li><li class="d">哔哩哔哩直播姬</li><li class="d">抖音</li><li class="d">抖音直播伴侣</li><li class="d">腾讯视频</li><li class="d">爱奇艺</li><li class="d">优酷</li><li class="d">芒果TV</li><li class="d">央视影音</li><li class="d">虎牙直播</li><li class="d">斗鱼直播</li><li class="d">迅雷影音</li><li class="v">Spotify</li><li class="v">YouTube Music</li><li class="v">TIDAL</li><li class="v">Deezer</li><li class="v">FreeTube</li><li class="v">Stremio</li><li class="v">4K Video Downloader</li><li class="f">PotPlayer</li><li class="f">VLC</li><li class="f">foobar2000</li><li class="f">iTunes</li><li class="f">Apple Music</li><li class="f">Plex</li><li class="f">Jellyfin</li><li class="f">Emby</li></ul></section>
+        <section><h3>下载</h3><ul><li class="d">迅雷</li><li class="d">Motrix</li><li class="d">Internet Download Manager</li><li class="d">Free Download Manager</li><li class="d">Neat Download Manager</li><li class="d">Gopeed</li><li class="d">imFile</li><li class="d">XDM</li><li class="d">aria2</li><li class="d">qBittorrent</li><li class="d">比特彗星</li><li class="d">uTorrent</li><li class="d">BitTorrent</li><li class="d">Transmission</li><li class="d">Deluge</li><li class="d">Tixati</li><li class="d">eMule</li><li class="d">唧唧Down</li></ul></section>
+        <section><h3>办公和笔记</h3><ul><li class="d">WPS Office</li><li class="d">腾讯文档</li><li class="d">有道翻译</li><li class="d">有道云笔记</li><li class="d">欧路词典</li><li class="d">幕布</li><li class="d">语雀</li><li class="d">为知笔记</li><li class="d">wolai</li><li class="d">滴答清单</li><li class="d">日历清单</li><li class="d">Foxmail</li><li class="d">网易邮箱大师</li><li class="d">福昕 PDF</li><li class="d">CAJViewer</li><li class="d">NoteExpress</li><li class="d">亿图图示</li><li class="d">Xmind</li><li class="d">SimpleTex</li><li class="v">Notion</li><li class="v">Proton Mail</li><li class="v">Tuta</li><li class="f">Word</li><li class="f">Excel</li><li class="f">PowerPoint</li><li class="f">OneNote</li><li class="f">Outlook</li><li class="f">Obsidian</li><li class="f">Typora</li><li class="f">Zotero</li><li class="f">Evernote 印象笔记</li><li class="f">思源笔记</li><li class="f">Logseq</li><li class="f">Joplin</li><li class="f">AFFiNE</li><li class="f">Anytype</li><li class="f">Anki</li><li class="f">calibre</li><li class="f">Thunderbird</li><li class="f">Adobe Acrobat</li></ul></section>
+        <section><h3>图像和视频</h3><ul><li class="d">剪映专业版</li><li class="d">必剪</li><li class="d">美图秀秀</li><li class="v">CapCut</li><li class="f">Photoshop</li><li class="f">Illustrator</li><li class="f">Premiere Pro</li><li class="f">After Effects</li><li class="f">Creative Cloud</li><li class="f">Figma</li><li class="f">达芬奇</li><li class="f">Blender</li><li class="f">OBS Studio</li><li class="f">Snipaste</li><li class="f">PixPin</li></ul></section>
+        <section><h3>编程和开发</h3><ul><li class="d">微信开发者工具</li><li class="d">HBuilderX</li><li class="d">DevEco Studio</li><li class="d">Apifox</li><li class="d">小皮面板</li><li class="d">嘉立创EDA</li><li class="d">嘉立创下单助手</li><li class="v">GitHub Desktop</li><li class="v">GitKraken</li><li class="f">Visual Studio Code</li><li class="f">Visual Studio</li><li class="f">IntelliJ IDEA</li><li class="f">PyCharm</li><li class="f">WebStorm</li><li class="f">CLion</li><li class="f">GoLand</li><li class="f">PhpStorm</li><li class="f">Rider</li><li class="f">DataGrip</li><li class="f">RustRover</li><li class="f">Android Studio</li><li class="f">Eclipse</li><li class="f">Zed</li><li class="f">Sourcetree</li><li class="f">Docker Desktop</li><li class="f">Postman</li><li class="f">Insomnia</li><li class="f">Navicat</li><li class="f">DBeaver</li><li class="f">MySQL Workbench</li><li class="f">Unity Hub</li><li class="f">Arduino IDE</li><li class="f">STM32CubeMX</li><li class="f">VMware</li></ul></section>
+        <section><h3>游戏</h3><ul><li class="d">WeGame</li><li class="d">英雄联盟</li><li class="d">地下城与勇士</li><li class="d">穿越火线</li><li class="d">米哈游启动器</li><li class="d">原神</li><li class="d">崩坏：星穹铁道</li><li class="d">绝区零</li><li class="d">崩坏3</li><li class="d">鸣潮</li><li class="d">永劫无间</li><li class="d">MuMu模拟器</li><li class="d">雷电模拟器</li><li class="d">夜神模拟器</li><li class="d">网易UU加速器</li><li class="d">雷神加速器</li><li class="d">迅游加速器</li><li class="d">奇游加速器</li><li class="v">Roblox</li><li class="f">Steam</li><li class="f">Epic Games</li><li class="f">战网</li><li class="f">EA app</li><li class="f">Ubisoft Connect</li><li class="f">GOG Galaxy</li><li class="f">Riot Client</li><li class="f">Xbox</li><li class="f">原神国际服</li><li class="f">Minecraft 启动器</li><li class="f">CurseForge</li><li class="f">蓝叠模拟器</li></ul></section>
+        <section><h3>远程和网络</h3><ul><li class="d">向日葵</li><li class="d">ToDesk</li><li class="d">网易UU远程</li><li class="d">RayLink</li><li class="d">奇安信 VPN</li><li class="d">Ivanti / Pulse Secure</li><li class="d">Tailscale</li><li class="d">ZeroTier</li><li class="f">TeamViewer</li><li class="f">AnyDesk</li><li class="f">RustDesk</li><li class="f">Parsec</li><li class="f">Moonlight</li><li class="f">PuTTY</li></ul></section>
+        <section><h3>购物和理财</h3><ul><li class="d">千牛</li><li class="d">阿里旺旺</li><li class="d">同花顺</li><li class="d">东方财富</li><li class="d">通达信</li></ul></section>
+        <section><h3>安全和系统</h3><ul><li class="d">360安全卫士</li><li class="d">360杀毒</li><li class="d">火绒安全</li><li class="d">腾讯电脑管家</li><li class="d">联想电脑管家</li><li class="d">小米电脑管家</li><li class="d">鲁大师</li><li class="d">驱动精灵</li><li class="d">分区助手</li><li class="d">搜狗输入法</li><li class="d">uTools</li><li class="d">Quicker</li><li class="f">PowerToys</li><li class="f">Everything</li><li class="f">Bitwarden</li><li class="f">1Password</li><li class="f">NVIDIA App</li><li class="f">LocalSend</li></ul></section>
+      </div>
+      <p class="nobody" id="nobody" hidden>名单里没有它。没关系，它会按“其他程序”走，默认直连，你也可以单独给它选。</p>
+      <button class="more" id="more" type="button" aria-expanded="false" aria-controls="index">展开全部 301 个</button>
+    </section>
+
+    <section class="plain wrap" id="look">
+      <h2>谁在连哪里，一眼看到</h2>
+      <p class="lead">每个连接都列在右边：哪个程序、连的哪个网站、走的哪条线。走错了，鼠标移过去点一下就改。</p>
+      <figure class="shot">
+        <picture><source srcset="assets/app-dark.webp" media="(prefers-color-scheme: dark)" /><img src="assets/app.webp" width="1680" height="1230" loading="lazy" alt="MochiRoute 主窗口：左边按分类列出软件，每个都有“直连 / VPN”开关；右边是实时连接，写着程序名、网站和走的线路" /></picture>
+        <figcaption>真实界面，里面的软件和连接是示例。也有深色，跟随 Windows 的设置。</figcaption>
+      </figure>
+    </section>
+
+    <section class="force" id="force">
+      <div class="wrap">
+        <h2>不认系统代理的，也接得住</h2>
+        <p class="lead">平时 MochiRoute 靠系统代理分流，大多数软件都认。部分游戏、ssh 和一些下载工具不认，会从旁边溜过去。在设置里打开强制模式，就全都接住，UDP 也算。</p>
+        <div class="modes">
+          <figure><figcaption>平时</figcaption>
+            <svg viewBox="0 0 560 270" role="img" aria-label="平时：浏览器和微信经过 MochiRoute，按选择分成两条；部分游戏和 ssh 从旁边绕过">
+              <g stroke-width="11"><path class="t ink" stroke-dasharray="1 24" d="M118 164C190 164 190 252 300 252H540"/><path class="t ink" stroke-dasharray="1 24" d="M118 216C160 216 170 276 290 276H540"/><path class="t" style="stroke:var(--ear)" d="M118 48H136C196 48 176 132 250 132"/><path class="t" stroke="#fffaf0" d="M118 100H136C186 100 190 148 250 148"/><path class="t" style="stroke:var(--ear)" d="M330 132H376Q412 132 432 106T492 80H540"/><path class="t" stroke="#fffaf0" d="M330 148H376Q412 148 432 174T492 200H540"/></g>
+              <use href="#mochi" x="206" y="10" width="180" height="180"/>
+              <g><text x="0" y="54">浏览器</text><text x="0" y="106">微信</text><text x="0" y="170">部分游戏</text><text x="0" y="222">ssh</text></g>
+            </svg></figure>
+          <figure><figcaption>强制模式</figcaption>
+            <svg viewBox="0 0 560 270" role="img" aria-label="强制模式：所有程序都经过 MochiRoute，再按选择分成 VPN 和直连两条">
+              <g stroke-width="11"><path class="t" style="stroke:var(--ear)" d="M118 48H136C196 48 176 126 250 126"/><path class="t" stroke="#fffaf0" d="M118 100H136C186 100 190 137 250 137"/><path class="t" stroke="#fffaf0" d="M118 164H136C186 164 190 148 250 148"/><path class="t" style="stroke:var(--ear)" d="M118 216H136C196 216 176 159 250 159"/><path class="t" style="stroke:var(--ear)" d="M330 132H376Q412 132 432 106T492 80H540"/><path class="t" stroke="#fffaf0" d="M330 148H376Q412 148 432 174T492 200H540"/></g>
+              <use href="#mochi" x="206" y="10" width="180" height="180"/>
+              <g><text x="0" y="54">浏览器</text><text x="0" y="106">微信</text><text x="0" y="170">部分游戏</text><text x="0" y="222">ssh</text></g>
+            </svg></figure>
+        </div>
+        <dl class="facts">
+          <div><dt>管理员确认一次</dt><dd>只在第一次打开时问，以后不再弹。不用强制模式，就完全不需要管理员权限。</dd></div>
+          <div><dt>会多一块虚拟网卡</dt><dd>生效时流量都从它经过，局域网除外。大流量下载时会多占一点 CPU。</dd></div>
+          <div><dt>网络不通会自动关掉</dt><dd>软件退出或崩溃时，虚拟网卡跟着消失，网络恢复原样。</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="plain wrap" id="back">
+      <h2>关掉它，网络还是原来的样子</h2>
+      <dl class="facts">
+        <div><dt>退出就还原</dt><dd>动系统代理和环境变量之前，先把原来的存一份。正常退出会还原，被强行结束也会，有一个守护进程盯着。</dd></div>
+        <div><dt>VPN 断了，你说怎么办</dt><dd>选了 VPN 的程序可以先走直连，也可以直接禁止联网，免得漏出真实 IP。VPN 一恢复就换回来。</dd></div>
+        <div><dt>连过哪些网站，不存也不传</dt><dd>实时连接只在内存里，退出就没了。没有账号，没有统计，有新版本也只是提醒。<a href="privacy.html">隐私说明</a></dd></div>
+      </dl>
+    </section>
+
+    <section class="plain wrap" id="get">
+      <h2>四步就能用</h2>
+      <ol class="stops">
+        <li><h3>下载安装包</h3><p>Windows 10 或 11，64 位。</p><a class="sign" data-dl="mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-v1.2.0/MochiRoute-Setup-1.2.0.exe">下载（国内加速）</a><a class="alt" data-dl="github" href="https://github.com/2061311947/MochiMind-site/releases/download/route-v1.2.0/MochiRoute-Setup-1.2.0.exe">从 GitHub 下载</a></li>
+        <li><h3>双击安装</h3><p>如果弹出“Windows 已保护你的电脑”，点“更多信息”，再点“仍要运行”。安装包没有买数字签名，所以会有这一步。</p></li>
+        <li><h3>先开 VPN，再开它</h3><p>FlClash、Clash Verge、v2rayN 这类会在本机开代理端口的都行。VPN 软件自己的虚拟网卡（TUN）要关掉。</p></li>
+        <li><h3>打开总开关</h3><p>在窗口左上角。已经开着的终端和编辑器要重开一次。</p></li>
+      </ol>
+      <p class="meta">版本 <span data-v="version">1.2.0</span>，<span data-v="date">2026-12-17</span> 发布，<span data-v="size">约 22 MB（23,045,632 字节）</span>。已经装过的，直接安装就是更新，你的选择会保留。<br />SHA-256：<code data-v="sha256">511c6061dd98010f8b816123f88e823df511e08d2a5edc95404fefc396c25766</code></p>
+    </section>
+
+    <section class="plain wrap" id="know">
+      <h2>先说清楚</h2>
+      <dl class="know">
+        <div><dt>它不是 VPN</dt><dd>不带节点，也不卖流量，只决定每个程序走哪条路。VPN 要你自己有。</dd></div>
+        <div><dt>“走 VPN”是交给你的 VPN 软件</dt><dd>如果 VPN 软件开的是“规则”模式，国内网站仍可能由它安排直连。想全部从国外出去，把它调成“全局”。</dd></div>
+        <div><dt>有一种电脑装不了</dt><dd>开着“智能应用控制”的 Windows 11，会直接拦下没有数字签名的软件。</dd></div>
+        <div><dt>程序按文件名区分</dt><dd>两个程序的 exe 同名时会一起切换。平时很少碰到。</dd></div>
+      </dl>
+    </section>
+
+    <section class="plain wrap" id="family">
+      <h2>同一个作者的其他软件</h2>
+      <ul class="kin">
+        <li><a href="../"><img src="../assets/icon.svg" width="72" height="72" loading="lazy" alt="" /><b>MochiMind</b><small>会长成思维导图的 AI 学习笔记本</small></a></li>
+        <li><a href="https://canvas.mochimind.cc/intro/" rel="noopener"><img src="../manage/assets/kin/print.svg" width="72" height="72" loading="lazy" alt="" /><b>MochiPrint</b><small>魔法画板，用 AI 出图、出视频</small></a></li>
+        <li><a href="../browser/"><img src="../browser/assets/icon.png" width="72" height="72" loading="lazy" alt="" /><b>MochiBrowser</b><small>麻薯隔绝浏览器，多个账号互不关联</small></a></li>
+        <li><a href="../git/"><img src="../git/assets/logo.svg" width="72" height="72" loading="lazy" alt="" /><b>MochiGit</b><small>把 GitHub 当聊天软件来用</small></a></li>
+        <li><a href="../manage/"><img src="../manage/assets/logo.svg" width="72" height="72" loading="lazy" alt="" /><b>MochiManage</b><small>手机空间管家，搬走、对好、再删</small></a></li>
+        <li><a href="https://github.com/2061311947/MochiSandbox" rel="noopener"><svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#bdf0dc"/><path d="m26 12 13 7v14l-13 7-13-7V19z" fill="#fff" stroke="#16875f" stroke-width="2.6" stroke-linejoin="round"/><path d="m13 19 13 7 13-7M26 26v14" fill="none" stroke="#16875f" stroke-width="2.6" stroke-linejoin="round"/></svg><b>MochiSandbox</b><small>麻薯沙盒，开源，开发中</small></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="end-line">
+    <div class="wrap">
+      <nav aria-label="其他链接"><a href="../#support">请作者喝杯奶茶</a><a href="mailto:2061311947liu@gmail.com?subject=MochiRoute">写信给作者</a><a href="privacy.html">隐私说明</a><a href="../">MochiMind 主页</a></nav>
+      <p>强制模式用的是开源内核 mihomo（GPL-3.0），源码在<a href="https://github.com/2061311947/MochiMind-site/releases/tag/route-v1.2.0" rel="noopener">发布页</a>。</p>
+      <p>MochiRoute 由个人开发，和上面提到的软件、网站都没有关联。请按当地的法律使用 VPN。</p>
+      <p>© 2026 MochiMind 作者</p>
+    </div>
+  </footer>
+
+  <script>
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+    // 标题：小球沿着“走”的最后一笔跑到麻薯那里，再从左耳或右耳出去
+    {
+      const runs = [...document.querySelectorAll('h1 svg')].map((svg) => {
+        const road = svg.querySelector('.road'), ball = svg.querySelector('.ball'), m = svg.querySelector('use[href="#mochi"]');
+        const x = +m.getAttribute('x'), y = +m.getAttribute('y'), k = +m.getAttribute('width') / 512, at = (px, py) => [x + px * k, y + py * k];
+        return { svg, ball, road, len: road.getTotalLength(), top: at(256, 206), ears: [at(112, 78), at(400, 78)], home: [ball.cx.baseVal.value, ball.cy.baseVal.value] };
+      });
+      const ease = (t) => t * t * (3 - 2 * t), mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      let side = 1, last = 0, seen = true;
+      const paint = (now) => {
+        const t = (now % 4600) / 4600; if (t < last) side = 1 - side; last = t;
+        for (const r of runs) {
+          if (!r.svg.getBoundingClientRect().width) continue;
+          let p, o = 1;
+          if (t < .5) { const q = r.road.getPointAtLength(r.len * ease(t / .5)); p = [q.x, q.y]; o = Math.min(1, t * 16); if (t > .47) o = (.5 - t) / .03; }
+          else if (t < .6) { const s = (t - .5) / .1; p = [r.top[0], r.top[1] + 70 * (1 - Math.sin(s * Math.PI / 2))]; o = Math.min(1, s * 2); }
+          else if (t < .7) p = r.top;
+          else if (t < .86) { const s = ease((t - .7) / .16); p = mix(r.top, r.ears[side], s); p[1] -= Math.sin(s * Math.PI) * 34; o = s > .8 ? (1 - s) / .2 : 1; }
+          else { p = r.ears[side]; o = 0; }
+          r.ball.setAttribute('cx', p[0]); r.ball.setAttribute('cy', p[1]); r.ball.setAttribute('opacity', o);
+        }
+        if (seen && !calm.matches) requestAnimationFrame(paint);
+      };
+      const still = () => { for (const r of runs) { r.ball.setAttribute('cx', r.home[0]); r.ball.setAttribute('cy', r.home[1]); r.ball.setAttribute('opacity', 1); } };
+      new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was && !calm.matches) requestAnimationFrame(paint); }).observe(document.querySelector('h1'));
+      calm.addEventListener('change', () => (calm.matches ? still() : requestAnimationFrame(paint)));
+      if (!calm.matches) requestAnimationFrame(paint);
+    }
+
+    // 调度台：每个程序一条线，接到它走的那一站。换路时线跟着滑过去
+    {
+      const board = document.getElementById('board'), svg = board.querySelector('svg'), NS = 'http://www.w3.org/2000/svg';
+      const power = board.querySelector('.power'), boxes = { v: board.querySelector('.end.v'), d: board.querySelector('.end.d') };
+      const layers = {}; // 同一条路的线并在一起；两条路交叉时，直连的从上面跨过去
+      for (const k of ['v-under', 'v-line', 'd-under', 'd-line']) svg.append(layers[k] = document.createElementNS(NS, 'g'));
+      const apps = [...board.querySelectorAll('.apps li')].map((row) => {
+        const make = (cls, width) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', 't ' + cls); p.setAttribute('stroke-width', width); return p; };
+        return { row, button: row.querySelector('button'), under: make('', 17), line: make('', 9), dots: make('flow', 8), slot: document.createElement('li'), now: null };
+      });
+      const on = () => power.getAttribute('aria-checked') === 'true';
+      const lane = (a) => (on() && a.button.getAttribute('aria-checked') === 'true' ? 'v' : 'd');
+      const place = () => { // 各自落到哪一站
+        for (const k of ['v', 'd']) {
+          const list = boxes[k].querySelector('ul'), mine = apps.filter((a) => lane(a) === k);
+          list.replaceChildren(...mine.map((a) => { a.slot.textContent = a.row.dataset[k === 'v' ? 'vpn' : 'direct']; return a.slot; }));
+          const none = boxes[k].querySelector('.none'); none.hidden = mine.length > 0;
+          if (k === 'v') none.textContent = on() ? '没有程序走这条' : 'VPN 没开，先都走直连。一打开就自动换回来。';
+        }
+        board.classList.toggle('off', !on()); power.firstElementChild.textContent = on() ? 'VPN 开着' : 'VPN 关了';
+      };
+      const goal = (a) => {
+        const b = board.getBoundingClientRect(), r = a.row.getBoundingClientRect(), s = a.slot.getBoundingClientRect(), box = a.slot.closest('.end').getBoundingClientRect(), v = lane(a) === 'v';
+        const narrow = box.left < r.right; // 手机：站在程序下面而不是右边，线从右侧绕下去
+        return { x1: r.right - b.left, y1: r.top + r.height / 2 - b.top, x2: (narrow ? box.right : box.left) - b.left, y2: s.top + s.height / 2 - b.top, rail: v ? 13 : 27, narrow };
+      };
+      const draw = (g) => {
+        if (!g.narrow) { const m = (g.x1 + g.x2) / 2; return `M${g.x1} ${g.y1}C${m} ${g.y1} ${m} ${g.y2} ${g.x2} ${g.y2}`; }
+        const x = g.x1 + g.rail, r = 12; return `M${g.x1} ${g.y1}H${x - r}Q${x} ${g.y1} ${x} ${g.y1 + r}V${g.y2 - r}Q${x} ${g.y2} ${x - r} ${g.y2}H${g.x2}`;
+      };
+      const show = (a) => {
+        const d = draw(a.now), k = lane(a), v = k === 'v', set = (p, o) => { for (const k in o) p.setAttribute(k, o[k]); };
+        if (a.under.parentNode !== layers[k + '-under']) { layers[k + '-under'].append(a.under); layers[k + '-line'].append(a.line, a.dots); }
+        set(a.under, { d, stroke: 'var(--pine)' }); set(a.line, { d, stroke: v ? 'var(--go)' : 'var(--rice)' });
+        set(a.dots, { d, stroke: v ? '#0e5a33' : '#d18a1e', 'stroke-dasharray': '0 64' });
+      };
+      let frame = 0;
+      const settle = (smooth) => {
+        place(); cancelAnimationFrame(frame);
+        const from = apps.map((a) => a.now), to = apps.map(goal);
+        if (!smooth || calm.matches || !from[0] || from[0].narrow !== to[0].narrow) { apps.forEach((a, i) => { a.now = to[i]; show(a); }); return; }
+        const start = performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - start) / 420), e = 1 - Math.pow(1 - t, 3);
+          apps.forEach((a, i) => { a.now = { ...to[i] }; for (const k of ['x2', 'y2', 'rail']) a.now[k] = from[i][k] + (to[i][k] - from[i][k]) * e; show(a); });
+          if (t < 1) frame = requestAnimationFrame(step);
+        };
+        frame = requestAnimationFrame(step);
+      };
+      for (const b of [...apps.map((a) => a.button), power]) b.addEventListener('click', () => { b.setAttribute('aria-checked', b.getAttribute('aria-checked') === 'true' ? 'false' : 'true'); settle(true); });
+      new ResizeObserver(() => settle(false)).observe(board);
+      if (document.fonts) document.fonts.ready.then(() => settle(false));
+    }
+
+    // 名单：搜索和展开
+    {
+      const index = document.getElementById('index'), q = document.getElementById('q'), more = document.getElementById('more'), nobody = document.getElementById('nobody');
+      let open = false;
+      const refresh = () => {
+        const want = q.value.trim().toLowerCase(); let hits = 0;
+        for (const s of index.children) {
+          const whole = want && s.firstElementChild.textContent.toLowerCase().includes(want); let here = 0;
+          for (const li of s.querySelectorAll('li')) { li.hidden = !!want && !whole && !li.textContent.toLowerCase().includes(want); if (!li.hidden) here++; }
+          s.hidden = !here; hits += here;
+        }
+        nobody.hidden = hits > 0; index.hidden = !hits; more.hidden = !!want; index.classList.toggle('open', open || !!want);
+        more.textContent = open ? '收起' : more.dataset.all; more.setAttribute('aria-expanded', open);
+      };
+      more.dataset.all = more.textContent;
+      q.addEventListener('input', refresh);
+      more.addEventListener('click', () => { open = !open; refresh(); if (!open) document.getElementById('list').scrollIntoView(); });
+    }
+
+    // 版本、大小、校验码、下载地址以 version.json 为准（软件里的“检查更新”读的也是它）；读不到就用页面上写好的
+    {
+      const ok = (v) => typeof v === 'string' && v, ours = (u) => ok(u) && /^https:\/\/(gh-proxy\.com\/https:\/\/)?github\.com\/2061311947\/MochiMind-site\//.test(u);
+      fetch('version.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((v) => {
+        if (!v || v.product !== 'MochiRoute') return;
+        for (const k of ['version', 'date', 'size', 'sha256']) if (ok(v[k])) document.querySelectorAll(`[data-v="${k}"]`).forEach((el) => (el.textContent = v[k]));
+        for (const [k, u] of [['mirror', v.mirror], ['github', v.exe]]) if (ours(u)) document.querySelectorAll(`a[data-dl="${k}"]`).forEach((a) => (a.href = u));
+      }).catch(() => {});
+    }
+  </script>
+</body>
+</html>
