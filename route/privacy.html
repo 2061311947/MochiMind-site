@@ -44,7 +44,7 @@
     <div class="wrap">
       <div class="top"><a class="who" href="./"><img src="assets/logo.svg" width="36" height="36" alt="" />MochiRoute</a><a href="./">回到介绍页</a></div>
       <h1>流量从它这里过，它不留</h1>
-      <p class="when">2026 年 12 月 17 日起生效，适用于 MochiRoute 1.2.0 及以后的版本</p>
+      <p class="when">2026 年 12 月 17 日起生效，适用于电脑版 1.2.0、安卓版 1.0.0 及以后的版本</p>
       <svg class="pass" viewBox="0 0 1080 210" role="img" aria-label="一条路从麻薯身边经过，分成两条继续往前，没有通向别处的支线">
         <defs><radialGradient id="rice" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff9ee"/><stop offset="1" stop-color="#f1dcc0"/></radialGradient></defs>
         <g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
@@ -63,8 +63,8 @@
 
   <main class="wrap">
     <ul class="gist">
-      <li><b>分路在你自己的电脑上做</b>流量从你的电脑直接出去，或者交给你的 VPN 软件，不经过我们的服务器。我们也没有这样的服务器。</li>
-      <li><b>连过哪些网站，不存也不传</b>界面上的实时连接只在内存里，最多留 300 条，退出就没了。</li>
+      <li><b>分路在你自己的电脑或手机上做</b>流量从你的设备直接出去，或者交给你的 VPN 软件，不经过我们的服务器。我们也没有这样的服务器。</li>
+      <li><b>连过哪些网站，不存也不传</b>电脑版界面上的实时连接只在内存里，最多留 300 条，退出就没了。安卓版只记每个软件用了多少流量，也不存盘。</li>
       <li><b>没有账号，没有统计</b>不用注册，不上报使用情况和崩溃，也不出售或分享任何数据。</li>
     </ul>
 
@@ -133,6 +133,20 @@
       </div>
     </section>
 
+    <section id="android">
+      <h2>安卓版</h2>
+      <div>
+        <p>安卓版借用系统的 VPN 功能来分路，所以第一次打开总开关时，系统会问是否允许它建立 VPN 连接。只有你选了 VPN 的软件会进到这个连接里，再交给你手机上的 VPN 软件；选了直连的软件完全不经过它。</p>
+        <ul>
+          <li><b>它会看到：</b>手机上装了哪些软件，名字和图标用来列清单；走 VPN 的软件连的网站名、端口和流量大小，用来转发和显示每个软件的用量。这些只在内存里，关掉分流就没了。网页内容和电脑版一样，只转发，不解密。</li>
+          <li><b>存在手机上的：</b>你的选择、各个开关、手动填的代理地址，以及上次读到的版本文件，都在它自己的应用数据里，别的软件读不到。</li>
+          <li><b>它自己会联系谁：</b>打开它时检查新版本，最多 6 小时一次，请求里只有“MochiRoute-Android/版本号”；你点“查出口”时，从两条线各打开一个网页（<code>chatgpt.com</code>、<code>www.cloudflare.com</code>）。为了找到你的 VPN 软件，它会在手机本机试几个常见的代理端口，例如 7890，不会连到手机外面。</li>
+          <li><b>它要的权限：</b>VPN（分路），读取应用列表（列出软件），通知（显示正在分流，可以拒绝），开机启动（只在你打开“开机自动开启”时用）。不要位置、通讯录、相机这类权限。</li>
+          <li><b>怎么删除：</b>在手机的应用管理里卸载 MochiRoute，上面这些数据会一起删掉。</li>
+        </ul>
+      </div>
+    </section>
+
     <section id="contact">
       <h2>变更和联系方式</h2>
       <div><p>这份说明如果有改动，会更新在这个页面上，并改掉上面的生效日期。有问题或建议，请写信到 <a href="mailto:2061311947liu@gmail.com?subject=MochiRoute">2061311947liu@gmail.com</a>。</p></div>
@@ -141,12 +155,13 @@
     <section id="en" lang="en">
       <h2>English summary</h2>
       <div>
-        <p>Effective 17 December 2026, for MochiRoute 1.2.0 and later on Windows. MochiRoute is made by an individual developer.</p>
+        <p>Effective 17 December 2026, for MochiRoute 1.2.0 and later on Windows and 1.0.0 and later on Android. MochiRoute is made by an individual developer.</p>
         <ul>
           <li><b>Routing happens on your own PC.</b> Traffic goes straight out or to your own VPN client. It never passes through a server of ours.</li>
           <li><b>What it sees:</b> running and installed programs, and for each connection the program, the host name and the amount of data. This stays in memory (the last 300 connections) and is neither saved nor sent. HTTPS is forwarded as is and never decrypted, and no certificate is installed.</li>
           <li><b>Stored on your PC</b>, in the <code>data</code> folder next to the program: your choices, the network settings to restore, the last version file and an error log.</li>
           <li><b>Its own connections:</b> a public version file on <code>mochimind.cc</code> at start-up and every 6 hours, sending only the app name and version; an empty request to Microsoft, Baidu and Tencent when the forced mode starts; <code>chatgpt.com</code> and <code>www.cloudflare.com</code> when you click to check your exit IP. These sites can see your IP address, as any website can.</li>
+          <li><b>On Android</b> it uses the system VPN feature: only the apps you choose enter it and are handed to the VPN app on your phone. It lists your installed apps, and counts each routed app's traffic in memory only. Your choices stay in the app's private storage. It checks the same version file at most every 6 hours, opens the two exit-check pages only when you tap, and probes a few local proxy ports such as 7890 on the phone itself. Permissions: VPN, the app list, notifications and start at boot.</li>
           <li><b>No accounts, analytics or crash reports.</b> Uninstalling restores your settings and removes all of the files above.</li>
           <li><b>Contact:</b> <a href="mailto:2061311947liu@gmail.com?subject=MochiRoute">2061311947liu@gmail.com</a></li>
         </ul>

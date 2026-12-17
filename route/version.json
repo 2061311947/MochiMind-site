@@ -12,5 +12,19 @@
   "mirror": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-v1.2.0/MochiRoute-Setup-1.2.0.exe",
   "page": "https://mochimind.cc/route/#get",
   "size": "约 22 MB（23,045,632 字节）",
-  "sha256": "511c6061dd98010f8b816123f88e823df511e08d2a5edc95404fefc396c25766"
+  "sha256": "511c6061dd98010f8b816123f88e823df511e08d2a5edc95404fefc396c25766",
+  "android": {
+    "version": "1.0.0",
+    "date": "2026-12-17",
+    "notes": [
+      "第一次发布",
+      "手机上每个软件自己选走 VPN 还是直连，内置 374 个常用软件的默认走法",
+      "配合 FlClash、Clash Meta、v2rayNG、NekoBox、Hiddify 使用"
+    ],
+    "apk": "https://github.com/2061311947/MochiMind-site/releases/download/route-android-v1.0.0/MochiRoute-Android-1.0.0.apk",
+    "mirror": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-android-v1.0.0/MochiRoute-Android-1.0.0.apk",
+    "page": "https://mochimind.cc/route/#android",
+    "size": "约 0.2 MB（215,526 字节）",
+    "sha256": "48f3a36147132843c8e1dc872539c5893ab6129946d900a7475637f05eb43e7b"
+  }
 }
