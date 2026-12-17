@@ -44,7 +44,7 @@
     <div class="wrap">
       <div class="top"><a class="who" href="./"><img src="assets/logo.svg" width="36" height="36" alt="" />MochiRoute</a><a href="./">回到介绍页</a></div>
       <h1>流量从它这里过，它不留</h1>
-      <p class="when">2026 年 12 月 17 日起生效，适用于电脑版 1.2.0、安卓版 1.0.0 及以后的版本</p>
+      <p class="when">2026 年 12 月 17 日起生效，适用于电脑版 1.2.0、安卓版 1.0.0、Mac 版 1.0.0 及以后的版本</p>
       <svg class="pass" viewBox="0 0 1080 210" role="img" aria-label="一条路从麻薯身边经过，分成两条继续往前，没有通向别处的支线">
         <defs><radialGradient id="rice" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff9ee"/><stop offset="1" stop-color="#f1dcc0"/></radialGradient></defs>
         <g fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">
@@ -147,6 +147,20 @@
       </div>
     </section>
 
+    <section id="mac">
+      <h2>Mac 版</h2>
+      <div>
+        <p>Mac 版打开总开关时，把系统的网络代理指向它自己（<code>127.0.0.1:7899</code>），再看每个连接是哪个软件发起的：选了 VPN 的交给你 Mac 上的 VPN 软件，其余直连。关掉总开关或退出时改回原样；它意外退出时，由一个和它一起启动的小程序改回去。</p>
+        <ul>
+          <li><b>它会看到：</b>“应用程序”文件夹里装了哪些软件，名字和图标用来列清单；每个连接是哪个软件发起的、连的网站名，用来决定走哪条路。这些只在内存里，不存也不传。网页内容只转发，不解密，也不装证书。</li>
+          <li><b>存在 Mac 上的：</b>你的选择、各个开关、手动填的代理地址、上次读到的版本文件，以及改系统代理前的原样（用来还原），都在 <code>~/Library/Application Support/MochiRoute</code> 里。</li>
+          <li><b>它自己会联系谁：</b>打开它时检查新版本，最多 6 小时一次，请求里只有“MochiRoute-Mac/版本号”；你点“查出口”时，从两条线各打开一个网页（<code>chatgpt.com</code>、<code>www.cloudflare.com</code>）。为了找到你的 VPN 软件，它会在本机试几个常见的代理端口，例如 7890。</li>
+          <li><b>它会改的系统设置：</b>网络代理（网页、安全网页和 SOCKS 代理，以及不经过代理的地址），关掉时改回原样。这台 Mac 改代理要管理员密码时，会弹系统自己的密码框，密码不经过它。“开机自动启动”只在你打开时才设。</li>
+          <li><b>怎么删除：</b>先关掉总开关并退出它，再把它从“应用程序”拖到废纸篓；想连设置一起删，再删掉上面那个文件夹。</li>
+        </ul>
+      </div>
+    </section>
+
     <section id="contact">
       <h2>变更和联系方式</h2>
       <div><p>这份说明如果有改动，会更新在这个页面上，并改掉上面的生效日期。有问题或建议，请写信到 <a href="mailto:2061311947liu@gmail.com?subject=MochiRoute">2061311947liu@gmail.com</a>。</p></div>
@@ -155,13 +169,14 @@
     <section id="en" lang="en">
       <h2>English summary</h2>
       <div>
-        <p>Effective 17 December 2026, for MochiRoute 1.2.0 and later on Windows and 1.0.0 and later on Android. MochiRoute is made by an individual developer.</p>
+        <p>Effective 17 December 2026, for MochiRoute 1.2.0 and later on Windows, 1.0.0 and later on Android, and 1.0.0 and later on Mac. MochiRoute is made by an individual developer.</p>
         <ul>
           <li><b>Routing happens on your own PC.</b> Traffic goes straight out or to your own VPN client. It never passes through a server of ours.</li>
           <li><b>What it sees:</b> running and installed programs, and for each connection the program, the host name and the amount of data. This stays in memory (the last 300 connections) and is neither saved nor sent. HTTPS is forwarded as is and never decrypted, and no certificate is installed.</li>
           <li><b>Stored on your PC</b>, in the <code>data</code> folder next to the program: your choices, the network settings to restore, the last version file and an error log.</li>
           <li><b>Its own connections:</b> a public version file on <code>mochimind.cc</code> at start-up and every 6 hours, sending only the app name and version; an empty request to Microsoft, Baidu and Tencent when the forced mode starts; <code>chatgpt.com</code> and <code>www.cloudflare.com</code> when you click to check your exit IP. These sites can see your IP address, as any website can.</li>
           <li><b>On Android</b> it uses the system VPN feature: only the apps you choose enter it and are handed to the VPN app on your phone. It lists your installed apps, and counts each routed app's traffic in memory only. Your choices stay in the app's private storage. It checks the same version file at most every 6 hours, opens the two exit-check pages only when you tap, and probes a few local proxy ports such as 7890 on the phone itself. Permissions: VPN, the app list, notifications and start at boot.</li>
+          <li><b>On Mac</b> it points the system proxy at itself while routing is on, and restores the previous settings when you turn it off or quit; a small helper restores them if the app is killed. It lists the apps in your Applications folders and looks up which app made each connection, in memory only. Your choices and the settings to restore are stored in <code>~/Library/Application Support/MochiRoute</code>. It checks the same version file at most every 6 hours, opens the two exit-check pages only when you click, and probes a few local proxy ports such as 7890.</li>
           <li><b>No accounts, analytics or crash reports.</b> Uninstalling restores your settings and removes all of the files above.</li>
           <li><b>Contact:</b> <a href="mailto:2061311947liu@gmail.com?subject=MochiRoute">2061311947liu@gmail.com</a></li>
         </ul>

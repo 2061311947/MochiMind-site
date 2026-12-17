@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MochiRoute：开着 VPN，程序各走各路</title>
-  <meta name="description" content="开着 VPN 时，自己选哪些程序走 VPN，其余的直连。微信、网盘、游戏不绕路，浏览器、终端、AI 工具走 VPN。内置 301 个常用软件的默认走法。免费，有 Windows 版和安卓版。" />
+  <meta name="description" content="开着 VPN 时，自己选哪些程序走 VPN，其余的直连。微信、网盘、游戏不绕路，浏览器、终端、AI 工具走 VPN。内置 301 个常用软件的默认走法。免费，有 Windows 版、安卓版和 Mac 版。" />
   <link rel="canonical" href="https://mochimind.cc/route/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://mochimind.cc/route/" />
   <meta property="og:title" content="MochiRoute：开着 VPN，程序各走各路" />
-  <meta property="og:description" content="哪些程序走 VPN，哪些直连，自己一个个选。Windows 和安卓都有，免费。" />
+  <meta property="og:description" content="哪些程序走 VPN，哪些直连，自己一个个选。Windows、安卓和 Mac 都有，免费。" />
   <meta property="og:image" content="https://mochimind.cc/route/assets/og.jpg" />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <style>
@@ -117,6 +117,12 @@
     .stops > li::after { content: counter(stop); position: absolute; left: 0; top: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--paper); border: 5px solid var(--vpn); font: 700 15px/30px var(--sans); text-align: center; }
     .stops h3 { font-size: 20px; line-height: 1.5; } .stops p { color: var(--ink-2); font-size: 16px; line-height: 1.75; margin-top: 6px; }
     .stops .sign { margin-top: 16px; } .stops .alt { display: block; margin-top: 12px; font-size: 16px; }
+    /* Mac 版：左边四站竖着排，右边一个 Mac 窗口 */
+    .macs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 34px clamp(36px, 6vw, 96px); align-items: start; margin-top: 44px; }
+    .macs > figure { grid-column: 2; grid-row: 1; margin: 0; } .macs > div { grid-column: 1; grid-row: 1; }
+    .macs img { display: block; width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 40px 70px -42px rgba(20, 55, 42, .7); }
+    .macs figcaption { margin-top: 14px; font-size: 14.5px; color: var(--ink-3); }
+    .macs .meta { margin-top: 10px; } .macs .alt a { color: inherit; }
     /* 安卓版：左边一部手机，右边三站竖着排 */
     .take small a { color: inherit; font-weight: 700; }
     .droid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 34px clamp(36px, 6vw, 96px); align-items: start; margin-top: 44px; }
@@ -148,6 +154,7 @@
       .board { display: block; padding-right: 34px; } .apps { gap: 8px; } .ends { margin-top: 30px; gap: 12px; } .apps li { min-height: 58px; padding-left: 14px; } .apps small { display: none; } .lane { width: 122px; }
       .find, .modes, .know { grid-template-columns: 1fr; } .index { max-height: 480px; columns: 2 150px; column-gap: 24px; } .index li { font-size: 15px; }
       .droid { grid-template-columns: 1fr; } .phone { max-width: 320px; }
+      .macs { grid-template-columns: 1fr; } .macs > figure, .macs > div { grid-column: 1; grid-row: auto; }
       .shot { overflow-x: auto; margin-inline: calc(-1 * var(--pad)); padding-inline: var(--pad); } .shot img { width: 780px; max-width: none; } .shot figcaption { position: sticky; left: 0; max-width: calc(100vw - 2 * var(--pad)); }
     }
     @media (max-width: 460px) { .kin { grid-template-columns: 1fr 1fr; } .end h3 small { display: block; margin: 0; } }
@@ -185,7 +192,7 @@
     <div class="wrap">
       <div class="top">
         <a class="who" href="#top"><img src="assets/logo.svg" width="36" height="36" alt="" />MochiRoute</a>
-        <nav aria-label="这一页的内容"><a href="#try">试一下</a><a href="#list">默认走法</a><a href="#force">强制模式</a><a href="#android">安卓版</a><a class="keep" href="#get">下载</a></nav>
+        <nav aria-label="这一页的内容"><a href="#try">试一下</a><a href="#list">默认走法</a><a href="#force">强制模式</a><a href="#android">安卓版</a><a href="#mac">Mac 版</a><a class="keep" href="#get">下载</a></nav>
       </div>
       <h1>
         <span class="sr">各走各路</span>
@@ -204,7 +211,7 @@
         <p>开着 VPN，不用什么都绕出国。微信、网盘、游戏照样直连，浏览器、终端和 AI 工具走 VPN。每个程序走哪条，你来选。</p>
         <div class="take">
           <a class="sign" data-dl="mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-v1.2.0/MochiRoute-Setup-1.2.0.exe">下载 Windows 版</a>
-          <small>版本 <span data-v="version">1.2.0</span>，约 22 MB，免费<br />不提供 VPN，要配合你自己的 VPN 软件<br /><a href="#android">手机上用：安卓版 →</a></small>
+          <small>版本 <span data-v="version">1.2.0</span>，约 22 MB，免费<br />不提供 VPN，要配合你自己的 VPN 软件<br /><a href="#android">安卓版 →</a>　<a href="#mac">Mac 版 →</a></small>
         </div>
       </div>
     </div>
@@ -334,6 +341,26 @@
       </div>
     </section>
 
+    <section class="plain wrap" id="mac">
+      <h2>Mac 上也能分</h2>
+      <p class="lead">Mac 版：每个软件自己选走 VPN 还是直连，用法和 Windows 版一样。关掉窗口后在菜单栏里接着分流；VPN 软件断开时，选了 VPN 的软件不会改走直连。</p>
+      <div class="macs">
+        <figure>
+          <img src="assets/mac.webp" width="980" height="676" loading="lazy" alt="MochiRoute Mac 版窗口：总开关下面分出直连和 VPN 两条路，再往下按分类列出这台 Mac 上的软件，每个都有“直连 / VPN”开关" />
+          <figcaption>在 macOS 上截的真实界面。也有深色，跟随系统的设置。</figcaption>
+        </figure>
+        <div>
+          <ol class="stops down">
+            <li><h3>下载安装包</h3><p>macOS 12 或更新。不知道是哪种芯片：点左上角苹果标志 →“关于本机”，写着 M1、M2 这类的是 Apple 芯片。</p><a class="sign" data-mdl="arm64-mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.0.0/MochiRoute-Mac-1.0.0-arm64.dmg">下载 Apple 芯片版</a><a class="alt" data-mdl="x64-mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.0.0/MochiRoute-Mac-1.0.0-x64.dmg">下载 Intel 芯片版</a><p class="alt">上面两个是国内加速地址。也可以从 GitHub 下载：<a data-mdl="arm64-github" href="https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.0.0/MochiRoute-Mac-1.0.0-arm64.dmg">Apple 芯片版</a>、<a data-mdl="x64-github" href="https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.0.0/MochiRoute-Mac-1.0.0-x64.dmg">Intel 芯片版</a></p></li>
+            <li><h3>拖进“应用程序”，第一次这样打开</h3><p>如果提示“无法验证开发者”或“Apple 无法检查”，先点“完成”，再打开“系统设置 → 隐私与安全性”，在下面找到 MochiRoute，点“仍要打开”。没有买苹果的开发者账号，所以每台 Mac 第一次都要这样做。</p></li>
+            <li><h3>关掉 VPN 软件的“系统代理”</h3><p>系统代理由 MochiRoute 来设，两边都开会抢。“TUN”“增强模式”也要关，开着时所有软件都会被它带走。</p></li>
+            <li><h3>打开总开关</h3><p>在窗口最上面。有的 Mac 会弹出系统的密码框，输入开机密码就行，密码不经过 MochiRoute。</p></li>
+          </ol>
+          <p class="meta">Mac 版 <span data-m="version">1.0.0</span>，<span data-m="date">2026-12-17</span> 发布。已经装过的，拖进“应用程序”替换就是更新，你的选择会保留。<br />Apple 芯片版 <span data-m="arm64-size">约 130 MB（136,645,295 字节）</span>，SHA-256：<code data-m="arm64-sha256">c765c367311dc75d7d1c4eb4f9a584f7d005643db9c14919005c71490ca19de4</code><br />Intel 芯片版 <span data-m="x64-size">约 139 MB（146,064,633 字节）</span>，SHA-256：<code data-m="x64-sha256">28f944b853c4bab540113e66240f49decfd7037835960ccb7993809636e4da1c</code></p>
+        </div>
+      </div>
+    </section>
+
     <section class="plain wrap" id="know">
       <h2>先说清楚</h2>
       <dl class="know">
@@ -342,6 +369,7 @@
         <div><dt>有一种电脑装不了</dt><dd>开着“智能应用控制”的 Windows 11，会直接拦下没有数字签名的软件。</dd></div>
         <div><dt>程序按文件名区分</dt><dd>两个程序的 exe 同名时会一起切换。平时很少碰到。</dd></div>
         <div><dt>手机强行关掉安卓版时</dt><dd>选了 VPN 的软件会暂时变成直连。一般 15 分钟内自动恢复，打开一次 MochiRoute 会马上恢复。</dd></div>
+        <div><dt>Mac 版只管用系统代理的软件</dt><dd>浏览器和大多数软件都用。终端里的命令不读系统代理，可以在设置里复制一行命令；没有 Windows 版那样的强制模式。Safari 和用系统网页组件的软件一起切换。</dd></div>
         <div><dt>FlClash 自己也能按软件选</dt><dd>它的“访问控制”也行。MochiRoute 多的是内置名单、每个软件用了多少流量，换 VPN 软件时也不用重新选。</dd></div>
       </dl>
     </section>
@@ -484,6 +512,16 @@
         if (p && typeof p === 'object') {
           for (const k of ['version', 'date', 'size', 'sha256']) if (ok(p[k])) document.querySelectorAll(`[data-a="${k}"]`).forEach((el) => (el.textContent = p[k]));
           for (const [k, u] of [['mirror', p.mirror], ['github', p.apk]]) if (ours(u)) document.querySelectorAll(`a[data-adl="${k}"]`).forEach((a) => (a.href = u));
+        }
+        const m = v.mac;   // Mac 版那一段，Mac 上的“检查更新”读的也是它
+        if (m && typeof m === 'object') {
+          for (const k of ['version', 'date']) if (ok(m[k])) document.querySelectorAll(`[data-m="${k}"]`).forEach((el) => (el.textContent = m[k]));
+          for (const arch of ['arm64', 'x64']) {
+            const a = m[arch];
+            if (!a || typeof a !== 'object') continue;
+            for (const k of ['size', 'sha256']) if (ok(a[k])) document.querySelectorAll(`[data-m="${arch}-${k}"]`).forEach((el) => (el.textContent = a[k]));
+            for (const [k, u] of [['mirror', a.mirror], ['github', a.dmg]]) if (ours(u)) document.querySelectorAll(`a[data-mdl="${arch}-${k}"]`).forEach((el) => (el.href = u));
+          }
         }
       }).catch(() => {});
     }

@@ -26,5 +26,27 @@
     "page": "https://mochimind.cc/route/#android",
     "size": "约 0.2 MB（215,526 字节）",
     "sha256": "48f3a36147132843c8e1dc872539c5893ab6129946d900a7475637f05eb43e7b"
+  },
+  "mac": {
+    "version": "1.0.0",
+    "date": "2026-12-17",
+    "notes": [
+      "第一次发布",
+      "Mac 上每个软件自己选走 VPN 还是直连，内置 94 个常用软件的默认走法",
+      "配合 FlClash、Clash Verge 这类会在本机开代理端口的 VPN 软件使用"
+    ],
+    "page": "https://mochimind.cc/route/#mac",
+    "arm64": {
+      "dmg": "https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.0.0/MochiRoute-Mac-1.0.0-arm64.dmg",
+      "mirror": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.0.0/MochiRoute-Mac-1.0.0-arm64.dmg",
+      "size": "约 130 MB（136,645,295 字节）",
+      "sha256": "c765c367311dc75d7d1c4eb4f9a584f7d005643db9c14919005c71490ca19de4"
+    },
+    "x64": {
+      "dmg": "https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.0.0/MochiRoute-Mac-1.0.0-x64.dmg",
+      "mirror": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.0.0/MochiRoute-Mac-1.0.0-x64.dmg",
+      "size": "约 139 MB（146,064,633 字节）",
+      "sha256": "28f944b853c4bab540113e66240f49decfd7037835960ccb7993809636e4da1c"
+    }
   }
 }
