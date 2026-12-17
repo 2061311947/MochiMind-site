@@ -1,0 +1,12 @@
+# MochiRoute iPhone 分流规则：Signal（默认走 VPN）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,signal.art,PROXY
+HOST-SUFFIX,signal.group,PROXY
+HOST-SUFFIX,signal.link,PROXY
+HOST-SUFFIX,signal.me,PROXY
+HOST-SUFFIX,signal.org,PROXY
+HOST-SUFFIX,signal.tube,PROXY
+HOST-SUFFIX,signalusers.org,PROXY
+HOST-SUFFIX,whispersystems.org,PROXY

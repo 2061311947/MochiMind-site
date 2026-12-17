@@ -1,0 +1,16 @@
+# MochiRoute iPhone 分流规则：滴滴（默认直连）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,didi-food.com,DIRECT
+HOST-SUFFIX,didi.cn,DIRECT
+HOST-SUFFIX,didialift.com,DIRECT
+HOST-SUFFIX,didiaustralia.blog,DIRECT
+HOST-SUFFIX,didichuxing.com,DIRECT
+HOST-SUFFIX,didiglobal.com,DIRECT
+HOST-SUFFIX,didimobility.co.jp,DIRECT
+HOST-SUFFIX,didistatic.com,DIRECT
+HOST-SUFFIX,diditaxi.com.cn,DIRECT
+HOST-SUFFIX,hongyibo.com.cn,DIRECT
+HOST-SUFFIX,udache.com,DIRECT
+HOST-SUFFIX,xiaojukeji.com,DIRECT

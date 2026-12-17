@@ -1,0 +1,28 @@
+# MochiRoute iPhone 分流规则：Netflix（默认走 VPN）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,fast.com,PROXY
+HOST-SUFFIX,netflix.ca,PROXY
+HOST-SUFFIX,netflix.com,PROXY
+HOST-SUFFIX,netflix.com.edgesuite.net,PROXY
+HOST-SUFFIX,netflix.net,PROXY
+HOST-SUFFIX,netflixdnstest0.com,PROXY
+HOST-SUFFIX,netflixdnstest1.com,PROXY
+HOST-SUFFIX,netflixdnstest10.com,PROXY
+HOST-SUFFIX,netflixdnstest2.com,PROXY
+HOST-SUFFIX,netflixdnstest3.com,PROXY
+HOST-SUFFIX,netflixdnstest4.com,PROXY
+HOST-SUFFIX,netflixdnstest5.com,PROXY
+HOST-SUFFIX,netflixdnstest6.com,PROXY
+HOST-SUFFIX,netflixdnstest7.com,PROXY
+HOST-SUFFIX,netflixdnstest8.com,PROXY
+HOST-SUFFIX,netflixdnstest9.com,PROXY
+HOST-SUFFIX,netflixinvestor.com,PROXY
+HOST-SUFFIX,netflixtechblog.com,PROXY
+HOST-SUFFIX,nflxext.com,PROXY
+HOST-SUFFIX,nflximg.com,PROXY
+HOST-SUFFIX,nflximg.net,PROXY
+HOST-SUFFIX,nflxsearch.net,PROXY
+HOST-SUFFIX,nflxso.net,PROXY
+HOST-SUFFIX,nflxvideo.net,PROXY

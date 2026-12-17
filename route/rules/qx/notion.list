@@ -1,0 +1,11 @@
+# MochiRoute iPhone 分流规则：Notion（默认走 VPN）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,notion-static.com,PROXY
+HOST-SUFFIX,notion-status.com,PROXY
+HOST-SUFFIX,notion.com,PROXY
+HOST-SUFFIX,notion.new,PROXY
+HOST-SUFFIX,notion.site,PROXY
+HOST-SUFFIX,notion.so,PROXY
+HOST-SUFFIX,notionusercontent.com,PROXY

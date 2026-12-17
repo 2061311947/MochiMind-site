@@ -1,0 +1,47 @@
+# MochiRoute iPhone 分流规则：飞书（默认直连）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,anycross.com,DIRECT
+HOST-SUFFIX,blmpb.com,DIRECT
+HOST-SUFFIX,bytedancehermestest.com,DIRECT
+HOST-SUFFIX,falconsending.com,DIRECT
+HOST-SUFFIX,fei-shu.cn,DIRECT
+HOST-SUFFIX,feishu-3rd-party-services.com,DIRECT
+HOST-SUFFIX,feishu-boe.net,DIRECT
+HOST-SUFFIX,feishu-customer.cn,DIRECT
+HOST-SUFFIX,feishu-pre.cn,DIRECT
+HOST-SUFFIX,feishu-pre.net,DIRECT
+HOST-SUFFIX,feishu-psc.cn,DIRECT
+HOST-SUFFIX,feishu-staging.cn,DIRECT
+HOST-SUFFIX,feishu.cn,DIRECT
+HOST-SUFFIX,feishu.net,DIRECT
+HOST-SUFFIX,feishuapp-cdn.net,DIRECT
+HOST-SUFFIX,feishuapp.cn,DIRECT
+HOST-SUFFIX,feishuapp.com,DIRECT
+HOST-SUFFIX,feishucdn.com,DIRECT
+HOST-SUFFIX,feishudoc.cn,DIRECT
+HOST-SUFFIX,feishudoc.com,DIRECT
+HOST-SUFFIX,feishuhuiyi.cn,DIRECT
+HOST-SUFFIX,feishuhuiyi.com,DIRECT
+HOST-SUFFIX,feishuimg-boe.com,DIRECT
+HOST-SUFFIX,feishuimg-pre.com,DIRECT
+HOST-SUFFIX,feishuimg.com,DIRECT
+HOST-SUFFIX,feishukacdn.com,DIRECT
+HOST-SUFFIX,feishumeetings.cn,DIRECT
+HOST-SUFFIX,feishumeetings.com,DIRECT
+HOST-SUFFIX,feishuoffice.cn,DIRECT
+HOST-SUFFIX,feishuoffice.com,DIRECT
+HOST-SUFFIX,feishuopenplatformrecord.com,DIRECT
+HOST-SUFFIX,feishupkg.com,DIRECT
+HOST-SUFFIX,feishustatus.cn,DIRECT
+HOST-SUFFIX,feishuvc.cn,DIRECT
+HOST-SUFFIX,feishuvc.com,DIRECT
+HOST-SUFFIX,getfeishu.cn,DIRECT
+HOST-SUFFIX,getfeishu.com,DIRECT
+HOST-SUFFIX,getsays.cn,DIRECT
+HOST-SUFFIX,getsays.com,DIRECT
+HOST-SUFFIX,lackvc.cn,DIRECT
+HOST-SUFFIX,securityfeishu.cn,DIRECT
+HOST-SUFFIX,securityfs.cn,DIRECT
+HOST-SUFFIX,statusfeishu.cn,DIRECT

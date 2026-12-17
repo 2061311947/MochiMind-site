@@ -1,0 +1,43 @@
+# MochiRoute iPhone 分流规则：携程（默认直连）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,c-ctrip.com,DIRECT
+HOST-SUFFIX,colinker.com,DIRECT
+HOST-SUFFIX,ctrip.cn,DIRECT
+HOST-SUFFIX,ctrip.co.id,DIRECT
+HOST-SUFFIX,ctrip.co.kr,DIRECT
+HOST-SUFFIX,ctrip.co.th,DIRECT
+HOST-SUFFIX,ctrip.com,DIRECT
+HOST-SUFFIX,ctrip.com.hk,DIRECT
+HOST-SUFFIX,ctrip.my,DIRECT
+HOST-SUFFIX,ctrip.sg,DIRECT
+HOST-SUFFIX,ctripbiz.com,DIRECT
+HOST-SUFFIX,ctripbuy.hk,DIRECT
+HOST-SUFFIX,ctripgslb.cn,DIRECT
+HOST-SUFFIX,ctripgslb.com,DIRECT
+HOST-SUFFIX,ctripgslb.com.cn,DIRECT
+HOST-SUFFIX,ctripgslb.net,DIRECT
+HOST-SUFFIX,ctripteam.com,DIRECT
+HOST-SUFFIX,doticloud.com,DIRECT
+HOST-SUFFIX,easytrip.com,DIRECT
+HOST-SUFFIX,hhtravel.com,DIRECT
+HOST-SUFFIX,hhtravel.com.tw,DIRECT
+HOST-SUFFIX,izuchebao.com,DIRECT
+HOST-SUFFIX,lvtds.com,DIRECT
+HOST-SUFFIX,opsai.cn,DIRECT
+HOST-SUFFIX,qunaer.com,DIRECT
+HOST-SUFFIX,qunar.com,DIRECT
+HOST-SUFFIX,qunarcdn.com,DIRECT
+HOST-SUFFIX,qunarzz.com,DIRECT
+HOST-SUFFIX,shuntu.cn,DIRECT
+HOST-SUFFIX,skysea.com,DIRECT
+HOST-SUFFIX,suanya.cn,DIRECT
+HOST-SUFFIX,suanya.com,DIRECT
+HOST-SUFFIX,tieyou.com,DIRECT
+HOST-SUFFIX,toptown.cn,DIRECT
+HOST-SUFFIX,toursbms.com,DIRECT
+HOST-SUFFIX,trip.com,DIRECT
+HOST-SUFFIX,tripcdn.cn,DIRECT
+HOST-SUFFIX,tripcdn.com,DIRECT
+HOST-SUFFIX,vipdlt.com,DIRECT

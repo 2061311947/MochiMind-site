@@ -1,0 +1,9 @@
+# MochiRoute iPhone 分流规则：Grok（默认走 VPN）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,grok.com,PROXY
+HOST-SUFFIX,grok.x.com,PROXY
+HOST-SUFFIX,grokbot.com,PROXY
+HOST-SUFFIX,grokipedia.com,PROXY
+HOST-SUFFIX,x.ai,PROXY

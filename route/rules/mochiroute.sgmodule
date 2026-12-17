@@ -1,0 +1,6 @@
+#!name=MochiRoute 分流
+#!desc=国内常用 App 用到的网站直连，ChatGPT、Telegram、YouTube 这类走代理。说明：https://mochimind.cc/route/iphone.html
+
+[Rule]
+RULE-SET,https://mochimind.cc/route/rules/direct.list,DIRECT
+RULE-SET,https://mochimind.cc/route/rules/vpn.list,PROXY

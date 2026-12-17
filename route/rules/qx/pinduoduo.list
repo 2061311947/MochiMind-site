@@ -1,0 +1,11 @@
+# MochiRoute iPhone 分流规则：拼多多（默认直连）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,pddcdn.com,DIRECT
+HOST-SUFFIX,pddim.com,DIRECT
+HOST-SUFFIX,pddpic.com,DIRECT
+HOST-SUFFIX,pddugc.com,DIRECT
+HOST-SUFFIX,pinduoduo.com,DIRECT
+HOST-SUFFIX,pinduoduo.net,DIRECT
+HOST-SUFFIX,yangkeduo.com,DIRECT

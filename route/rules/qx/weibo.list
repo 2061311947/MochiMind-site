@@ -1,0 +1,31 @@
+# MochiRoute iPhone 分流规则：微博（默认直连）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,97973.com,DIRECT
+HOST-SUFFIX,krcom.cn,DIRECT
+HOST-SUFFIX,picself.cn,DIRECT
+HOST-SUFFIX,sina,DIRECT
+HOST-SUFFIX,sina.cn,DIRECT
+HOST-SUFFIX,sina.com,DIRECT
+HOST-SUFFIX,sina.com.cn,DIRECT
+HOST-SUFFIX,sina.net,DIRECT
+HOST-SUFFIX,sinaapp.com,DIRECT
+HOST-SUFFIX,sinaedge.com,DIRECT
+HOST-SUFFIX,sinaimg.cn,DIRECT
+HOST-SUFFIX,sinaimg.com,DIRECT
+HOST-SUFFIX,sinajs.cn,DIRECT
+HOST-SUFFIX,sinajs.com,DIRECT
+HOST-SUFFIX,t.cn,DIRECT
+HOST-SUFFIX,videoself.cn,DIRECT
+HOST-SUFFIX,wbimg.cn,DIRECT
+HOST-SUFFIX,wbimg.com,DIRECT
+HOST-SUFFIX,wcdn.cn,DIRECT
+HOST-SUFFIX,weibo,DIRECT
+HOST-SUFFIX,weibo.cn,DIRECT
+HOST-SUFFIX,weibo.com,DIRECT
+HOST-SUFFIX,weibo.com.cn,DIRECT
+HOST-SUFFIX,weibocdn.com,DIRECT
+HOST-SUFFIX,weibopay.com,DIRECT
+HOST-SUFFIX,xhaiwai.com,DIRECT
+HOST-SUFFIX,xn--9krt00a,DIRECT

@@ -1,0 +1,293 @@
+{
+ "date": "2026-12-17",
+ "source": "v2fly/domain-list-community@345470dac5b0f053cfa7733a93a8fc5858baed67",
+ "apps": [
+  {
+   "key": "chatgpt",
+   "name": "ChatGPT",
+   "category": "AI 工具",
+   "vpn": true,
+   "rules": 23
+  },
+  {
+   "key": "claude",
+   "name": "Claude",
+   "category": "AI 工具",
+   "vpn": true,
+   "rules": 21
+  },
+  {
+   "key": "grok",
+   "name": "Grok",
+   "category": "AI 工具",
+   "vpn": true,
+   "rules": 5
+  },
+  {
+   "key": "perplexity",
+   "name": "Perplexity",
+   "category": "AI 工具",
+   "vpn": true,
+   "rules": 5
+  },
+  {
+   "key": "poe",
+   "name": "Poe",
+   "category": "AI 工具",
+   "vpn": true,
+   "rules": 2
+  },
+  {
+   "key": "youtube",
+   "name": "YouTube",
+   "category": "谷歌",
+   "vpn": true,
+   "rules": 178
+  },
+  {
+   "key": "google",
+   "name": "Google（搜索、Gmail、地图、Gemini）",
+   "category": "谷歌",
+   "vpn": true,
+   "rules": 835
+  },
+  {
+   "key": "telegram",
+   "name": "Telegram",
+   "category": "聊天和社交",
+   "vpn": true,
+   "rules": 33
+  },
+  {
+   "key": "whatsapp",
+   "name": "WhatsApp",
+   "category": "聊天和社交",
+   "vpn": true,
+   "rules": 11
+  },
+  {
+   "key": "instagram",
+   "name": "Instagram",
+   "category": "聊天和社交",
+   "vpn": true,
+   "rules": 72
+  },
+  {
+   "key": "facebook",
+   "name": "Facebook 和 Messenger",
+   "category": "聊天和社交",
+   "vpn": true,
+   "rules": 394
+  },
+  {
+   "key": "x",
+   "name": "X（推特）",
+   "category": "聊天和社交",
+   "vpn": true,
+   "rules": 23
+  },
+  {
+   "key": "discord",
+   "name": "Discord",
+   "category": "聊天和社交",
+   "vpn": true,
+   "rules": 28
+  },
+  {
+   "key": "reddit",
+   "name": "Reddit",
+   "category": "聊天和社交",
+   "vpn": true,
+   "rules": 12
+  },
+  {
+   "key": "line",
+   "name": "LINE",
+   "category": "聊天和社交",
+   "vpn": true,
+   "rules": 20
+  },
+  {
+   "key": "signal",
+   "name": "Signal",
+   "category": "聊天和社交",
+   "vpn": true,
+   "rules": 8
+  },
+  {
+   "key": "netflix",
+   "name": "Netflix",
+   "category": "影音",
+   "vpn": true,
+   "rules": 24
+  },
+  {
+   "key": "disney",
+   "name": "Disney+",
+   "category": "影音",
+   "vpn": true,
+   "rules": 221
+  },
+  {
+   "key": "spotify",
+   "name": "Spotify",
+   "category": "影音",
+   "vpn": true,
+   "rules": 25
+  },
+  {
+   "key": "tiktok",
+   "name": "TikTok",
+   "category": "影音",
+   "vpn": true,
+   "rules": 39
+  },
+  {
+   "key": "github",
+   "name": "GitHub",
+   "category": "工具",
+   "vpn": true,
+   "rules": 60
+  },
+  {
+   "key": "notion",
+   "name": "Notion",
+   "category": "工具",
+   "vpn": true,
+   "rules": 7
+  },
+  {
+   "key": "wikipedia",
+   "name": "维基百科",
+   "category": "工具",
+   "vpn": true,
+   "rules": 18
+  },
+  {
+   "key": "wechat",
+   "name": "微信、QQ 和腾讯系",
+   "category": "国内聊天和支付",
+   "vpn": false,
+   "rules": 555
+  },
+  {
+   "key": "alipay",
+   "name": "支付宝、淘宝和阿里系",
+   "category": "国内聊天和支付",
+   "vpn": false,
+   "rules": 376
+  },
+  {
+   "key": "feishu",
+   "name": "飞书",
+   "category": "国内聊天和支付",
+   "vpn": false,
+   "rules": 43
+  },
+  {
+   "key": "bank",
+   "name": "银行和云闪付",
+   "category": "国内聊天和支付",
+   "vpn": false,
+   "rules": 140
+  },
+  {
+   "key": "jd",
+   "name": "京东",
+   "category": "国内购物和出行",
+   "vpn": false,
+   "rules": 247
+  },
+  {
+   "key": "pinduoduo",
+   "name": "拼多多",
+   "category": "国内购物和出行",
+   "vpn": false,
+   "rules": 7
+  },
+  {
+   "key": "meituan",
+   "name": "美团和大众点评",
+   "category": "国内购物和出行",
+   "vpn": false,
+   "rules": 19
+  },
+  {
+   "key": "ctrip",
+   "name": "携程",
+   "category": "国内购物和出行",
+   "vpn": false,
+   "rules": 39
+  },
+  {
+   "key": "didi",
+   "name": "滴滴",
+   "category": "国内购物和出行",
+   "vpn": false,
+   "rules": 12
+  },
+  {
+   "key": "douyin",
+   "name": "抖音",
+   "category": "国内影音和社区",
+   "vpn": false,
+   "rules": 71
+  },
+  {
+   "key": "kuaishou",
+   "name": "快手",
+   "category": "国内影音和社区",
+   "vpn": false,
+   "rules": 32
+  },
+  {
+   "key": "bilibili",
+   "name": "哔哩哔哩",
+   "category": "国内影音和社区",
+   "vpn": false,
+   "rules": 53
+  },
+  {
+   "key": "xiaohongshu",
+   "name": "小红书",
+   "category": "国内影音和社区",
+   "vpn": false,
+   "rules": 12
+  },
+  {
+   "key": "weibo",
+   "name": "微博",
+   "category": "国内影音和社区",
+   "vpn": false,
+   "rules": 27
+  },
+  {
+   "key": "zhihu",
+   "name": "知乎",
+   "category": "国内影音和社区",
+   "vpn": false,
+   "rules": 4
+  },
+  {
+   "key": "netease",
+   "name": "网易（网易云音乐、邮箱）",
+   "category": "国内影音和社区",
+   "vpn": false,
+   "rules": 42
+  },
+  {
+   "key": "iqiyi",
+   "name": "爱奇艺",
+   "category": "国内影音和社区",
+   "vpn": false,
+   "rules": 10
+  },
+  {
+   "key": "baidu",
+   "name": "百度和百度网盘",
+   "category": "国内影音和社区",
+   "vpn": false,
+   "rules": 82
+  }
+ ]
+}

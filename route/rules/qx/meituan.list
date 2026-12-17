@@ -1,0 +1,23 @@
+# MochiRoute iPhone 分流规则：美团和大众点评（默认直连）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,100.me,DIRECT
+HOST-SUFFIX,51ping.com,DIRECT
+HOST-SUFFIX,baobaoaichi.cn,DIRECT
+HOST-SUFFIX,ddcorp.net,DIRECT
+HOST-SUFFIX,ddfresh.net,DIRECT
+HOST-SUFFIX,ddimg.mobi,DIRECT
+HOST-SUFFIX,ddmaicai.net,DIRECT
+HOST-SUFFIX,ddmc.mobi,DIRECT
+HOST-SUFFIX,dduser.mobi,DIRECT
+HOST-SUFFIX,ddxq.mobi,DIRECT
+HOST-SUFFIX,dianping.com,DIRECT
+HOST-SUFFIX,dpfile.com,DIRECT
+HOST-SUFFIX,imaicai.mobi,DIRECT
+HOST-SUFFIX,maoyan.com,DIRECT
+HOST-SUFFIX,meituan.com,DIRECT
+HOST-SUFFIX,meituan.net,DIRECT
+HOST-SUFFIX,mtyun.com,DIRECT
+HOST-SUFFIX,neixin.cn,DIRECT
+HOST-SUFFIX,sankuai.com,DIRECT

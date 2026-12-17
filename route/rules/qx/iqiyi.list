@@ -1,0 +1,14 @@
+# MochiRoute iPhone 分流规则：爱奇艺（默认直连）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,71.am,DIRECT
+HOST-SUFFIX,71edge.com,DIRECT
+HOST-SUFFIX,iq.com,DIRECT
+HOST-SUFFIX,iqiyi.com,DIRECT
+HOST-SUFFIX,iqiyipic.com,DIRECT
+HOST-SUFFIX,pps.tv,DIRECT
+HOST-SUFFIX,ppsimg.com,DIRECT
+HOST-SUFFIX,qiyi.com,DIRECT
+HOST-SUFFIX,qiyipic.com,DIRECT
+HOST-SUFFIX,qy.net,DIRECT

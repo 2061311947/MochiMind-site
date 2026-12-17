@@ -1,0 +1,8 @@
+# MochiRoute iPhone 分流规则：知乎（默认直连）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,laiyagushi.com,DIRECT
+HOST-SUFFIX,vzuu.com,DIRECT
+HOST-SUFFIX,zhihu.com,DIRECT
+HOST-SUFFIX,zhimg.com,DIRECT

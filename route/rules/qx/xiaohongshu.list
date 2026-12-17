@@ -1,0 +1,16 @@
+# MochiRoute iPhone 分流规则：小红书（默认直连）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,askdiandian.com,DIRECT
+HOST-SUFFIX,diandianlife.top,DIRECT
+HOST-SUFFIX,redelight.cn,DIRECT
+HOST-SUFFIX,rednote.com,DIRECT
+HOST-SUFFIX,rednote.com.my,DIRECT
+HOST-SUFFIX,rednotecdn.com,DIRECT
+HOST-SUFFIX,rnote.com,DIRECT
+HOST-SUFFIX,xhscdn.com,DIRECT
+HOST-SUFFIX,xhscdn.net,DIRECT
+HOST-SUFFIX,xhslink.com,DIRECT
+HOST-SUFFIX,xhsrcdn.com,DIRECT
+HOST-SUFFIX,xiaohongshu.com,DIRECT

@@ -1,0 +1,16 @@
+# MochiRoute iPhone 分流规则：Reddit（默认走 VPN）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,redd.it,PROXY
+HOST-SUFFIX,reddit.app.link,PROXY
+HOST-SUFFIX,reddit.com,PROXY
+HOST-SUFFIX,reddit.map.fastly.net,PROXY
+HOST-SUFFIX,redditblog.com,PROXY
+HOST-SUFFIX,reddithelp.com,PROXY
+HOST-SUFFIX,redditinc.com,PROXY
+HOST-SUFFIX,redditmail.com,PROXY
+HOST-SUFFIX,redditmedia.com,PROXY
+HOST-SUFFIX,redditspace.com,PROXY
+HOST-SUFFIX,redditstatic.com,PROXY
+HOST-SUFFIX,redditstatus.com,PROXY

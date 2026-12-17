@@ -1,0 +1,36 @@
+# MochiRoute iPhone 分流规则：快手（默认直连）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,ac.fun,DIRECT
+HOST-SUFFIX,acfun.cn,DIRECT
+HOST-SUFFIX,acfun.net,DIRECT
+HOST-SUFFIX,acfunchina.cn,DIRECT
+HOST-SUFFIX,acfunchina.com,DIRECT
+HOST-SUFFIX,acfunchina.net,DIRECT
+HOST-SUFFIX,aixifan.com,DIRECT
+HOST-SUFFIX,eckwai.com,DIRECT
+HOST-SUFFIX,ecukwai.com,DIRECT
+HOST-SUFFIX,gifshow.com,DIRECT
+HOST-SUFFIX,inkuai.com,DIRECT
+HOST-SUFFIX,inkwai.com,DIRECT
+HOST-SUFFIX,ksapisrv.com,DIRECT
+HOST-SUFFIX,kskwai.com,DIRECT
+HOST-SUFFIX,kspkg.com,DIRECT
+HOST-SUFFIX,kuaishou.cn,DIRECT
+HOST-SUFFIX,kuaishou.com,DIRECT
+HOST-SUFFIX,kuaishouapps.com,DIRECT
+HOST-SUFFIX,kuaishoupay.com,DIRECT
+HOST-SUFFIX,kuaishouzt.com,DIRECT
+HOST-SUFFIX,kwaicdn.com,DIRECT
+HOST-SUFFIX,kwaishop.com,DIRECT
+HOST-SUFFIX,kwaixiaodian.com,DIRECT
+HOST-SUFFIX,kwaiying.com,DIRECT
+HOST-SUFFIX,kwaizt.com,DIRECT
+HOST-SUFFIX,kwimgs.com,DIRECT
+HOST-SUFFIX,mojidoc.com,DIRECT
+HOST-SUFFIX,qingque.cn,DIRECT
+HOST-SUFFIX,viviv.com,DIRECT
+HOST-SUFFIX,wskwai.com,DIRECT
+HOST-SUFFIX,wsukwai.com,DIRECT
+HOST-SUFFIX,yximgs.com,DIRECT

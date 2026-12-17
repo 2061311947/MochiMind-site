@@ -1,0 +1,27 @@
+# MochiRoute iPhone 分流规则：ChatGPT（默认走 VPN）
+# 怎么用：https://mochimind.cc/route/iphone.html
+# 网站取自 v2fly/domain-list-community（MIT 许可），提交 345470d
+
+HOST-SUFFIX,chat.com,PROXY
+HOST-SUFFIX,chatgpt.com,PROXY
+HOST-SUFFIX,chatgpt.livekit.cloud,PROXY
+HOST-SUFFIX,chatgpt.site,PROXY
+HOST-SUFFIX,crixet.com,PROXY
+HOST-SUFFIX,host.livekit.cloud,PROXY
+HOST-SUFFIX,oaistatic.com,PROXY
+HOST-SUFFIX,oaistatsig.com,PROXY
+HOST-SUFFIX,oaiusercontent.com,PROXY
+HOST-SUFFIX,openai.com,PROXY
+HOST-SUFFIX,openai.com.cdn.cloudflare.net,PROXY
+HOST-SUFFIX,openai.org,PROXY
+HOST-SUFFIX,openaifoundation.org,PROXY
+HOST-SUFFIX,openaimerge.com,PROXY
+HOST-SUFFIX,searchgpt.com,PROXY
+HOST-SUFFIX,sora.com,PROXY
+HOST-SUFFIX,turn.livekit.cloud,PROXY
+HOST,openaiapi-site.azureedge.net,PROXY
+HOST,openaiassets.blob.core.windows.net,PROXY
+HOST,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net,PROXY
+HOST,openaicom.imgix.net,PROXY
+HOST,openaicomproductionae4b.blob.core.windows.net,PROXY
+HOST,production-openaicom-storage.azureedge.net,PROXY

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MochiRoute：iPhone 上按 App 分流的规则</title>
+  <meta name="description" content="iPhone 装不了 MochiRoute，但可以把常用 App 用到的网站整理好，导入小火箭、Quantumult X、Stash 这类已有的翻墙 App：微信、支付宝直连，ChatGPT、Telegram 走代理。免费。" />
+  <meta name="theme-color" content="#b9e2ac" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://mochimind.cc/route/iphone.html" />
+  <meta property="og:title" content="MochiRoute：iPhone 上按 App 分流的规则" />
+  <meta property="og:description" content="导入小火箭、Quantumult X 这类翻墙 App，微信直连、ChatGPT 走代理。" />
+  <meta property="og:image" content="https://mochimind.cc/route/assets/og.jpg" />
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+  <style>
+    /* 和 MochiRoute 介绍页同一套颜色和路牌按钮；这一页在手机上看的多，先照顾窄屏 */
+    :root {
+      --matcha: #b9e2ac; --matcha-ink: #17402a; --matcha-ink-2: #2c5a3f;
+      --pine: #14372a; --pine-2: #1d4837; --on-pine: #f3f7ec; --go: #7fdb9f; --amber: #f2ab3c;
+      --paper: #f7faf1; --card: #ffffff; --ink: #14301f; --ink-2: #41584a; --ink-3: #587063; --line: #d5e3cd; --vpn: #1f7a47; --vpn-soft: #dcefdb; --rice: #f1ede1;
+      --sans: "MiSans", "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --pad: clamp(18px, 4vw, 56px);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --matcha: #1f4b35; --matcha-ink: #eaf6e2; --matcha-ink-2: #bfdcc2; --pine: #0e241b; --pine-2: #173628;
+        --paper: #101b14; --card: #18271e; --ink: #e8f2e6; --ink-2: #b3c6b5; --ink-3: #92a897; --line: #2a3d31; --vpn: #7fdb9f; --vpn-soft: #1d3d2b; --rice: #26302a;
+      }
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.8 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+    h1, h2, h3, p, ul, ol, dl, dd { margin: 0; } ul, ol { padding: 0; list-style: none; }
+    a { color: var(--vpn); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+    :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+    .wrap { max-width: calc(1120px + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); }
+    h2 { font-size: clamp(26px, 3vw, 38px); line-height: 1.3; font-weight: 800; letter-spacing: -.01em; text-wrap: balance; }
+    .lead { max-width: 38em; margin-top: 12px; color: var(--ink-2); font-size: 18px; text-wrap: pretty; }
+    section { padding-top: clamp(56px, 8vw, 96px); }
+
+    .hero { background: var(--matcha); color: var(--matcha-ink); padding-bottom: clamp(40px, 6vw, 72px); }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; }
+    .who { display: flex; align-items: center; gap: 10px; color: inherit; font-weight: 700; font-size: 18px; text-decoration: none; } .who img { width: 36px; height: 36px; display: block; }
+    .top nav { display: flex; gap: clamp(14px, 2.4vw, 30px); font-size: 16px; } .top nav a { color: inherit; text-decoration: none; padding: 6px 0; } .top nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+    h1 { margin-top: clamp(18px, 5vw, 48px); font-size: clamp(32px, 5.4vw, 58px); line-height: 1.2; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; max-width: 15em; }
+    .hero p { max-width: 36em; margin-top: 18px; font-size: clamp(17px, 1.6vw, 20px); color: var(--matcha-ink-2); text-wrap: pretty; }
+    .hero p b { color: var(--matcha-ink); }
+
+    /* 三张卡：小火箭、Quantumult X、其他 */
+    .apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 34px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 22px 24px; }
+    .card h3 { font-size: 20px; line-height: 1.4; } .card h3 small { display: block; font-size: 14px; font-weight: 400; color: var(--ink-3); }
+    .card ol { margin-top: 14px; counter-reset: s; } .card ol li { position: relative; padding-left: 30px; margin-top: 8px; color: var(--ink-2); font-size: 16px; line-height: 1.7; counter-increment: s; }
+    .card ol li::before { content: counter(s); position: absolute; left: 0; top: 3px; width: 21px; height: 21px; border-radius: 50%; background: var(--vpn-soft); color: var(--vpn); font: 700 13px/21px var(--sans); text-align: center; }
+    .card ol b { color: var(--ink); }
+    .copy { position: relative; margin-top: 14px; }
+    .copy pre { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--rice); color: var(--ink); font: 13px/1.65 var(--mono); white-space: pre-wrap; word-break: break-all; max-height: 260px; overflow: auto; }
+    .copy button { margin-top: 8px; }
+    .btn { appearance: none; border: 0; border-radius: 9px; padding: 9px 18px; background: var(--pine); color: var(--on-pine); font: 700 15px/1.4 var(--sans); cursor: pointer; }
+    .btn:hover { background: var(--pine-2); } .btn.done { background: var(--vpn); }
+    @media (prefers-color-scheme: dark) { .btn { background: var(--go); color: #0e241b; } .btn:hover { background: #98e7b3; } .btn.done { background: #c8f0d4; } }
+    .ghost { appearance: none; border: 1px solid var(--line); border-radius: 9px; padding: 8px 16px; background: none; color: var(--ink-2); font: 15px/1.4 var(--sans); cursor: pointer; }
+
+    /* 自己选：左边按分类列出 App，右边是生成的文字 */
+    .pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px clamp(28px, 4vw, 56px); align-items: start; margin-top: 34px; }
+    .list h3 { margin: 22px 0 8px; font-size: 15px; color: var(--ink-3); font-weight: 700; } .list h3:first-child { margin-top: 0; }
+    .list ul { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px 9px 16px; border-top: 1px solid var(--line); font-size: 16px; } .list li:first-child { border-top: 0; }
+    .list li.changed { background: var(--vpn-soft); } .list li.changed span::after { content: "改过"; margin-left: 8px; font-size: 12px; color: var(--vpn); font-weight: 700; }
+    .lane { display: inline-flex; flex: none; padding: 3px; border-radius: 99px; background: var(--rice); }
+    .lane button { appearance: none; border: 0; border-radius: 99px; padding: 5px 14px; background: none; color: var(--ink-3); font: 600 14px/1.4 var(--sans); cursor: pointer; }
+    .lane button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+    .lane button.v[aria-pressed="true"] { background: var(--vpn); color: #fff; } @media (prefers-color-scheme: dark) { .lane button.v[aria-pressed="true"] { color: #0e241b; } }
+    .out { position: sticky; top: 16px; scroll-margin-top: 16px; }
+    .jump { display: none; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; } .tabs button { appearance: none; border: 1px solid var(--line); border-radius: 99px; padding: 6px 16px; background: none; color: var(--ink-2); font: 600 15px/1.4 var(--sans); cursor: pointer; }
+    .tabs button[aria-selected="true"] { background: var(--pine); border-color: var(--pine); color: var(--on-pine); } @media (prefers-color-scheme: dark) { .tabs button[aria-selected="true"] { background: var(--go); border-color: var(--go); color: #0e241b; } }
+    .out .card { margin-top: 14px; } .out .how { color: var(--ink-2); font-size: 16px; } .out .how b { color: var(--ink); }
+    .summary { margin-top: 12px; font-size: 15px; color: var(--ink-3); }
+
+    .know { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 4vw, 56px); margin-top: 26px; }
+    .know div { padding: 18px 0; border-top: 1px solid var(--line); } .know dt { font-weight: 700; font-size: 18px; } .know dd { margin-top: 6px; color: var(--ink-2); font-size: 16px; }
+    footer { margin-top: clamp(64px, 9vw, 110px); padding-block: 28px 40px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 15px; }
+    footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; } footer a { color: inherit; }
+
+    @media (max-width: 980px) {
+      .apps { grid-template-columns: 1fr; } .pick { grid-template-columns: 1fr; } .out { position: static; } .know { grid-template-columns: 1fr; }
+      /* 手机上 App 名单很长：一直挂着一个去复制的按钮 */
+      .jump:not([hidden]) { display: block; position: sticky; bottom: 14px; width: fit-content; margin: 16px auto 0; padding: 10px 22px; border-radius: 99px; background: var(--pine); color: var(--on-pine); font-weight: 700; text-decoration: none; box-shadow: 0 10px 26px -10px rgba(0, 0, 0, .5); }
+    }
+    @media (max-width: 560px) { .top nav a:not(.keep) { display: none; } body { font-size: 16.5px; } .lead { font-size: 17px; } .list li { padding-left: 12px; } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header class="hero" id="top">
+    <div class="wrap">
+      <div class="top">
+        <a class="who" href="./"><img src="assets/logo.svg" width="36" height="36" alt="" />MochiRoute</a>
+        <nav aria-label="这一页的内容"><a href="#easy">照默认走</a><a href="#pick">自己选</a><a href="#know">先说清楚</a><a class="keep" href="./">电脑和安卓版</a></nav>
+      </div>
+      <h1>iPhone 上，也让微信直连、ChatGPT 走代理</h1>
+      <p><b>iPhone 装不了 MochiRoute</b>：苹果只让从 App Store 装 App，也不让一个 App 看到别的 App 在连哪里。能做的是把常用 App 用到的网站整理好，导入你 iPhone 上已有的翻墙 App，比如小火箭（Shadowrocket）、Quantumult X、Stash。效果接近按 App 分，不用开发者账号，免费。</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="easy">
+      <h2>最省事：照 MochiRoute 的默认走法</h2>
+      <p class="lead">微信、QQ、支付宝、淘宝、抖音、哔哩哔哩、银行这类国内 App 直连；ChatGPT、Claude、Google、YouTube、Telegram 这类走代理。下面列了全部 <span data-count>41</span> 个 App。名单里没有的网站，照你的翻墙 App 原来的规则走。</p>
+      <div class="apps">
+        <div class="card">
+          <h3>小火箭<small>Shadowrocket</small></h3>
+          <div class="copy"><pre id="sr-link">https://mochimind.cc/route/rules/mochiroute.sgmodule</pre><button class="btn" type="button" data-copy="sr-link">复制链接</button></div>
+          <ol>
+            <li>打开小火箭，点下面的<b>“配置”</b>，再点<b>“模块”</b>。</li>
+            <li>点右上角 <b>＋</b>，粘贴链接，点<b>“下载”</b>。</li>
+            <li>回到首页，<b>“全局路由”</b>要选<b>“配置”</b>。</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Quantumult X</h3>
+          <div class="copy"><pre id="qx-default">https://mochimind.cc/route/rules/qx/direct.list, tag=MochiRoute 直连, force-policy=direct, enabled=true
+https://mochimind.cc/route/rules/qx/vpn.list, tag=MochiRoute 走代理, force-policy=proxy, enabled=true</pre><button class="btn" type="button" data-copy="qx-default">复制两行</button></div>
+          <ol>
+            <li>点右下角的风车，找到<b>“配置文件”</b>，点<b>“编辑”</b>。</li>
+            <li>找到 <b>[filter_remote]</b> 这一行，把两行贴在它正下方。</li>
+            <li>保存。分流模式要选<b>“规则分流”</b>。</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Stash、Loon、Surge 和其他<small>认 classical 规则集的都行</small></h3>
+          <div class="copy"><pre id="other-default">直连：https://mochimind.cc/route/rules/direct.list
+走代理：https://mochimind.cc/route/rules/vpn.list</pre><button class="btn" type="button" data-copy="other-default">复制</button></div>
+          <ol>
+            <li>在 App 里添加两个远程规则集（RULE-SET）。</li>
+            <li>“直连”那个的策略选 <b>DIRECT</b>，“走代理”那个选你平时用的代理组。</li>
+            <li>两个都放在其他规则的前面，直连的放最前。</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="pick">
+      <h2>自己按 App 选</h2>
+      <p class="lead">每个 App 选直连还是走代理。改了哪个，就在默认的两份名单前面多一行，别的照默认走。选的结果只在这一页里，不会上传。</p>
+      <div class="pick">
+        <div><div class="list" id="list"><p>正在读取 App 名单……</p></div><a class="jump" id="jump" href="#out" hidden>选好了，去复制 ↓</a></div>
+        <div class="out" id="out" hidden>
+          <div class="tabs" role="tablist" aria-label="用的是哪个 App">
+            <button type="button" role="tab" aria-selected="true" data-tab="sr">小火箭</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="qx">Quantumult X</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="other">其他</button>
+          </div>
+          <div class="card">
+            <p class="how" id="how"></p>
+            <div class="copy"><pre id="result"></pre><button class="btn" type="button" data-copy="result">复制</button> <button class="ghost" type="button" id="reset">都恢复默认</button></div>
+            <p class="summary" id="summary"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="know">
+      <h2>先说清楚</h2>
+      <dl class="know">
+        <div><dt>只能按网站分，不能真的按 App</dt><dd>iPhone 不让一个 App 看到别的 App 在连哪里，所以这里是按每个 App 用到的网站来分。两个 App 用到同一个网站时会一起走；在 App 里打开的别家网页，按那个网页自己的走法。</dd></div>
+        <div><dt>翻墙 App 要用“配置”或“规则”模式</dt><dd>选了“全局”时，所有网站都走代理，这些规则不起作用；选了“直连”时都不走代理。</dd></div>
+        <div><dt>名单里没有的网站</dt><dd>照你的翻墙 App 原来的规则走，一般是国内直连、国外走代理。</dd></div>
+        <div><dt>规则从哪来</dt><dd>网站名单取自开源的 <a href="https://github.com/v2fly/domain-list-community">v2fly 社区名单</a>（MIT 许可，见 <a href="rules/LICENSE-v2fly.txt">许可文本</a>），由 MochiRoute 按 App 整理，用真的分流内核检查过，会跟着 MochiRoute 更新。</dd></div>
+        <div><dt>隐私</dt><dd>这一页只在你的浏览器里生成文字，不收集你的选择。规则文件放在 mochimind.cc，你的翻墙 App 下载它们时，和打开任何网站一样，网站能看到你的 IP 地址。</dd></div>
+        <div><dt>为什么没有 iPhone 版的 MochiRoute</dt><dd>苹果只允许从 App Store 装 App，测试版也要走 TestFlight，都要付费的开发者账号；而且 iPhone 同一时间只能开一个 VPN，MochiRoute 没法像在电脑和安卓上那样，把选了的 App 交给你的翻墙 App。</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <nav aria-label="其他链接"><a href="./">MochiRoute 电脑版、安卓版和 Mac 版</a><a href="privacy.html">隐私说明</a><a href="mailto:2061311947liu@gmail.com?subject=MochiRoute%20iPhone">写信给作者</a><a href="../">MochiMind 主页</a></nav>
+    </div>
+  </footer>
+
+  <script>
+    'use strict';
+    const SITE = 'https://mochimind.cc/route/rules/';
+    const $ = (id) => document.getElementById(id);
+
+    // 复制按钮：复制旁边那段文字
+    document.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-copy]');
+      if (!b) return;
+      const text = $(b.dataset.copy).textContent;
+      try { await navigator.clipboard.writeText(text); }
+      catch {
+        const r = document.createRange(); r.selectNodeContents($(b.dataset.copy));
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy');
+      }
+      const old = b.dataset.label || (b.dataset.label = b.textContent);
+      b.textContent = '已复制'; b.classList.add('done');
+      setTimeout(() => { b.textContent = old; b.classList.remove('done'); }, 1600);
+    });
+
+    // 自己选：读 App 名单，改了的放在默认名单前面
+    let apps = [], tab = 'sr';
+    const chosen = new Map();   // 编号 → 是否走代理（只记改过的）
+
+    function show() {
+      const changed = apps.filter((a) => chosen.has(a.key) && chosen.get(a.key) !== a.vpn);
+      const way = (a) => (chosen.has(a.key) ? chosen.get(a.key) : a.vpn);
+      for (const li of document.querySelectorAll('#list li')) {
+        const a = apps.find((x) => x.key === li.dataset.key);
+        li.classList.toggle('changed', way(a) !== a.vpn);
+        li.querySelector('.d').setAttribute('aria-pressed', String(!way(a)));
+        li.querySelector('.v').setAttribute('aria-pressed', String(way(a)));
+      }
+      let text, how;
+      if (tab === 'sr') {
+        const note = changed.length ? changed.map((a) => a.name + (/[\w+)]$/.test(a.name) ? ' ' : '') + (way(a) ? '走代理' : '直连')).join('，') : '照默认走法';
+        text = ['#!name=MochiRoute 分流（自己选的）', '#!desc=' + note + '。说明：https://mochimind.cc/route/iphone.html', '', '[Rule]',
+          ...changed.map((a) => `RULE-SET,${SITE}list/${a.key}.list,${way(a) ? 'PROXY' : 'DIRECT'}`),
+          `RULE-SET,${SITE}direct.list,DIRECT`, `RULE-SET,${SITE}vpn.list,PROXY`].join('\n');
+        how = '在小火箭里点<b>“配置”→“模块”→“新建模块”</b>，把下面这段全部粘贴进去，保存。之前加过默认的“MochiRoute 分流”模块的话，把它关掉，两个只留一个。';
+      } else if (tab === 'qx') {
+        const line = (file, tag, vpn) => `${SITE}qx/${file}, tag=${tag}, force-policy=${vpn ? 'proxy' : 'direct'}, enabled=true`;
+        text = [...changed.map((a) => line(a.key + '.list', a.name, way(a))), line('direct.list', 'MochiRoute 直连', false), line('vpn.list', 'MochiRoute 走代理', true)].join('\n');
+        how = '在 Quantumult X 的<b>配置文件编辑</b>里，把下面这几行贴在 <b>[filter_remote]</b> 正下方，保存。之前贴过默认的两行的话，先删掉。';
+      } else {
+        text = [...changed.map((a) => `${way(a) ? '走代理' : '直连'}：${SITE}list/${a.key}.list（${a.name}）`), `直连：${SITE}direct.list`, `走代理：${SITE}vpn.list`].join('\n');
+        how = '按这个顺序添加远程规则集（RULE-SET），放在其他规则前面：“直连”的策略选 <b>DIRECT</b>，“走代理”的选你平时用的代理组。';
+      }
+      $('result').textContent = text;
+      $('how').innerHTML = how;
+      $('jump').textContent = changed.length ? `改了 ${changed.length} 个，去复制 ↓` : '选好了，去复制 ↓';
+      $('summary').textContent = changed.length ? `改了 ${changed.length} 个 App，其余 ${apps.length - changed.length} 个照默认。` : `都是默认走法，和上面“最省事”那一种一样。`;
+      for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+    }
+
+    fetch('rules/apps.json', { cache: 'no-cache' }).then((r) => r.json()).then((data) => {
+      apps = data.apps;
+      document.querySelectorAll('[data-count]').forEach((el) => (el.textContent = apps.length));
+      const box = $('list');
+      box.textContent = '';
+      let ul = null, cat = null;
+      for (const a of apps) {
+        if (a.category !== cat) {
+          cat = a.category;
+          const h = document.createElement('h3'); h.textContent = cat; box.append(h);
+          ul = document.createElement('ul'); box.append(ul);
+        }
+        const li = document.createElement('li'); li.dataset.key = a.key;
+        const name = document.createElement('span'); name.textContent = a.name;
+        const lane = document.createElement('span'); lane.className = 'lane'; lane.setAttribute('role', 'group'); lane.setAttribute('aria-label', a.name + ' 走哪条线');
+        for (const [cls, label, vpn] of [['d', '直连', false], ['v', '代理', true]]) {
+          const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label;
+          b.addEventListener('click', () => { if (vpn === a.vpn) chosen.delete(a.key); else chosen.set(a.key, vpn); show(); });
+          lane.append(b);
+        }
+        li.append(name, lane); ul.append(li);
+      }
+      $('out').hidden = false;
+      $('jump').hidden = false;
+      show();
+    }).catch(() => { $('list').innerHTML = '<p>App 名单没读到，刷新一下试试。</p>'; });
+
+    for (const b of document.querySelectorAll('[data-tab]')) b.addEventListener('click', () => { tab = b.dataset.tab; show(); });
+    $('reset').addEventListener('click', () => { chosen.clear(); show(); });
+  </script>
+</body>
+</html>
