@@ -1,0 +1,62 @@
+/* MochiGit · Author: LiuZeen */
+/* 手机版：电脑版页面在手机上的调整（bridge.js 给 <html> 加了 is-mobile、mobile-<平台>）。
+   外壳把页面整体放大到 350 左右的设计宽度（shell.js），这里只改排版：两栏变一栏、横排放不下的换行或横向滑动。 */
+
+/* ---------- 通用 ---------- */
+/* 没有系统的最小化 / 关闭按钮，顶栏两边不用让位置；没有窗口可拖 */
+:root.is-mobile { --tb-left: 0px; --tb-right: 0px; -webkit-text-size-adjust: 100%; }
+:root.is-mobile .drag { -webkit-app-region: no-drag; }
+:root.is-mobile ::-webkit-scrollbar { width: 3px; height: 3px; }
+:root.is-mobile * { -webkit-tap-highlight-color: transparent; }
+/* 输入框字小于 16px 时 iPhone 会自动放大页面 */
+:root.mobile-ios-web input, :root.mobile-ios-web textarea, :root.mobile-ios-web select { font-size: 16px !important; }
+
+/* ---------- 主面板 ---------- */
+:root.is-mobile #modes { display: none; } /* 手机版没有本地收藏 */
+
+/* ---------- 登录页、需要更新：左右两栏改成上下 ---------- */
+:root.is-mobile #login, :root.is-mobile #gate { flex-direction: column; height: auto; min-height: 100vh; overflow-y: auto; }
+:root.is-mobile .lg-side { width: auto; padding: 16px 20px 14px; min-height: 92px; }
+:root.is-mobile .lg-side .side-copy { margin-top: 12px; padding-right: 92px; }
+:root.is-mobile .lg-side .side-title { font-size: 17px; }
+:root.is-mobile .lg-side .side-points, :root.is-mobile .lg-side .side-foot { display: none; }
+:root.is-mobile .lg-side .side-deco { height: 70px; }
+:root.is-mobile .lg-side .side-cat { right: 10px; left: auto; bottom: 0; transform: scale(.8); transform-origin: right bottom; }
+:root.is-mobile .lg-main { padding: 18px 18px 22px; flex: 1; }
+:root.is-mobile #gate .lg-title { padding-right: 0; }
+:root.is-mobile #btn-min, :root.is-mobile #btn-close { display: none; }
+:root.is-mobile .lg-ctrls { top: 10px; right: 10px; }
+:root.is-mobile .methods { display: none; } /* 手机上只能粘贴 Token，不用选登录方式 */
+
+/* ---------- 仓库页 ---------- */
+:root.is-mobile .session-rail { display: none; } /* 一次看一个仓库 */
+:root.is-mobile .repo-head { padding-left: 46px; } /* 左上角是外壳的返回按钮 */
+:root.is-mobile .repo-title { height: 44px; }
+:root.is-mobile .repo-desc { padding-right: 12px; }
+:root.is-mobile .repo-tabs { height: auto; flex-direction: column; align-items: stretch; padding: 0; }
+:root.is-mobile .tabs-left { height: 40px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; padding: 0 6px; }
+:root.is-mobile .tabs-left::-webkit-scrollbar { display: none; }
+:root.is-mobile .rtab { white-space: nowrap; flex: none; }
+:root.is-mobile .quick-btns { justify-content: flex-end; padding: 6px 10px; border-top: 1px solid var(--divider); }
+:root.is-mobile .m-ai-btn { margin-right: auto; }
+:root.is-mobile .tab-body { border-right: 0; }
+:root.is-mobile .msg-body { max-width: calc(100% - 46px); }
+:root.is-mobile .bubble, :root.is-mobile .msg-body > * { min-width: 0; }
+:root.is-mobile #pane-files { flex-direction: column; }
+:root.is-mobile .file-tree { width: auto !important; max-height: 38%; flex: none; border-right: 0; border-bottom: 1px solid var(--divider); }
+/* 右边的 AI 助手 + 贡献者：平时收起，点「AI 助手」铺满屏幕 */
+:root.is-mobile .side { display: none; }
+:root.is-mobile.side-open .side { display: flex; position: fixed; inset: 0; z-index: 60; width: auto; }
+:root.is-mobile .m-side-close {
+  flex: none; height: 40px; margin: 0; border: 0; border-bottom: 1px solid var(--divider);
+  background: var(--surface); color: var(--brand-text, var(--brand)); font: inherit; font-weight: 650; font-size: var(--fs-14);
+}
+:root.is-mobile .splitter { display: none; }
+
+/* ---------- 飙升榜 ---------- */
+:root.is-mobile #tr-app { min-width: 0; }
+:root.is-mobile .tr-head { padding-left: 46px; flex-wrap: wrap; height: auto; row-gap: 6px; padding-top: 6px; padding-bottom: 6px; }
+:root.is-mobile .tr-logo { display: none; }
+:root.is-mobile .frow { flex-wrap: wrap; }
+:root.is-mobile .chips { flex-wrap: wrap; min-width: 0; }
+:root.is-mobile .spark { display: none; }

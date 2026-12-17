@@ -1,0 +1,131 @@
+/* MochiGit · Author: LiuZeen */
+/* =========================================================================
+   看板娘主题（data-skin="girl"）专属：三位看板娘放在哪、多大、怎么裁，还有分支小魔女换发型的小魔法。
+   配色和可爱的组件样式和萌猫共用：common.css 的萌猫令牌块、skin-cat.css 里写成 :root:is([data-skin="cat"], [data-skin="girl"]) 的规则。
+   看板娘由 girls.js 生成：<span class="girl g-caramel|g-branch|g-courier"> > .g-bob（蹦跳动它）> 一层（换发型时两层）.g-layer = 静帧 <img> + 盖在上面的 <video>。
+   素材都是 480×480 的正方形，小框（个人卡片角落、登录品牌区、仓库窗口的 AI 小栏）把那一层放大、挪位置，只露出头和上半身。
+   约定和萌猫一样：动画只动 transform / opacity；「减少动画」时没有视频、动画全部关掉；窗口在后台时 girls.js 暂停视频。
+   ========================================================================= */
+
+/* ========================= 看板娘本体 ========================= */
+.girl { position: relative; display: block; width: 100%; height: 100%; line-height: 0; }
+.girl .g-bob { position: absolute; inset: 0; display: block; }
+.girl .g-layer { position: absolute; inset: 0; display: block; }
+/* 视频出了第一帧就藏起垫着的静帧：视频是透明的，静帧垫着会从动起来的地方透出一圈白边 */
+.girl .g-layer.has-vid > .g-still { visibility: hidden; }
+.girl :is(img, video) {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain;
+  pointer-events: none; user-select: none; -webkit-user-drag: none;
+}
+/* 静帧和待机静帧都加载不到：藏起来，不留破图标 */
+.girl img.is-broken { visibility: hidden; }
+/* 焦糖丁的头像（静态小图）：head.png 上下各空着约 13%，放大到 125%、把底下平平的截断边贴到框底，左右多出来的发梢裁掉 */
+.girl.g-head { overflow: hidden; }
+.girl.g-head img { inset: auto; left: -12.5%; bottom: -16%; width: 125%; height: 125%; object-fit: contain; object-position: 50% 100%; }
+
+/* ========================= 空状态 / 加载中 ========================= */
+:root[data-skin="girl"] .empty-art { display: block; width: 120px; height: 120px; margin-bottom: 0; }
+:root[data-skin="girl"] .members-list .empty-art { width: 64px; height: 64px; }
+:root[data-skin="girl"] .load-cat { display: block; width: 84px; height: 84px; margin: var(--sp-3) auto 0; }
+
+/* ========================= 出错提示：提示框上面放一张插画 ========================= */
+/* common.js 的 MochiGit.errorBox：大厅焦糖丁打翻拿铁、仓库窗口小魔女、飙升榜小邮差；萌猫 / 经典里只有空占位，整个藏起来，提示框还是原来的样子 */
+.error-art { display: none; }
+:root[data-skin="girl"] .error-box:has(> .error-art) { text-align: center; padding-top: var(--sp-2); }
+:root[data-skin="girl"] .error-art { display: block; width: 104px; height: 104px; margin: 0 auto var(--sp-1); }
+/* 仓库窗口右边的贡献者小列表太矮（最小窗口只有 129px 高），放插画会把出错文字挤到下面看不见：这里只留文字 */
+:root[data-skin="girl"] .members-list .error-art { display: none; }
+
+/* ========================= AI：焦糖丁当助手 ========================= */
+/* 头像：萌猫同款天蓝底板 + 焦糖丁的头 */
+:root[data-skin="girl"] .ai-mark { overflow: hidden; }
+:root[data-skin="girl"] .ai-mark .girl.g-head { flex: none; }
+/* 空状态：焦糖丁挥手打招呼 */
+:root[data-skin="girl"] .ai-empty-art { display: block; width: 120px; height: 120px; }
+/* 仓库窗口右边的 AI 小栏：只露出头 */
+:root[data-skin="girl"] .side .ai-empty-art { width: 40px; height: 40px; }
+.side .ai-empty-art .girl { overflow: hidden; border-radius: var(--r-seg); }
+.side .ai-empty-art .girl .g-layer { inset: auto; left: -50%; top: -17%; width: 200%; height: auto; aspect-ratio: 1; }
+
+/* 回复中：焦糖丁托腮想（只露头和托腮的手，底边淡出），代替经典的三个跳动的点
+   按 think 素材量的：耳朵左右最宽在 101–380px（480 宽）、贝雷帽顶 23px、嘴约 250px。放大到 170%、往左挪 35%：左右正好露出两只耳朵；
+   往上挪 6%：帽顶留一点边；淡出从 84% 开始 = 素材 y≈53%，脸和托腮的手都在淡出之前，下面的杯子淡掉 */
+:root[data-skin="girl"] .ai-typing { display: none; }
+:root[data-skin="girl"] .paw-typing-wrap { display: inline-block; width: 60px; height: 60px; margin: -2px 0; vertical-align: middle; }
+.paw-typing-wrap .girl {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent);
+  mask-image: linear-gradient(to bottom, #000 84%, transparent);
+}
+.paw-typing-wrap .girl .g-layer { inset: auto; left: -35%; top: -6%; width: 170%; height: auto; aspect-ratio: 1; }
+
+/* ========================= 主面板个人卡片角落：焦糖丁的头和上半身（端着拿铁） ========================= */
+/* 头、耳朵、贝雷帽完整放进框里；左右的长发和下面的拿铁杯裁不完，边缘淡出，不留硬边、不压到下面的今日日报卡片 */
+.banner-cat .girl {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, #000 70%, transparent), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+.banner-cat .girl .g-layer { inset: auto; left: -25%; top: -6%; width: 150%; height: auto; aspect-ratio: 1; }
+
+/* ========================= 登录窗口品牌区：焦糖丁从下边探出上半身打招呼 ========================= */
+.side-cat .girl { overflow: hidden; }
+.side-cat .girl .g-layer { inset: auto; left: -21%; top: -10%; width: 141%; height: auto; aspect-ratio: 1; }
+:root[data-skin="girl"] .side-cat .girl { animation: m-peek .9s var(--ease-spring) .45s both; }
+
+
+/* ========================= 分支小魔女：点一下换发型 ========================= */
+/* 空状态的容器可能不接鼠标：她自己要能点 */
+.girl.g-branch[role="button"] { cursor: pointer; pointer-events: auto; border-radius: var(--r-md); }
+.girl.g-branch[role="button"]:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* 悬停轻轻蹦一下；点了以后（施法）弹得更明显一点。动的是里面的 .g-bob，接鼠标的 .girl 不动；
+   施法弹完不再接着蹦悬停的（girls.js 加 .no-hop，鼠标移开再去掉） */
+.girl.g-branch[role="button"]:hover:not(.is-cast, .no-hop) .g-bob { animation: g-hop .6s var(--ease-spring); }
+.girl.g-branch[role="button"].is-cast .g-bob { animation: g-cast .55s var(--ease-spring); }
+@keyframes g-hop { 0%, 100% { transform: none; } 35% { transform: translateY(-4%); } 65% { transform: translateY(1%); } }
+@keyframes g-cast { 0%, 100% { transform: none; } 30% { transform: translateY(-6%) scale(1.04); } 60% { transform: translateY(1%) scale(.98); } }
+/* 换发型：新发型叠在上面淡入（静帧解码好之前先藏着），旧的一直不透明垫着，等新的完全显示了再把露在外面的旧头发淡掉（girls.js 随后拿掉旧的） */
+.girl .g-layer.is-wait { opacity: 0; }
+.girl .g-layer.is-in { animation: g-in .35s ease both; }
+.girl .g-layer.is-out { animation: g-out .2s ease .35s both; }
+@keyframes g-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes g-out { from { opacity: 1; } to { opacity: 0; } }
+/* 小魔法的闪光：和加星迸星星同一个样子（.star-burst 在 skin-cat.css），大一点，多一种薄荷绿 */
+.star-burst.g-spell i { left: -7px; top: -7px; width: 14px; height: 14px; animation-duration: .9s; }
+.star-burst i.mint svg { fill: #9be8c4; }
+
+/* ========================= 星标小邮差送信（主面板右下角，girls.js 的 MochiGit.girlDeliver） ========================= */
+/* 站在底部工具栏上面（bottom 由 girls.js 按工具栏位置算），从右边跑进来，约 4 秒后滑出去；左上角一个小气泡「有 N 条新通知」 */
+.g-deliver {
+  position: absolute; right: 6px; z-index: 15; width: 116px; height: 116px; cursor: pointer; border-radius: var(--r-md);
+  -webkit-app-region: no-drag; animation: g-deliver-in .62s var(--ease-spring) both;
+}
+.g-deliver.is-out { animation: g-deliver-out .4s ease-in both; pointer-events: none; }
+.g-deliver:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.g-deliver .g-deliver-art { position: absolute; inset: 0; display: block; }
+.g-deliver:hover .g-bob { animation: g-hop .6s var(--ease-spring); }
+.g-deliver-say {
+  position: absolute; right: 78%; top: 10px; white-space: nowrap; pointer-events: none;
+  padding: 3px 10px; border-radius: 12px; font-size: var(--fs-12); line-height: 1.5; font-weight: 600;
+  background: var(--surface); color: var(--text-1); border: 1px solid var(--border); box-shadow: var(--shadow-1);
+  animation: g-say-in .3s var(--ease-spring) .38s both;
+}
+/* 气泡的小尾巴，朝右下指向她 */
+.g-deliver-say::after {
+  content: ''; position: absolute; right: -5px; bottom: 5px; width: 8px; height: 8px; transform: rotate(45deg);
+  background: var(--surface); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+@keyframes g-deliver-in { from { transform: translateX(135%); } to { transform: none; } }
+@keyframes g-deliver-out { from { transform: none; opacity: 1; } to { transform: translateX(135%); opacity: 0; } }
+@keyframes g-say-in { from { opacity: 0; transform: translateY(4px) scale(.9); } to { opacity: 1; transform: none; } }
+
+/* 读屏播报「换成了哪种发型」：看不见，但读屏能读到 */
+.g-live { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* 「减少动画」/ 系统的「减少动态效果」：看板娘不蹦、不淡入淡出（视频由 girls.js 拿掉，只留静帧） */
+@media (prefers-reduced-motion: reduce) {
+  .girl, .girl *, .g-deliver, .g-deliver * { animation: none !important; }
+}
+:root[data-motion="reduce"] :is(.girl, .girl *, .g-deliver, .g-deliver *) { animation: none !important; }

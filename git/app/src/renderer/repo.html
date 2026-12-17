@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<!-- MochiGit · Author: LiuZeen -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src 'self'; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MochiGit · 仓库</title>
+  <link rel="icon" href="../../assets/logo-16.svg">
+  <script src="bridge.js"></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="skin-cat.css">
+  <link rel="stylesheet" href="skin-girl.css">
+  <link rel="stylesheet" href="repo.css">
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+  <div id="repo-app">
+    <!-- 最左边：MochiGit 标志 + 打开的仓库竖栏（合并会话窗口） -->
+    <aside class="session-rail drag">
+      <img class="rail-logo" src="../../assets/logo.svg" alt="MochiGit" title="MochiGit" draggable="false">
+      <div id="session-bar" class="session-bar"></div>
+    </aside>
+
+    <section class="main-col">
+      <header class="repo-head drag">
+        <div class="repo-title">
+          <span id="repo-name" class="name">加载中…</span>
+          <span id="repo-meta" class="meta"></span>
+        </div>
+        <div class="repo-desc" id="repo-desc"></div>
+      </header>
+
+      <nav class="repo-tabs">
+        <div class="tabs-left" id="repo-tabs" role="tablist">
+          <button class="rtab active" data-tab="chat">群聊</button>
+          <button class="rtab" data-tab="readme">README</button>
+          <button class="rtab" data-tab="releases">发布</button>
+          <button class="rtab" data-tab="files">文件</button>
+          <button class="rtab" data-tab="tasks">Issues &amp; PR</button>
+          <button class="rtab" data-tab="settings">设置</button>
+        </div>
+        <div class="quick-btns" id="quick-btns">
+          <div class="qgroup">
+            <button class="qbtn" data-quick="clone" title="复制克隆地址"></button>
+            <button class="qbtn" data-quick="issue" title="提 Issue"></button>
+            <button class="qbtn" data-quick="refresh" title="刷新"></button>
+          </div>
+          <button class="qmain" data-quick="browser" title="在浏览器打开 GitHub 页面"><span>GitHub</span></button>
+        </div>
+      </nav>
+
+      <div class="content-row">
+        <div class="tab-body" id="tab-body">
+          <!-- 群聊 -->
+          <div class="pane" id="pane-chat">
+            <div class="chat-scroll" id="chat-scroll">
+              <div class="chat-more" id="chat-more"></div>
+              <div id="chat-list"></div>
+            </div>
+            <!-- 输入框是一张卡片：上面选讨论帖，下面左边是 Markdown 快捷插入，右边发送 -->
+            <div class="composer-wrap" id="composer">
+              <div class="composer">
+                <div class="composer-to"><span>发到</span><select id="disc-select" class="disc-select" title="发到哪个讨论帖"></select></div>
+                <textarea id="composer-input" class="composer-input" placeholder="对作者说点什么…（会公开发表为 Discussions 评论，支持 Markdown）"></textarea>
+                <div class="composer-foot">
+                  <div class="composer-tools" id="composer-tools">
+                    <button class="icon-btn" data-ins="code" title="插入代码块"></button>
+                    <button class="icon-btn" data-ins="link" title="插入链接"></button>
+                    <button class="icon-btn" data-ins="image" title="插入图片链接"></button>
+                    <button class="icon-btn" data-ins="smile" title="表情"></button>
+                  </div>
+                  <span class="composer-tip" id="composer-tip"></span>
+                  <button class="btn primary" id="btn-send" title="发送（Ctrl+Enter）">发送</button>
+                </div>
+              </div>
+            </div>
+            <div class="composer-disabled hidden" id="composer-disabled"></div>
+          </div>
+          <!-- README -->
+          <div class="pane scroll hidden" id="pane-readme"></div>
+          <!-- 发布 -->
+          <div class="pane scroll hidden" id="pane-releases"></div>
+          <!-- 文件 -->
+          <div class="pane hidden" id="pane-files">
+            <div class="file-tree" id="file-tree"></div>
+            <div class="file-view" id="file-view"></div>
+          </div>
+          <!-- Issues & PR -->
+          <div class="pane hidden" id="pane-tasks">
+            <div class="task-bar">
+              <div class="seg-tabs" id="task-kind">
+                <button data-kind="issue" class="on">Issues</button>
+                <button data-kind="pr">Pull Requests</button>
+              </div>
+              <select id="task-state" class="input task-state">
+                <option value="open">未关闭</option>
+                <option value="closed">已关闭</option>
+                <option value="all">全部</option>
+              </select>
+            </div>
+            <div class="task-list" id="task-list"></div>
+          </div>
+          <!-- 设置 -->
+          <div class="pane scroll hidden" id="pane-settings"></div>
+        </div>
+
+        <!-- 右侧栏：AI 助手（一直存在）+ 贡献者 -->
+        <aside class="side" id="side">
+          <div class="side-ai" id="side-ai"></div>
+          <div class="splitter" id="splitter" title="拖动调整上下比例"></div>
+          <div class="side-members" id="side-members">
+            <div class="members-head"><span id="members-head">贡献者</span></div>
+            <div class="members-list" id="members-list"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <script src="../../lib/marked.umd.js"></script>
+  <script src="../../lib/purify.min.js"></script>
+  <script src="common.js"></script>
+  <script src="mascot.js"></script>
+  <script src="girls.js"></script>
+  <script src="ai-chat.js"></script>
+  <script src="repo.js"></script>
+  <script src="mobile.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!-- MochiGit · Author: LiuZeen -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src 'self'; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MochiGit 登录</title>
+  <link rel="icon" href="../../assets/logo-16.svg">
+  <script src="bridge.js"></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="skin-cat.css">
+  <link rel="stylesheet" href="skin-girl.css">
+  <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+  <div id="login">
+    <!-- 左：品牌区（和主面板横幅同一套渐变 + 「提交方格」装饰），整块可以拖动窗口 -->
+    <aside class="lg-side drag">
+      <div class="side-deco" aria-hidden="true"></div>
+      <div class="side-brand"><img class="side-logo" src="../../assets/logo.svg" alt="" draggable="false">MochiGit</div>
+      <div class="side-copy">
+        <div class="side-title">把 GitHub<br>当聊天软件来用</div>
+        <ul class="side-points">
+          <li>星标仓库是会话，动态是群聊</li>
+          <li>飙升榜：这段时间谁在涨 star</li>
+          <li>AI 助手先读 README 再回答</li>
+        </ul>
+      </div>
+      <div class="side-foot">Token 只存在这台电脑上（系统加密）</div>
+      <!-- 萌猫主题：焦糖丁从品牌区下边探出头，看着右边的表单（经典主题隐藏） -->
+      <div class="side-cat" id="side-cat" aria-hidden="true"></div>
+    </aside>
+
+    <!-- 右：表单 -->
+    <main class="lg-main drag">
+      <div class="lg-ctrls">
+        <button class="lg-ctrl" id="btn-settings" title="外观和网络" aria-haspopup="dialog"></button>
+        <button class="lg-ctrl" id="btn-min" title="最小化"></button>
+        <button class="lg-ctrl close" id="btn-close" title="关闭"></button>
+      </div>
+
+      <div class="lg-title">登录 GitHub</div>
+
+      <!-- 账号卡片：圆角方形头像 + 用户名 + 状态；点开切换账号 -->
+      <div class="acct no-drag" id="acct">
+        <button class="acct-card" id="acct-btn" aria-haspopup="listbox" aria-expanded="false">
+          <span class="acct-face" id="acct-face"></span>
+          <span class="acct-text">
+            <span class="acct-name" id="acct-name">新账号</span>
+            <span class="acct-meta" id="acct-meta"></span>
+          </span>
+          <span class="acct-switch">切换<span class="acct-chev" id="acct-chev"></span></span>
+        </button>
+        <div class="acct-menu hidden" id="acct-menu" role="listbox" aria-label="选择账号"></div>
+      </div>
+
+      <!-- 登录方式：两张卡片 -->
+      <div class="methods no-drag" id="methods" role="radiogroup" aria-label="登录方式">
+        <button class="method" data-mode="gh" role="radio" aria-checked="false">
+          <span class="m-head"><span class="m-ic" id="m-ic-gh"></span><b>用本机 gh 登录</b></span>
+          <span class="m-sub">推荐 · 不保存 Token</span>
+        </button>
+        <button class="method" data-mode="token" role="radio" aria-checked="false">
+          <span class="m-head"><span class="m-ic" id="m-ic-token"></span><b>粘贴 Token</b></span>
+          <span class="m-sub">Personal Access Token</span>
+        </button>
+      </div>
+
+      <!-- 选中方式的详情：gh 状态 / Token 输入框；下面一行是说明，出错时换成错误 -->
+      <div class="detail">
+        <div class="gh-line" id="gh-line"><span class="gh-ic" id="gh-ic"></span><span class="gh-text" id="gh-text">正在检测本机 gh…</span></div>
+        <div class="token-box no-drag hidden" id="token-box">
+          <span class="token-ic" id="token-ic"></span>
+          <input id="token" type="password" placeholder="粘贴 ghp_… 或 github_pat_…" autocomplete="off" spellcheck="false" maxlength="255" aria-label="GitHub Token" aria-describedby="field-help field-error">
+          <button class="eye" id="eye" title="显示 Token" type="button"></button>
+        </div>
+        <div class="field-help" id="field-help"></div>
+        <div class="lg-field-error" id="field-error" role="alert" hidden><span class="fe-ic" id="fe-ic"></span><span class="fe-text" id="fe-text"></span></div>
+      </div>
+
+      <div class="lg-opts">
+        <label class="no-drag"><input type="checkbox" id="cb-auto"> 自动登录</label>
+        <label class="no-drag"><input type="checkbox" id="cb-remember" checked> 记住账号</label>
+      </div>
+
+      <button class="lg-submit no-drag" id="btn-login"><span class="spinner" aria-hidden="true"></span><span class="label">登录</span></button>
+
+      <div class="lg-foot">
+        <span id="signup-line">还没有 GitHub 账号？<a href="#" data-internal="1" id="signup">去注册</a></span>
+        <span class="hidden" id="cancel-auto"><a href="#" data-internal="1">取消自动登录</a></span>
+      </div>
+    </main>
+
+    <!-- 设置弹层 -->
+    <div class="lg-pop no-drag hidden" id="settings-pop" role="dialog" aria-label="设置">
+      <div class="pop-title">外观</div>
+      <!-- 主题卡片（萌猫 / 看板娘 / 经典简约）+ 深浅色 + 减少动画：theme-picker.js 填进来 -->
+      <div id="appearance-box"></div>
+      <div class="pop-title">网络</div>
+      <a href="#" data-internal="1" id="proxy-link">代理说明</a>
+      <div class="pop-text hidden" id="proxy-text">
+        MochiGit 在主进程里直接连接 api.github.com，<b>不走系统代理</b>。连不上时可以：<br>
+        ① 打开代理软件的 TUN（虚拟网卡）模式；<br>
+        ② 或者先设置环境变量 <code>HTTPS_PROXY=http://127.0.0.1:端口</code> 和 <code>NODE_USE_ENV_PROXY=1</code>，再启动 MochiGit。
+      </div>
+    </div>
+    <div class="dd-backdrop no-drag hidden" id="backdrop"></div>
+  </div>
+  <script src="common.js"></script>
+  <script src="mascot.js"></script>
+  <script src="girls.js"></script>
+  <script src="theme-picker.js"></script>
+  <script src="login.js"></script>
+  <script src="mobile.js"></script>
+</body>
+</html>

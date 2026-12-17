@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
+  <title>MochiGit · 焦糖丁（24px 像素版）</title>
+  <!-- 暹罗猫「焦糖丁」的 24 格像素版（24px：任务栏等），每个像素对齐网格；32px 及以上用 logo.svg。
+       和 logo.svg 一样：可可色耳朵、脸中间一团可可色、大黑眼珠盯着嘴里咬的星星。
+       由 scripts/make-pixel-logos.js 生成，别手改这个文件。 -->
+  <defs>
+    <clipPath id="l24-plate"><rect width="24" height="24" rx="5.25"/></clipPath>
+  </defs>
+  <rect width="24" height="24" rx="5.25" fill="#62b5ee"/>
+  <g clip-path="url(#l24-plate)" shape-rendering="crispEdges">
+    <path fill="#0b0908" d="M2 1h2v1h-2zM17 1h2v1h-2zM2 2h1v1h-1zM4 2h2v1h-2zM15 2h2v1h-2zM18 2h1v1h-1zM2 3h1v1h-1zM6 3h1v1h-1zM14 3h1v1h-1zM18 3h1v1h-1zM2 4h1v1h-1zM7 4h1v1h-1zM13 4h1v1h-1zM18 4h1v1h-1zM2 5h1v1h-1zM7 5h7v1h-7zM18 5h1v1h-1zM2 6h1v1h-1zM18 6h1v1h-1zM2 7h1v1h-1zM19 7h1v1h-1zM2 8h1v1h-1zM19 8h1v1h-1zM1 9h1v1h-1zM21 9h1v1h-1zM1 10h1v1h-1zM6 10h2v1h-2zM16 10h3v1h-3zM22 10h1v1h-1zM1 11h1v1h-1zM5 11h4v1h-4zM15 11h5v1h-5zM22 11h1v1h-1zM1 12h1v1h-1zM4 12h5v1h-5zM14 12h6v1h-6zM22 12h1v1h-1zM1 13h1v1h-1zM4 13h5v1h-5zM14 13h6v1h-6zM22 13h1v1h-1zM1 14h1v1h-1zM5 14h4v1h-4zM10 14h1v1h-1zM15 14h5v1h-5zM22 14h1v1h-1zM1 15h1v1h-1zM6 15h2v1h-2zM10 15h2v1h-2zM16 15h3v1h-3zM22 15h1v1h-1zM1 16h1v1h-1zM11 16h2v1h-2zM22 16h1v1h-1zM2 17h1v1h-1zM10 17h1v1h-1zM13 17h1v1h-1zM21 17h1v1h-1zM2 18h2v1h-2zM10 18h1v1h-1zM13 18h1v1h-1zM21 18h1v1h-1zM3 19h2v1h-2zM10 19h1v1h-1zM14 19h1v1h-1zM18 19h5v1h-5zM5 20h5v1h-5zM15 20h3v1h-3zM23 20h1v1h-1zM8 21h1v1h-1zM22 21h1v1h-1zM9 22h2v1h-2zM21 22h1v1h-1zM11 23h1v1h-1zM21 23h1v1h-1z"/><!-- 黑线 / 瞳孔 -->
+    <path fill="#a68673" d="M3 2h1v1h-1zM17 2h1v1h-1zM3 3h3v1h-3zM15 3h3v1h-3zM3 4h4v1h-4zM14 4h4v1h-4zM3 5h4v1h-4zM14 5h4v1h-4zM3 6h3v1h-3zM15 6h3v1h-3zM3 7h1v1h-1zM18 7h1v1h-1zM6 9h9v1h-9zM8 10h6v1h-6zM9 11h4v1h-4zM9 12h4v1h-4zM9 13h4v1h-4zM9 14h1v1h-1zM11 14h2v1h-2zM8 15h2v1h-2zM12 15h2v1h-2zM8 16h3v1h-3zM13 16h2v1h-2zM8 17h2v1h-2zM14 17h2v1h-2zM8 18h2v1h-2zM14 18h1v1h-1z"/><!-- 耳朵 / 脸中间的可可色 -->
+    <path fill="#f7ede3" d="M6 6h9v1h-9zM4 7h14v1h-14zM3 8h16v1h-16zM2 9h4v1h-4zM15 9h6v1h-6zM2 10h2v1h-2zM19 10h3v1h-3zM2 11h1v1h-1zM20 11h2v1h-2zM2 12h1v1h-1zM20 12h2v1h-2zM2 13h1v1h-1zM20 13h2v1h-2zM2 14h1v1h-1zM20 14h2v1h-2zM2 15h2v1h-2zM19 15h3v1h-3zM6 16h2v1h-2zM15 16h2v1h-2zM21 16h1v1h-1zM6 17h2v1h-2zM16 17h1v1h-1zM4 18h4v1h-4zM15 18h6v1h-6zM5 19h5v1h-5zM15 19h3v1h-3z"/><!-- 燕麦奶色的脸 -->
+    <path fill="#bfe3f7" d="M4 10h2v1h-2zM14 10h2v1h-2zM3 11h2v1h-2zM13 11h2v1h-2zM3 12h1v1h-1zM13 12h1v1h-1zM3 13h1v1h-1zM13 13h1v1h-1zM3 14h2v1h-2zM13 14h2v1h-2zM4 15h2v1h-2zM14 15h2v1h-2z"/><!-- 眼睛里露出来的蓝边（总在左边：眼睛看着右下角的星星） -->
+    <path fill="#fcaca7" d="M2 16h4v1h-4zM17 16h4v1h-4zM3 17h3v1h-3zM17 17h4v1h-4z"/><!-- 腮红 -->
+    <path fill="#ffe88a" d="M11 17h2v1h-2zM11 18h2v1h-2zM11 19h3v1h-3zM10 20h5v1h-5zM18 20h5v1h-5zM9 21h13v1h-13zM11 22h10v1h-10zM12 23h9v1h-9z"/><!-- 星星 -->
+  </g>
+</svg>

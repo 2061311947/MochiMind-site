@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self' data:; connect-src https:; frame-src 'self'; child-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="theme-color" content="#fffdf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#221d19" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MochiGit">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <title>MochiGit</title>
+  <link rel="stylesheet" href="shell.css">
+</head>
+<body>
+  <!-- 每个页面是一层 iframe，最上面那层可见；下面的留着（返回时不用重新加载） -->
+  <div id="stack"></div>
+  <button id="back" class="back" type="button" aria-label="返回" hidden></button>
+  <script src="backend.js"></script>
+  <script src="shell.js"></script>
+</body>
+</html>

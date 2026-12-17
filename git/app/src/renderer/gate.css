@@ -1,0 +1,42 @@
+/* MochiGit · Author: LiuZeen */
+/* 「需要更新 MochiGit」窗口：580×340 无边框小窗。左边品牌区直接用 login.css 的 .lg-side / .side-*（和登录窗口一模一样），
+   右边：标题、一句说明、当前版本 → 最低要求、（可选的）更新说明、一行提示、「退出」+「下载新版本 / 去 Microsoft Store 更新」。
+   颜色、圆角、字号全部用 common.css 的令牌；动画由 common.css 的减少动画规则统一管。.drag 区域可以拖动窗口，能点的东西都是 no-drag。 */
+#gate { position: relative; height: 100vh; display: flex; overflow: hidden; background: var(--surface); }
+#gate .lg-main { padding: 26px 28px 18px; }
+#gate .lg-title { margin: 0; padding-right: 64px; /* 别压到右上角的两个按钮 */ }
+
+.gate-desc { margin: 6px 0 0; font-size: var(--fs-13); line-height: 20px; color: var(--text-2); }
+
+/* 当前版本 → 最低要求 */
+.gate-vers {
+  margin-top: 14px; display: flex; align-items: center; gap: 12px; padding: 9px 14px;
+  border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--bg-subtle);
+}
+.gv { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.gv-k { font-size: 11px; line-height: 16px; color: var(--text-3); }
+.gv-v { font-size: var(--fs-16); font-weight: 700; line-height: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: text; }
+.gv-v.old { color: var(--warm-text); }
+.gv-v.new { color: var(--brand-text); }
+.gv-arrow { flex: none; display: inline-flex; color: var(--text-3); }
+.gv-arrow svg { width: 18px; height: 18px; }
+
+/* 网站上写的更新说明（minVersionNote，纯文本） */
+.gate-note { margin: 10px 0 0; display: flex; align-items: flex-start; gap: 6px; font-size: var(--fs-12); line-height: 17px; color: var(--text-2); user-select: text; word-break: break-word; }
+.gn-ic { flex: none; display: inline-flex; margin-top: 1px; color: var(--brand-text); }
+.gn-ic svg { width: 14px; height: 14px; }
+
+/* 一行提示：点了「去更新」之后换成「已打开…」；打不开时是错误 */
+.gate-help { margin: 10px 0 0; min-height: 17px; font-size: var(--fs-12); line-height: 17px; color: var(--text-3); }
+.gate-help.done { color: var(--success-text); }
+.gate-help.error { color: var(--danger); user-select: text; }
+
+/* 按钮：「退出」是次要按钮，「去更新」是和登录按钮同一个样子的主按钮 */
+.gate-actions { margin-top: auto; display: flex; gap: 10px; }
+.gate-actions .lg-submit { flex: 1; min-width: 0; margin-top: 0; }
+.lg-submit .ic { flex: none; display: inline-flex; }
+.lg-submit .ic svg { width: 16px; height: 16px; }
+.btn.gate-quit { flex: none; height: 40px; padding: 0 20px; border-radius: var(--r-md); font-size: var(--fs-14); }
+
+/* 模拟模式角标：挂在右边说明区的顶边，不挡品牌区和右上角按钮 */
+#gate ~ .mock-flag { left: calc(236px + 28px); transform: none; }

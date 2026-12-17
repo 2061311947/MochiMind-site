@@ -97,13 +97,13 @@
     <div class="wrap">
       <span class="status">隐私政策</span>
       <h1>你的 token 和笔记在哪里，会发给谁</h1>
-      <p>生效日期：2026 年 12 月 15 日 · 适用于 MochiGit 1.0.0 及以后版本的 Windows 桌面软件（网站下载的安装包版和 Microsoft Store 版），以及配套的浏览器插件「MochiGit 收藏助手」· <a href="#en">English version below</a></p>
+      <p>生效日期：2026 年 12 月 17 日 · 适用于 MochiGit 1.0.0 及以后版本的 Windows 桌面软件（网站下载的安装包版和 Microsoft Store 版）、1.2.2 起的 Mac 版、安卓 App 和 iPhone 网页版，以及配套的浏览器插件「MochiGit 收藏助手」· <a href="#en">English version below</a></p>
     </div>
   </header>
 
   <div class="wrap">
     <div class="summary">
-      <div style="--c: var(--mint)"><h3>存在你的电脑上</h3><p>token、API Key 用系统加密保存；设置、笔记、AI 对话记录都只在本机。</p></div>
+      <div style="--c: var(--mint)"><h3>存在你的电脑或手机上</h3><p>token、API Key 用系统加密保存；设置、笔记、AI 对话记录都只在本机。</p></div>
       <div style="--c: var(--blue)"><h3>只连 GitHub、你选的 AI 和你打开的网页</h3><p>用你的 token 访问 GitHub；只有你使用 AI 助手时，才把问题发给你自己配置的 AI 服务；在阅读窗口里打开在线网页时，和浏览器一样直接访问那个网站。另外会定时读取官网上公开的版本号，判断是否需要更新。</p></div>
       <div style="--c: var(--pink)"><h3>没有账号系统和统计</h3><p>不收集你的数据：没有统计分析、没有崩溃上报，也不出售或分享任何数据。</p></div>
     </div>
@@ -172,7 +172,18 @@
         <li><b>删除</b>：在 MochiGit 里删除收藏，文件和它的心得会移到回收站，它的高亮和批注会直接删除；也可以直接删除收藏文件夹；卸载插件会清除插件里保存的配对码。</li>
       </ul>
 
-      <h2 id="not"><span>5</span>我们不做的事</h2>
+      <h2 id="mobile"><span>5</span>Mac 版和手机版（安卓 App、iPhone 网页版）</h2>
+      <p>Mac 版和 Windows 版是同一个软件，上面说的都适用；数据放在 <code>~/Library/Application Support/MochiGit</code>，token 和 API Key 用 macOS 钥匙串加密。</p>
+      <p>手机版（1.2.2 起）用的是和电脑版同一套界面和处理方式，不同的地方：</p>
+      <ul>
+        <li><b>存在你的手机上</b>：设置、笔记、AI 对话记录存在安卓 App 自己的存储里，或 iPhone 主屏幕网页版自己的浏览器存储里；token 和 API Key 先用一把<b>不能导出的密钥</b>（WebCrypto AES-GCM，密钥也只存在这部手机上）加密再保存。卸载 App，或在 iPhone 上删掉主屏幕图标并清除 mochimind.cc 的网站数据，就全部删除。</li>
+        <li><b>直接从手机连 GitHub 和你选的 AI 服务</b>：请求从你的手机直接发给 api.github.com 和你配置的 AI 服务，不经过我们的服务器。安卓 App 读取飙升榜的「GitHub 趋势」时直接访问 github.com 的公开网页；iPhone 网页版不读这个网页。</li>
+        <li><b>iPhone 网页版的文件放在 mochimind.cc</b>（GitHub Pages）：打开时浏览器从那里下载网页文件，GitHub 会像对任何网站一样记录访问日志；你的 token、笔记和对话不会发到 mochimind.cc。</li>
+        <li><b>安全</b>：手机版没有电脑版那样单独的后台进程，界面和处理 token 的代码运行在同一个网页环境里（和其他网页版的 GitHub 客户端一样）；README、发布说明和 AI 回复显示前同样经过净化，页面同样禁止加载外部脚本。</li>
+        <li><b>权限</b>：安卓 App 只申请联网权限，不读你手机上的文件、相册、通讯录。手机版没有本地收藏、阅读窗口和浏览器插件，也不能用 gh 登录（只能粘贴 token）。</li>
+      </ul>
+
+      <h2 id="not"><span>6</span>我们不做的事</h2>
       <ul>
         <li>没有统计分析、用户行为追踪或崩溃上报；</li>
         <li>没有广告；</li>
@@ -180,14 +191,14 @@
         <li>不会出售、出租或分享你的任何数据。</li>
       </ul>
 
-      <h2 id="security"><span>6</span>安全措施</h2>
+      <h2 id="security"><span>7</span>安全措施</h2>
       <ul>
-        <li>所有 GitHub 和 AI 请求都由后台进程发出；界面运行在沙箱里，内容安全策略禁止页面自己联网，页面拿不到 token 和 API Key；</li>
+        <li>电脑版：所有 GitHub 和 AI 请求都由后台进程发出；界面运行在沙箱里，内容安全策略禁止页面自己联网，页面拿不到 token 和 API Key（手机版见第 5 节）；</li>
         <li>README、发布说明和 AI 回复在显示前都经过净化，外部链接只放行 https；</li>
         <li>每个 GitHub 账号的数据分开保存，切换账号后看不到上一个账号的置顶、笔记和 AI 对话。</li>
       </ul>
 
-      <h2 id="control"><span>7</span>查看和删除你的数据</h2>
+      <h2 id="control"><span>8</span>查看和删除你的数据</h2>
       <ul>
         <li><b>AI 对话</b>：在 AI 助手里可以清空当前仓库（或全局）的对话记录；</li>
         <li><b>记住的账号</b>：在登录窗口里移除一个记住的账号，会同时删除它保存的 token；</li>
@@ -199,13 +210,13 @@
       </ul>
       <p>已经发给 AI 服务的内容，需要按照该服务的规定向它申请删除。</p>
 
-      <h2 id="age"><span>8</span>年龄</h2>
+      <h2 id="age"><span>9</span>年龄</h2>
       <p>使用 MochiGit 需要一个 GitHub 账号，请遵守 GitHub 服务条款里的年龄要求。未成年人请在监护人的同意和指导下使用。</p>
 
-      <h2 id="changes"><span>9</span>政策更新</h2>
+      <h2 id="changes"><span>10</span>政策更新</h2>
       <p>软件的数据处理方式发生变化时，我们会更新这份政策并修改顶部的生效日期；如果是重要变化，会在下载页或软件里明显的位置说明。</p>
 
-      <h2 id="contact"><span>10</span>联系我们</h2>
+      <h2 id="contact"><span>11</span>联系我们</h2>
       <p>对这份政策或你的数据有任何问题，可以发邮件到 <a href="mailto:2061311947liu@gmail.com">2061311947liu@gmail.com</a>，或在 GitHub 上<a href="https://github.com/2061311947/MochiMind-site/issues" rel="noopener">提交 issue</a>，我们会尽快回复。</p>
 
       <section lang="en" id="en">
@@ -249,7 +260,17 @@
           <li><b>Deleting</b>: deleting an item in MochiGit moves the file and its note to the Recycle Bin and removes its highlights and annotations; you can also delete the library folder. Removing the extension deletes its stored pairing code.</li>
         </ul>
 
-        <h2><span>4</span>Deleting your data</h2>
+        <h2 id="mobile-en"><span>4</span>Mac and phone versions</h2>
+        <ul>
+          <li><b>Mac</b>: the same app as on Windows. Data lives in <code>~/Library/Application Support/MochiGit</code>; the token and API key are encrypted with the macOS Keychain.</li>
+          <li><b>Android app and iPhone web app</b> (1.2.2 and later): settings, notes and AI conversations are stored in the app's own storage (Android) or in the home-screen web app's browser storage (iPhone). The token and API key are encrypted with a non-exportable WebCrypto key (AES-GCM) that also stays on the phone. Uninstalling the app, or removing the web app and clearing the website data for mochimind.cc, deletes everything.</li>
+          <li>Requests go straight from your phone to api.github.com and the AI provider you configured, never through our servers. The Android app also reads the public github.com/trending page for the "GitHub Trending" board; the iPhone web app does not.</li>
+          <li>The iPhone web app's files are served from mochimind.cc (GitHub Pages), which logs visits like any website; your token, notes and conversations are never sent there.</li>
+          <li>Unlike the desktop app, the phone versions have no separate background process: the interface and the code that uses your token run in the same web environment (as in any web-based GitHub client). README files, release notes and AI replies are sanitized before display, and the pages may not load external scripts.</li>
+          <li>The Android app requests only the Internet permission. The phone versions have no local library, reading window or browser extension, and sign in with a pasted token only.</li>
+        </ul>
+
+        <h2><span>5</span>Deleting your data</h2>
         <ul>
           <li>Clear AI chat history inside the AI assistant; removing a remembered account on the sign-in window also deletes its saved token.</li>
           <li>Live web page sign-ins: quit MochiGit and delete <code>%APPDATA%\MochiGit\Partitions\mochigit-web</code>. Published posts: delete the post file (in <code>_posts</code>) or the whole <code>&lt;username&gt;.github.io</code> repository on GitHub; the pages go offline within minutes.</li>
@@ -257,7 +278,7 @@
           <li>Revoke the token on GitHub under <a href="https://github.com/settings/tokens" rel="noopener">Settings → Developer settings → Personal access tokens</a>. If you used GitHub CLI, <code>gh auth logout</code> removes the sign-in stored on this computer (and signs gh itself out) but does not revoke it; to revoke it on GitHub, go to <a href="https://github.com/settings/applications" rel="noopener">Settings → Applications → Authorized OAuth Apps</a> and revoke GitHub CLI. Delete or rotate your API key in your AI provider's console.</li>
         </ul>
 
-        <h2><span>5</span>Changes and contact</h2>
+        <h2><span>6</span>Changes and contact</h2>
         <p>If the way MochiGit handles data changes, we will update this policy and its effective date. Questions: <a href="mailto:2061311947liu@gmail.com">2061311947liu@gmail.com</a>, or <a href="https://github.com/2061311947/MochiMind-site/issues" rel="noopener">open an issue on GitHub</a>.</p>
       </section>
     </article>

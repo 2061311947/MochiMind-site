@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- MochiGit · Author: LiuZeen -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>需要更新 MochiGit</title>
+  <link rel="icon" href="../../assets/logo-16.svg">
+  <script src="bridge.js"></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="skin-cat.css">
+  <link rel="stylesheet" href="skin-girl.css">
+  <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="gate.css">
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+  <!-- 「需要更新 MochiGit」：网站上的最低版本比这个版本新时，主进程只开这一个窗口。和登录窗口同一套样子：左边品牌区，右边说明和按钮 -->
+  <div id="gate" role="alertdialog" aria-labelledby="gate-title" aria-describedby="gate-desc">
+    <aside class="lg-side drag">
+      <div class="side-deco" aria-hidden="true"></div>
+      <div class="side-brand"><img class="side-logo" src="../../assets/logo.svg" alt="" draggable="false">MochiGit</div>
+      <div class="side-copy">
+        <div class="side-title">新版本<br>已经准备好了</div>
+        <ul class="side-points">
+          <li>账号、笔记和设置都会保留</li>
+          <li>更新后重新打开就能接着用</li>
+        </ul>
+      </div>
+      <!-- 萌猫 / 看板娘主题：焦糖丁从品牌区下边探出头来（经典主题隐藏） -->
+      <div class="side-cat" id="side-cat" aria-hidden="true"></div>
+    </aside>
+
+    <main class="lg-main drag">
+      <div class="lg-ctrls">
+        <button class="lg-ctrl" id="btn-min" title="最小化" aria-label="最小化"></button>
+        <button class="lg-ctrl close" id="btn-close" title="退出 MochiGit" aria-label="退出 MochiGit"></button>
+      </div>
+
+      <h1 class="lg-title" id="gate-title">需要更新 MochiGit</h1>
+      <p class="gate-desc" id="gate-desc">这个版本的 MochiGit 已经停止支持，更新到新版本后才能继续使用。</p>
+
+      <div class="gate-vers">
+        <div class="gv"><span class="gv-k">当前版本</span><b class="gv-v old" id="v-current">—</b></div>
+        <span class="gv-arrow" id="gv-arrow" aria-hidden="true"></span>
+        <div class="gv"><span class="gv-k">最低要求</span><b class="gv-v new" id="v-required">—</b></div>
+      </div>
+      <p class="gate-note hidden" id="gate-note"><span class="gn-ic" id="gn-ic"></span><span id="gn-text"></span></p>
+      <p class="gate-help" id="gate-help" role="status"></p>
+
+      <div class="gate-actions no-drag">
+        <button class="btn gate-quit" id="btn-quit">退出</button>
+        <button class="lg-submit" id="btn-update"><span class="ic" id="update-ic"></span><span class="label" id="update-label">下载新版本</span></button>
+      </div>
+    </main>
+  </div>
+  <script src="common.js"></script>
+  <script src="mascot.js"></script>
+  <script src="girls.js"></script>
+  <script src="gate.js"></script>
+  <script src="mobile.js"></script>
+</body>
+</html>

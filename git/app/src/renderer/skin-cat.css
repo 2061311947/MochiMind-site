@@ -1,0 +1,158 @@
+/* MochiGit · Author: LiuZeen */
+/* =========================================================================
+   萌猫主题（data-skin="cat"）专属的装饰、插画和动画。颜色令牌在 common.css 里（萌猫共用 / 奶茶 / 夜巡三块）。
+   经典主题下插画只是空占位（mascot.js 的 MochiGit.mascotSlot），这里的插画容器都是 display:none，动画规则也都挂在 :root[data-skin="cat"] 下，经典保持原来的克制。
+   看板娘主题（data-skin="girl"）沿用这里的可爱组件样式（圆角、回弹、滑块、空状态 / 加载 / AI 头像的容器……）：这些规则写成
+   :root:is([data-skin="cat"], [data-skin="girl"])；只跟焦糖丁 SVG 有关的（.mascot、.m-*、Zz、猫爪敲键盘、容器尺寸）仍只挂萌猫，看板娘的在 skin-girl.css。
+   约定：
+   - 循环动画只动 transform / opacity，不触发重排（分段滑块切换时有一次很短的 width 过渡，不循环）；窗口在后台时 common.css 里的 :root.is-hidden 规则把它们全部暂停；
+   - 眨眼、瞟一眼、挥爪子、甩尾巴是 mascot.js 随机加类触发的一次性动画（间隔 5–45 秒），不会一直动；
+   - 「减少动画」（设置里的开关或系统设置）由 common.css 里的 data-motion / prefers-reduced-motion 规则统一关掉。
+   ========================================================================= */
+
+/* 圆体标题：幼圆没有粗体，不要让浏览器把它描粗（英文部分是 Segoe UI，有真粗体，不受影响） */
+:root:is([data-skin="cat"], [data-skin="girl"]) .side-title, :root:is([data-skin="cat"], [data-skin="girl"]) .about-name { font-synthesis-weight: none; font-weight: 600; }
+
+/* 奶茶横幅上的小字不再降透明度：字号只有 11–12px，半透明白字叠在焦糖色上对比度不够 4.5:1 */
+:root:is([data-skin="cat"], [data-skin="girl"]):not([data-theme="dark"]) .daily-lbl,
+:root:is([data-skin="cat"], [data-skin="girl"]):not([data-theme="dark"]) .me-name .login,
+:root:is([data-skin="cat"], [data-skin="girl"]):not([data-theme="dark"]) .side-foot { opacity: 1; }
+
+/* ========================= 焦糖丁插画（手绘黑蜡笔线，mascot.js 把 assets/cat/ 的几层图叠成一张 SVG） ========================= */
+/* 奶茶 / 夜巡两种底色上都用同一套图：夜巡里黑线融进底色，靠奶色的身体看清轮廓 */
+.mascot, .load-cat, .paw-typing, .paw-typing-wrap, .banner-cat, .side-cat, .empty-art, .ai-empty-art, .am-cat, .seg-thumb { display: none; }
+:root[data-skin="cat"] .mascot { display: inline-block; vertical-align: middle; overflow: visible; }
+
+/* ---- 一次性的小动作（mascot.js 随机触发，间隔 5–45 秒）：只动 transform / opacity ---- */
+/* 眨眼：盖上「闭眼」那层图再拿掉 */
+.mascot .m-lids, .mascot .m-look { opacity: 0; }
+.mascot.is-blink .m-lids { animation: m-lids .28s linear; }
+@keyframes m-lids { 0%, 14%, 86%, 100% { opacity: 0; } 24%, 76% { opacity: 1; } }
+/* 瞟一眼：盖上两只矢量眼睛，黑眼珠（位移写在 --x / --y 里）很快挪到另一边，停一会儿再挪回正在看的地方 */
+.mascot.is-look .m-look { animation: m-look 2.4s linear; }
+.mascot.is-look .m-pupil { animation: m-pupil 2.4s cubic-bezier(.3, 0, .2, 1); }
+@keyframes m-look { 0%, 100% { opacity: 0; } 1%, 99% { opacity: 1; } }
+@keyframes m-pupil { 0%, 4% { transform: none; } 13%, 78% { transform: translate(var(--x), var(--y)); } 88%, 100% { transform: none; } }
+/* 挥爪子、甩尾巴：转轴写在外层的 translate 里（transform-origin 保持默认 0 0），--d 是往哪边转 */
+.mascot.is-wave .m-wave { animation: m-wave 1.7s ease-in-out; }
+@keyframes m-wave { 0%, 100% { transform: none; } 16%, 48%, 78% { transform: rotate(calc(var(--d) * 15deg)); } 32%, 63% { transform: rotate(calc(var(--d) * 2deg)); } }
+.mascot.is-tail .m-tail { animation: m-tail 1.5s ease-in-out; }
+@keyframes m-tail { 0%, 100% { transform: none; } 22% { transform: rotate(calc(var(--d) * 9deg)); } 48% { transform: rotate(calc(var(--d) * -5deg)); } 72% { transform: rotate(calc(var(--d) * 6deg)); } }
+
+/* ---- 漂着的星星、气泡：空状态里上下浮几次就停；加载中星星一直在它够不着的地方晃 ---- */
+:root[data-skin="cat"] .mascot .m-float { animation: m-float 3.2s ease-in-out 3; }
+@keyframes m-float { 0%, 100% { transform: none; } 50% { transform: translateY(-14px); } }
+:root[data-skin="cat"] .mascot.is-loading .m-float { animation: m-tease 1.8s ease-in-out infinite; }
+@keyframes m-tease { 0%, 100% { transform: none; } 50% { transform: translate(-12px, -34px); } }
+/* 「减少动画」/ 系统的「减少动态效果」：插画全部静止，停在原画的姿势 */
+@media (prefers-reduced-motion: reduce) {
+  .mascot, .mascot *, .paw-typing * { animation: none !important; }
+}
+:root[data-motion="reduce"] :is(.mascot, .mascot *, .paw-typing *) { animation: none !important; }
+
+/* ========================= 空状态：焦糖丁不同的姿势 ========================= */
+:root:is([data-skin="cat"], [data-skin="girl"]) .empty .empty-icon { display: none; }
+:root[data-skin="cat"] .empty-art { display: block; width: 132px; height: 112px; margin-bottom: var(--sp-2); }
+.empty-art .mascot { width: 100%; height: 100%; }
+:root:is([data-skin="cat"], [data-skin="girl"]) .empty { color: var(--text-2); padding-top: var(--sp-8); }
+/* 仓库窗口右侧「贡献者」这种矮栏：插画缩小、上边距收紧，窗口最小（860×560）时说明文字也能露出来 */
+:root:is([data-skin="cat"], [data-skin="girl"]) .members-list .empty { padding-top: var(--sp-4); }
+:root[data-skin="cat"] .members-list .empty-art { width: 58px; height: 50px; }
+
+/* ========================= 出错提示：焦糖丁生闷气 / 抱着星星溜走 ========================= */
+:root[data-skin="cat"] .error-box:has(> .error-art) { text-align: center; padding-top: var(--sp-3); }
+:root[data-skin="cat"] .error-art { display: block; width: 104px; height: 92px; margin: 0 auto var(--sp-2); }
+.error-art .mascot { width: 100%; height: 100%; }
+:root[data-skin="cat"] .members-list .error-art { display: none; }
+
+/* ========================= 加载中：焦糖丁踮着脚够星星 ========================= */
+:root[data-skin="cat"] .load-cat { display: block; width: 84px; height: 92px; margin: var(--sp-3) auto 0; }
+.load-cat .mascot { width: 100%; height: 100%; display: block; }
+/* 有焦糖丁在动就不要骨架的闪光了，安静一点 */
+:root:is([data-skin="cat"], [data-skin="girl"]) .sk-circle::after, :root:is([data-skin="cat"], [data-skin="girl"]) .sk-line::after { animation: none; display: none; }
+:root:is([data-skin="cat"], [data-skin="girl"]) .skeleton .sk-caption { color: var(--text-2); }
+
+/* ========================= AI：焦糖丁当助手 ========================= */
+/* 头像：和应用图标一样的天蓝底 + 焦糖丁的头 */
+/* 圆角和应用图标的底板一样（边长的 22.66%），整只头放在中间，耳尖不会被圆角切掉 */
+:root:is([data-skin="cat"], [data-skin="girl"]) .ai-mark { background: linear-gradient(180deg, #ade0f7, #6db8e8); box-shadow: inset 0 0 0 1px rgba(40, 90, 140, .18); border-radius: 22.66%; }
+:root:is([data-skin="cat"], [data-skin="girl"]) .ai-mark > svg:not(.mascot) { display: none; }
+:root:is([data-skin="cat"], [data-skin="girl"]) .ai-mark .am-cat { display: contents; }
+:root[data-skin="cat"] .ai-mark { background: #62b5ee; } /* 比看板娘的底色深一点：浅天蓝会和它的蓝眼睛混在一起，像被挖空 */
+:root[data-skin="cat"] .ai-mark .mascot.m-avatar { display: block; width: 100%; height: 100%; flex: none; }
+/* 空状态：大一点的「抬头看对话气泡」姿势代替图标 */
+:root:is([data-skin="cat"], [data-skin="girl"]) .ai-empty > .ai-mark { display: none; }
+:root[data-skin="cat"] .ai-empty-art { display: block; width: 124px; height: 122px; }
+.ai-empty-art .mascot { width: 100%; height: 100%; }
+:root:is([data-skin="cat"], [data-skin="girl"]) .side .ai-empty { grid-template-columns: 40px 1fr; column-gap: 6px; } /* 插画列窄一点，默认窗口宽度下说明那句能一行放下 */
+:root:is([data-skin="cat"], [data-skin="girl"]) .side .ai-empty-sub { text-wrap: pretty; }
+:root:is([data-skin="cat"], [data-skin="girl"]) .side .ai-empty-art { width: 40px; height: 34px; grid-row: 1 / 3; align-self: center; }
+@container (max-height: 300px) { :root:is([data-skin="cat"], [data-skin="girl"]) .side .ai-empty .ai-empty-art { display: none; } }
+/* 回复中：两只爪子在键盘上轮流敲（代替三个跳动的点） */
+:root[data-skin="cat"] .ai-typing { display: none; }
+:root[data-skin="cat"] .paw-typing-wrap { display: inline; }
+:root[data-skin="cat"] .paw-typing { display: inline-block; width: 56px; height: 28px; margin: 2px 0; vertical-align: middle; overflow: visible; }
+:root[data-skin="cat"] .paw-typing .pt-paw { animation: pt-tap .5s ease-in-out infinite alternate; }
+:root[data-skin="cat"] .paw-typing .pt-r { animation-delay: -.5s; }
+@keyframes pt-tap { from { transform: translateY(-12px); } to { transform: translateY(2px); } }
+
+/* ========================= 主面板 ========================= */
+/* 个人卡片右上角：焦糖丁的上半身，看着左边的名字招手，偶尔眨眼、瞟一眼、挥一下爪子 */
+:root:is([data-skin="cat"], [data-skin="girl"]) .banner-cat { display: block; flex: none; width: 48px; height: 44px; margin: 0 2px -6px auto; align-self: flex-end; pointer-events: none; }
+.banner-cat .mascot { width: 100%; height: 100%; display: block; }
+:root:is([data-skin="cat"], [data-skin="girl"]) .banner-deco { opacity: .2; }
+/* 分段按钮：滑块跟着选中项弹过去 */
+:root:is([data-skin="cat"], [data-skin="girl"]) .views { position: relative; }
+:root:is([data-skin="cat"], [data-skin="girl"]) .views .seg-thumb {
+  display: block; position: absolute; left: 0; top: 0; border-radius: var(--r-seg); background: var(--surface); box-shadow: var(--shadow-1); pointer-events: none;
+  transition: transform .42s var(--ease-spring), width .24s var(--ease); /* 宽度不用回弹曲线：冲过头的宽度每帧都要重新布局 */
+}
+:root:is([data-skin="cat"], [data-skin="girl"])[data-theme="dark"] .views .seg-thumb { background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--border-strong); }
+:root:is([data-skin="cat"], [data-skin="girl"]) .views .tab { position: relative; z-index: 1; }
+:root:is([data-skin="cat"], [data-skin="girl"]) .views .tab.active, :root:is([data-skin="cat"], [data-skin="girl"])[data-theme="dark"] .views .tab.active { background: transparent; box-shadow: none; }
+
+/* ========================= 登录窗口：品牌区焦糖丁从下边探头，看着右边的表单 ========================= */
+:root:is([data-skin="cat"], [data-skin="girl"]) .side-cat { display: block; position: absolute; right: 12px; bottom: 0; width: 96px; height: 79px; pointer-events: none; overflow: hidden; }
+:root[data-skin="cat"] .side-cat { right: 8px; width: 122px; }
+.side-cat .mascot { width: 100%; height: 100%; display: block; }
+:root[data-skin="cat"] .side-cat .mascot { animation: m-peek .9s var(--ease-spring) .45s both; }
+@keyframes m-peek { from { transform: translateY(100%); } to { transform: none; } }
+/* 焦糖丁在右下角探头，说明文字挪到它上面 */
+:root:is([data-skin="cat"], [data-skin="girl"]) .side-foot { margin-bottom: 70px; }
+:root:is([data-skin="cat"], [data-skin="girl"]) .side-points li::before { border-radius: 50%; }
+
+/* ========================= 交互微动效 ========================= */
+/* 按下轻轻一缩，松开回弹（用独立的 scale 属性，不和组件自己的 transform 打架） */
+:root:is([data-skin="cat"], [data-skin="girl"]) :is(.btn, .icon-btn, .tool-main, .chip, .hbtn, .qmain, .qbtn, .lg-submit, .lg-ctrl, .daily, .ai-suggest button, .acct-card, .method, .views .tab, .seg button, .seg-tabs button, .tp-seg button, .tp-card, .sess) {
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease), scale .45s var(--ease-spring);
+}
+:root:is([data-skin="cat"], [data-skin="girl"]) :is(.btn, .icon-btn, .tool-main, .chip, .hbtn, .qmain, .qbtn, .lg-submit, .lg-ctrl, .daily, .ai-suggest button, .acct-card, .method, .views .tab, .seg button, .seg-tabs button, .tp-seg button, .tp-card, .sess):active:not(:disabled) {
+  scale: .94; transform: none; transition-duration: var(--dur-fast), var(--dur-fast), var(--dur-fast), var(--dur-fast), var(--dur-fast), 90ms;
+}
+/* 列表项悬停轻微上浮 */
+:root:is([data-skin="cat"], [data-skin="girl"]) :is(.item, .row, .notif-item, .task, .feed-item .note-card, .repo-card, .event, .release, .member) {
+  transition: background var(--dur-fast) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur-fast) var(--ease), translate .3s var(--ease-spring);
+}
+:root:is([data-skin="cat"], [data-skin="girl"]) :is(.item, .row, .notif-item, .task, .event, .member):hover { translate: 0 -1px; }
+:root:is([data-skin="cat"], [data-skin="girl"]) :is(.item, .notif-item, .task):hover { box-shadow: var(--shadow-1); }
+:root:is([data-skin="cat"], [data-skin="girl"]) .note-card:hover { translate: 0 -1px; }
+/* 未读「+N」、通知角标出现 / 变大时弹一下 */
+.is-bump { animation: m-bump .45s var(--ease-spring); }
+@keyframes m-bump { 0% { transform: scale(.55); } 60% { transform: scale(1.14); } 100% { transform: none; } }
+/* 加星：按钮里的星星弹一下，周围迸开几颗小星（mascot.js 的 MochiGit.starBurst） */
+.is-starred-pop .ic svg { animation: m-bump .5s var(--ease-spring); }
+.star-burst { position: fixed; z-index: 2000; width: 0; height: 0; pointer-events: none; }
+.star-burst i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; animation: m-burst .75s cubic-bezier(.15, .75, .3, 1) forwards; }
+.star-burst svg { width: 100%; height: 100%; display: block; overflow: visible; fill: #ffd25e; stroke: #0b0908; stroke-width: .9; stroke-linejoin: round; paint-order: stroke; }
+.star-burst i.sky svg { fill: #9fd8ff; }
+@keyframes m-burst {
+  0% { transform: translate(0, 0) scale(.2) rotate(0); opacity: 1; }
+  65% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(80deg); opacity: 0; }
+}
+/* 弹窗、菜单出现时带一点回弹 */
+:root:is([data-skin="cat"], [data-skin="girl"]) .modal { animation: pop-in .34s var(--ease-spring); }
+:root:is([data-skin="cat"], [data-skin="girl"]) .ctx-menu, :root:is([data-skin="cat"], [data-skin="girl"]) .acct-menu, :root:is([data-skin="cat"], [data-skin="girl"]) .lg-pop { animation: menu-in .26s var(--ease-spring); }
+/* 标签下划线更圆一点 */
+:root:is([data-skin="cat"], [data-skin="girl"]) .tab-ink { border-radius: 3px; }

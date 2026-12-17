@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!-- MochiGit · Author: LiuZeen -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; media-src 'self'; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MochiGit</title>
+  <link rel="icon" href="../../assets/logo-16.svg">
+  <script src="bridge.js"></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="skin-cat.css">
+  <link rel="stylesheet" href="skin-girl.css">
+  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+  <div id="panel">
+    <!-- 顶部：标题栏 + 个人卡片（头像 + login + GitHub 统计）+ 右边「今日星标日报」入口 -->
+    <header id="banner" class="banner drag">
+      <div class="banner-deco" aria-hidden="true"></div>
+      <div class="banner-top">
+        <span class="brand" id="brand" title="MochiGit"><img class="brand-mark" src="../../assets/logo-16.svg" srcset="../../assets/logo-20.svg 1.25x, ../../assets/logo-24.svg 1.5x, ../../assets/logo.svg 2x" alt="MochiGit" draggable="false"></span>
+        <!-- 标题栏里的大切换：GitHub / 本地收藏（像聊天软件的「好友 / 群聊」），占原来「MochiGit」文字的位置 -->
+        <nav class="modes" id="modes" role="tablist" aria-label="切换 GitHub 和本地收藏">
+          <button class="mode active" data-mode="github" role="tab" aria-selected="true">GitHub</button>
+          <button class="mode" data-mode="library" role="tab" aria-selected="false" title="本地收藏：网页快照和文献">收藏</button>
+        </nav>
+        <!-- 萌猫主题：焦糖丁的上半身，看着左边的名字招手（经典主题隐藏） -->
+        <span class="banner-cat" id="banner-cat" aria-hidden="true"></span>
+        <button class="icon-btn light" id="btn-refresh" title="刷新"></button>
+      </div>
+      <div class="me-row">
+        <div class="me" id="me" title="点击登录" tabindex="0" role="button">
+          <span class="me-avatar"><span class="avatar letter">?</span></span>
+          <div class="me-text">
+            <div class="me-name">点击登录</div>
+            <div class="me-stats">点这里打开登录窗口</div>
+          </div>
+        </div>
+        <button class="daily hidden" id="daily" title="今日星标日报：只看今天有新动态的星标仓库">
+          <span class="daily-num" id="daily-num">0</span>
+          <span class="daily-lbl">今日日报</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="search-row">
+      <span class="search-icon" id="search-icon"></span>
+      <input id="search" class="search-input" placeholder="搜索星标仓库" autocomplete="off" spellcheck="false">
+    </div>
+
+    <nav class="views" id="tabs" role="tablist">
+      <button class="tab active" data-tab="starred" role="tab" aria-selected="true">星标<span class="tab-count" id="count-starred"></span></button>
+      <button class="tab" data-tab="mine" role="tab" aria-selected="false">我的仓库<span class="tab-count" id="count-mine"></span></button>
+      <button class="tab" data-tab="space" role="tab" aria-selected="false">动态</button>
+    </nav>
+
+    <main class="list-area">
+      <div id="view-starred" class="view"></div>
+      <div id="view-mine" class="view hidden"></div>
+      <div id="view-space" class="view hidden"></div>
+      <div id="view-library" class="view lib-view hidden" tabindex="-1"></div>
+    </main>
+
+    <!-- 底部工具栏：按使用频率排，飙升榜带文字放最前；菜单单独放最右 -->
+    <footer class="toolbar">
+      <div class="tool-row" id="tool-row">
+        <button class="tool-main" data-tool="trending" title="飙升榜：看看这段时间谁在涨 star"><span>飙升榜</span></button>
+        <button class="icon-btn" data-tool="notifications" title="通知"><span class="tool-badge hidden" id="notif-badge">0</span></button>
+        <button class="icon-btn" data-tool="ai" title="AI 助手"></button>
+        <button class="icon-btn" data-tool="notes" title="星标笔记"></button>
+        <button class="icon-btn" data-tool="add" title="添加星标"></button>
+        <span class="tool-sep" aria-hidden="true"></span>
+        <button class="icon-btn" data-tool="menu" title="菜单"></button>
+      </div>
+      <div class="rate-line" id="rate-line">未登录</div>
+    </footer>
+
+    <!-- 子页面（通知 / AI / 笔记 / 添加星标 / 设置）盖在列表上面；登录是独立的登录窗口 -->
+    <section id="subpage" class="subpage hidden">
+      <div class="subpage-head drag">
+        <button class="icon-btn" id="subpage-back" title="返回"></button>
+        <span class="subpage-title" id="subpage-title"></span>
+      </div>
+      <div class="subpage-body" id="subpage-body"></div>
+    </section>
+  </div>
+
+  <script src="../../lib/marked.umd.js"></script>
+  <script src="../../lib/purify.min.js"></script>
+  <script src="common.js"></script>
+  <script src="mascot.js"></script>
+  <script src="girls.js"></script>
+  <script src="theme-picker.js"></script>
+  <script src="sort.js"></script>
+  <script src="ai-chat.js"></script>
+  <script src="library.js"></script>
+  <script src="panel.js"></script>
+  <script src="mobile.js"></script>
+</body>
+</html>
