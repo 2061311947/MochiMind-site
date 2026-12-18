@@ -121,6 +121,10 @@
     .stub::before { left: -12px; clip-path: inset(0 0 0 50%); } .stub::after { right: -12px; clip-path: inset(0 50% 0 0); }
     .stub svg { display: block; width: 100%; height: 46px; fill: var(--ink); } .stub code { display: block; margin-top: 8px; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
     .stamp { position: absolute; right: 24px; top: 72px; padding: 4px 14px; border: 3px solid var(--rose); border-radius: 10px; color: var(--rose); font: 800 22px/1.3 var(--sans); letter-spacing: .12em; transform: rotate(-9deg); opacity: .82; pointer-events: none; }
+    /* Mac 版、安卓手机版：两张小一号的运单，没有存根 */
+    .slips { display: grid; gap: 22px; margin-top: 26px; }
+    .slip.mini { padding-bottom: 18px; } .slip.mini .slip-top { border-bottom-width: 1.5px; } .slip.mini .cells { border-bottom: 1px solid var(--hair); }
+    .slip.mini > .small { margin: 12px 0 0; } .slip.mini .take { margin: 14px 0 4px; } .slip.mini code { font-size: 12px; color: var(--ink-3); overflow-wrap: anywhere; }
     .need { list-style: none; padding: 0; color: var(--ink-2); }
     #download { height: 0; } /* 软件里旧版本的下载链接指到这里 */
 
@@ -182,7 +186,7 @@
           <p>MochiManage 把安卓手机里的照片、视频和聊天文件搬到电脑或百度网盘，一个个对上号，才删手机里的那一份。</p>
           <div class="take">
             <a class="btn" data-dl="mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/manage-v0.6.2/MochiManage-Setup-0.6.2.exe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>下载 Windows 版</a>
-            <p class="small">版本 <span data-v="version">0.6.2</span>，免费，没有账号和广告<br /><a href="#get">要准备什么、其他下载方式</a></p>
+            <p class="small">版本 <span data-v="version">0.6.2</span>，免费，没有账号和广告<br /><a href="#get">Mac 版、安卓手机版和其他下载方式</a></p>
           </div>
           <p class="hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3 8.5l5 5 5-5"/></svg>往下滚，看麻薯把手机一点点腾空</p>
         </section>
@@ -264,6 +268,35 @@
             </div>
             <div class="stub"><svg id="bars" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg><code><span class="sr">SHA-256 校验码：</span><span data-v="sha256">22cfc0c89ba4e97761c809d0c31ecbf9b2299ec84aab06faf2708669962e1af5</span></code></div>
           </div>
+          <div class="slips">
+            <div class="slip mini" id="get-mac">
+              <p class="slip-top"><span>Mac 版 · 测试版</span><span class="num">No. 0.6.2</span></p>
+              <dl class="cells">
+                <div><dt>适用</dt><dd>macOS 12 或更新</dd></div>
+                <div><dt>件重</dt><dd>约 154 / 161 MB</dd></div>
+              </dl>
+              <p class="small">功能和 Windows 版一样，也是连安卓手机。只在 GitHub 的 Mac 机器上用演示手机测过，<b>还没在真 Mac 上连手机试过</b>。第一次打开如果说无法验证开发者，到「系统设置 → 隐私与安全性」点「仍要打开」。</p>
+              <div class="take">
+                <a class="btn" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/manage-mac-v0.6.2/MochiManage-Mac-0.6.2-arm64.dmg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Apple 芯片版</a>
+                <a class="btn plain" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/manage-mac-v0.6.2/MochiManage-Mac-0.6.2-x64.dmg">Intel 芯片版</a>
+              </div>
+              <p class="small">上面两个按钮走国内加速。从 GitHub 下载：<a href="https://github.com/2061311947/MochiMind-site/releases/download/manage-mac-v0.6.2/MochiManage-Mac-0.6.2-arm64.dmg">Apple 芯片版</a> · <a href="https://github.com/2061311947/MochiMind-site/releases/download/manage-mac-v0.6.2/MochiManage-Mac-0.6.2-x64.dmg">Intel 芯片版</a> · <a href="https://github.com/2061311947/MochiMind-site/releases/download/manage-mac-v0.6.2/SHA256SUMS.txt">校验码</a></p>
+            </div>
+            <div class="slip mini" id="get-android">
+              <p class="slip-top"><span>安卓手机版 · 缩小版</span><span class="num">No. 0.1.0</span></p>
+              <dl class="cells">
+                <div><dt>适用</dt><dd>安卓 7.0 及以上</dd></div>
+                <div><dt>件重</dt><dd>约 4.5 MB</dd></div>
+              </dl>
+              <p class="small">装在手机上直接用，不用电脑：照片、视频、截屏、录音、下载文件传到你的百度网盘，核对好再删。手机上的 App 读不到微信、QQ 存在 Android/data 里的文件，也清不了别的 App 的缓存，这些要用电脑版。要在系统设置里给它打开「所有文件访问」。<b>只在模拟器上测过</b>。</p>
+              <div class="take">
+                <a class="btn" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/manage-android-v0.1.0/MochiManage-Android-0.1.0.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>下载（国内加速）</a>
+                <a class="btn plain" href="https://github.com/2061311947/MochiMind-site/releases/download/manage-android-v0.1.0/MochiManage-Android-0.1.0.apk">从 GitHub 下载</a>
+              </div>
+              <p class="small"><code>SHA-256：515c6aa03682d2c2d4ffa7092bf5f154593d3d48d29fe24ca003bd81d67f1dcc</code></p>
+            </div>
+          </div>
+          <p class="small" style="margin-top: 14px">iPhone 版要苹果开发者账号才能装到 iPhone 上，暂时没有。</p>
           <h3>装之前准备好</h3>
           <ul class="need">
             <li><b>一台安卓手机</b>，打开「USB 调试」：设置里连点 7 次「版本号」，再到开发者选项里打开。</li>
@@ -280,7 +313,8 @@
     <section class="know" id="know">
       <h2>先说清楚</h2>
       <ul>
-        <li><b>只支持安卓</b>iPhone 没有开放文件系统，这套办法用不了。</li>
+        <li><b>管的是安卓手机</b>电脑版（Windows、Mac）连安卓手机。iPhone 没有开放文件系统，电脑管不了；iPhone 上的手机版要苹果开发者账号，暂时没有。</li>
+        <li><b>Mac 版、安卓手机版是测试版</b>Mac 版还没在真 Mac 上连手机试过，安卓手机版只在模拟器上测过。遇到问题请<a href="mailto:2061311947liu@gmail.com">写信给作者</a>。</li>
         <li><b>不扫聊天记录</b>只扫微信、QQ 收到的文件。聊天记录里的图片和视频，请在微信自己的「存储空间」里管。</li>
         <li><b>私密文件夹没有加密</b>它只是分开放。怕别人看到，可以把它设在加密的硬盘分区里。</li>
         <li><b>小米、红米要多开一个开关</b>开发者选项里的「USB 调试（安全设置）」，开了以后自动清缓存才点得动。</li>

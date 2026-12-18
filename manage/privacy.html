@@ -43,14 +43,14 @@
   <div class="page">
     <aside>
       <a class="who" href="./"><img src="assets/logo.svg" width="34" height="34" alt="" /><span>MochiManage</span></a>
-      <nav aria-label="目录"><a href="#phone">手机上会读什么</a><a href="#local">存在你电脑上的</a><a href="#sent">会发给谁</a><a href="#control">怎么删除</a><a href="#change">联系方式</a><a href="#en">English summary</a></nav>
+      <nav aria-label="目录"><a href="#phone">手机上会读什么</a><a href="#local">存在你电脑上的</a><a href="#sent">会发给谁</a><a href="#control">怎么删除</a><a href="#mac">Mac 版</a><a href="#android">安卓手机版</a><a href="#change">联系方式</a><a href="#en">English summary</a></nav>
       <p><a href="./">回到介绍页</a></p>
     </aside>
     <main>
       <h1><span>你的照片会到哪里，</span><span>不会到哪里</span></h1>
-      <p class="when">2026 年 12 月 15 日起生效，适用于 MochiManage 0.6.0 及以后的版本</p>
+      <p class="when">2026 年 12 月 18 日起生效，适用于 MochiManage 电脑版（Windows 0.6.0、Mac 0.6.2 及以后）和安卓手机版（0.1.0 及以后）</p>
       <ul class="gist">
-        <li><b>只在你自己的设备间搬。</b>手机和电脑直接相连，文件不经过我们的服务器，我们也没有这样的服务器。</li>
+        <li><b>只在你自己的设备间搬。</b>手机和电脑直接相连，文件不经过我们的服务器，我们也没有这样的服务器。安卓手机版直接从手机传到你的百度网盘。</li>
         <li><b>网盘是你自己的。</b>只有你选了「百度网盘」，文件才会传上去，用的是你自己的账号和你自己建的应用。</li>
         <li><b>没有账号系统和统计。</b>不用注册，不做统计分析，不上报崩溃，也不出售或分享任何数据。</li>
       </ul>
@@ -68,7 +68,7 @@
     </ul>
 
     <h2 id="local"><span>3</span>保存在你电脑上的内容</h2>
-    <p>备份出来的文件，放在你自己选的文件夹里。软件自己的数据在 <code>%APPDATA%\MochiManage</code>：</p>
+    <p>备份出来的文件，放在你自己选的文件夹里。软件自己的数据在 <code>%APPDATA%\MochiManage</code>（Mac 版在 <code>~/Library/Application Support/MochiManage</code>）：</p>
     <table>
         <thead><tr><th>内容</th><th>说明</th></tr></thead>
         <tbody>
@@ -106,12 +106,31 @@
       <li><b>备份的文件：</b>在你自己的文件夹和网盘里，由你自己管理，卸载不影响它们。</li>
     </ul>
 
-    <h2 id="change"><span>6</span>变更和联系方式</h2>
+    <h2 id="mac"><span>6</span>Mac 版</h2>
+    <p>Mac 版和 Windows 版是同一套软件，上面说的都适用，只有这几处不同：</p>
+    <ul>
+      <li><b>数据位置：</b>软件自己的数据在 <code>~/Library/Application Support/MochiManage</code>，内容和上面的表一样；Python 的编译缓存也放在这里（<code>pycache</code>），不写进应用本身。</li>
+      <li><b>adb 工具：</b>点「一键下载安装」时，从 Google 官网下载的是 Mac 版。</li>
+      <li><b>本地网络：</b>用无线调试连手机时，macOS 会问能不能访问本地网络。只用来连你自己的手机。</li>
+      <li><b>删掉全部数据：</b>把应用拖进废纸篓，再删除上面那个文件夹。</li>
+    </ul>
+
+    <h2 id="android"><span>7</span>安卓手机版</h2>
+    <p>安卓手机版装在手机上直接用，不连电脑，也不检查新版本。</p>
+    <ul>
+      <li><b>会读什么：</b>你在系统设置里打开「所有文件访问」后，它列出手机公共存储里的文件名、大小和修改时间，用来分类；只在显示缩略图、看大图、计算校验值和上传时读取文件内容。别的 App 的私有数据（Android/data）它读不到，也不读。</li>
+      <li><b>删除：</b>只在你确认之后删。迁移和释放空间只删网盘上核对过、手机上又没改过的文件。</li>
+      <li><b>存在手机上的：</b>你填的百度应用 AppKey、SecretKey、应用名称和登录凭证，以及传过网盘的记录（文件路径、大小、时间、网盘上的位置和校验值）。它们在这个 App 自己的存储里，别的 App 读不到，也不跟着系统备份走，但<b>没有加密</b>。</li>
+      <li><b>会发给谁：</b>只有百度网盘官方接口（登录、查看网盘、上传你选的文件），用的是你自己的账号和应用。</li>
+      <li><b>删掉全部数据：</b>在 App 里点「退出登录」删掉登录凭证；卸载 App，存在手机上的这些就全删了。传到网盘的文件不受影响。</li>
+    </ul>
+
+    <h2 id="change"><span>8</span>变更和联系方式</h2>
     <p>这份说明如果有改动，会更新在这个页面上，并改掉上面的生效日期。有问题或建议，请写信到 <a href="mailto:2061311947liu@gmail.com">2061311947liu@gmail.com</a>。</p>
 
     <div lang="en">
       <h2 class="lang" id="en">English summary</h2>
-      <p>Effective 15 December 2026, for MochiManage 0.6.0 and later on Windows. MochiManage is an independent app by an individual developer and is not affiliated with Baidu, Tencent, Google or any phone maker.</p>
+      <p>Effective 18 December 2026, for MochiManage 0.6.0 and later on Windows, 0.6.2 and later on Mac, and the Android phone app 0.1.0 and later. MochiManage is an independent app by an individual developer and is not affiliated with Baidu, Tencent, Google or any phone maker.</p>
       <ul>
         <li><b>No accounts, analytics or crash reports.</b> Your files move directly between your phone, your PC and, only if you choose it, your own Baidu Netdisk. They never pass through a server of ours.</li>
         <li><b>On the phone</b> (over Android's own ADB debugging, after you tap Allow) it lists files in shared storage and reads them to preview, copy and verify. It deletes only after you confirm. It does not read apps' private data or chat history.</li>
@@ -119,6 +138,8 @@
         <li><b>On your PC</b>, under <code>%APPDATA%\MochiManage</code>: settings, your Baidu app keys and login token (<b>plain files, not encrypted</b>), backup records, thumbnails and local logs.</li>
         <li><b>Network connections:</b> Baidu's official API when you use the netdisk; <code>dl.google.com</code> if you click to install adb; and <code>mochimind.cc</code> for a public version file at start-up and every 12 hours, sending only the app name and version. These servers can see your IP address, as any website can.</li>
         <li><b>To remove everything:</b> uninstall, then delete <code>%APPDATA%\MochiManage</code>. Your backups stay where you put them.</li>
+        <li><b>Mac:</b> the same app; its data lives in <code>~/Library/Application Support/MochiManage</code>. macOS asks for local network access only when you connect your phone over wireless debugging.</li>
+        <li><b>Android phone app:</b> after you grant "All files access" it lists and reads files in shared storage to show thumbnails, verify and upload them, and deletes only after you confirm. It cannot read other apps' private data. Your Baidu app keys, login token and upload records stay in the app's own storage (not encrypted, excluded from system backup) and it talks only to Baidu's official API. Uninstalling removes them.</li>
         <li><b>Contact:</b> <a href="mailto:2061311947liu@gmail.com">2061311947liu@gmail.com</a></li>
       </ul>
     </div>
