@@ -1,18 +1,17 @@
 {
   "product": "MochiRoute",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minVersion": "1.2.0",
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "notes": [
-    "第一次公开发布",
-    "按程序选择走 VPN 还是直连，内置 301 个常用软件的默认走法",
-    "强制模式：不读系统代理的程序也按选择走，包括 UDP"
+    "Claude、Cursor 这类软件在后台运行的命令（下载文件、git、npm），跟着这个软件的选择走，不再按“终端和命令行”直连",
+    "“终端和命令行”下面多了一个开关，可以关掉"
   ],
-  "exe": "https://github.com/2061311947/MochiMind-site/releases/download/route-v1.2.0/MochiRoute-Setup-1.2.0.exe",
-  "mirror": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-v1.2.0/MochiRoute-Setup-1.2.0.exe",
+  "exe": "https://github.com/2061311947/MochiMind-site/releases/download/route-v1.2.1/MochiRoute-Setup-1.2.1.exe",
+  "mirror": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-v1.2.1/MochiRoute-Setup-1.2.1.exe",
   "page": "https://mochimind.cc/route/#get",
-  "size": "约 22 MB（23,045,632 字节）",
-  "sha256": "511c6061dd98010f8b816123f88e823df511e08d2a5edc95404fefc396c25766",
+  "size": "约 22 MB（23,046,144 字节）",
+  "sha256": "7247b7944b4ca1a89ca83b5db84de55bb451c992b966cd0ca6b06e89386b6e0b",
   "android": {
     "version": "1.0.0",
     "date": "2026-12-17",
