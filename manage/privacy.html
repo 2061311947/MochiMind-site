@@ -52,7 +52,7 @@
       <ul class="gist">
         <li><b>只在你自己的设备间搬。</b>手机和电脑直接相连，文件不经过我们的服务器，我们也没有这样的服务器。安卓手机版直接从手机传到你的百度网盘。</li>
         <li><b>网盘是你自己的。</b>只有你选了「百度网盘」，文件才会传上去，用的是你自己的账号和你自己建的应用。</li>
-        <li><b>不用登录，也没有统计。</b>不登录也能用全部功能；可以自愿登录 <a href="#account">Mochi 账号</a>，那时只发邮箱、密码和邮箱验证码，不发照片、文件名和手机信息。不做统计分析，不上报崩溃，也不出售或分享任何数据。</li>
+        <li><b>不用登录，也没有统计。</b>不登录也能用全部功能；可以自愿登录 <a href="#account">Mochi 账号</a>，那时只发邮箱、密码和邮箱验证码，不发照片、文件名和手机信息。不做统计分析，不上报崩溃，也不出售任何数据；除了发验证码邮件时把邮箱地址交给 Resend，也不分享给任何人。</li>
       </ul>
     <h2 id="scope"><span>1</span>这份说明讲什么</h2>
     <p>MochiManage（手机空间管家）由个人开发者维护（下文的「我们」指开发者），是独立的第三方软件，与百度、腾讯、Google 以及各手机厂商没有关联。这份说明讲清楚：软件会读取什么、存在哪里、什么时候会发给谁，以及怎么删掉。</p>
@@ -93,7 +93,7 @@
           <tr><td>上传到百度网盘</td><td data-label="发送的内容">你选的文件、它们的名字、所在文件夹、大小、修改时间和校验值</td><td data-label="发给谁">百度网盘官方接口（你自己的账号）</td></tr>
           <tr><td>登录、查看百度网盘</td><td data-label="发送的内容">你的 AppKey、SecretKey、登录凭证；会读回你的网盘昵称、会员类型和剩余空间</td><td data-label="发给谁">百度（<code>openapi.<wbr />baidu.com</code>、<code>pan.<wbr />baidu.com</code> 等）</td></tr>
           <tr><td>点「一键下载安装」adb</td><td data-label="发送的内容">普通的下载请求</td><td data-label="发给谁">Google（<code>dl.google.com</code>）</td></tr>
-          <tr><td>登录 Mochi 账号（自愿）</td><td data-label="发送的内容">你填的邮箱、密码和邮箱验证码；登录后打开账号页、退出时发登录凭证</td><td data-label="发给谁">Mochi 账号服务（<code>api.mochimind.cc</code>）</td></tr>
+          <tr><td>登录 Mochi 账号（自愿）</td><td data-label="发送的内容">你填的邮箱、密码和邮箱验证码；登录后打开账号页、退出时发登录凭证</td><td data-label="发给谁">Mochi 账号服务（<code>api.mochimind.cc</code>）；验证码邮件由 Resend 发送</td></tr>
           <tr><td>检查新版本</td><td data-label="发送的内容">启动后一次，之后每 12 小时一次。读取一个公开的版本号文件，请求里只有「MochiManage/版本号」，没有手机、账号或文件信息</td><td data-label="发给谁">我们的网站 <code>mochimind.cc</code>，托管在 GitHub Pages</td></tr>
         </tbody>
       </table>
@@ -104,7 +104,8 @@
     <p>Mochi 账号是 Mochi 系列软件通用的账号，和你登录百度网盘是两回事：登录、退出其中一个，不影响另一个。不登录时，软件不会联系 Mochi 账号服务。</p>
     <ul>
       <li><b>会发什么：</b>登录、注册、重设密码时发你填的邮箱、密码和邮箱验证码；登录后，打开账号页和退出时发登录凭证。照片、文件名、手机型号、备份记录和百度网盘的凭证都不发。</li>
-      <li><b>存在哪里：</b>账号服务器保存邮箱、注册日期、加密后的密码和登录时间（<a href="../privacy.html#account">Mochi 账号的说明</a>）。发验证码邮件时，邮箱地址会交给替我们发邮件的服务商：＿＿＿（发布前填上名字）。登录凭证只留在你的设备上，用系统自带的加密保存（Windows 的数据保护、Mac 的钥匙串、安卓的 Keystore），不写进日志；密码不保存。</li>
+      <li><b>存在哪里：</b>账号服务器保存邮箱、注册日期、加密后的密码和登录时间（<a href="../privacy.html#account">Mochi 账号的说明</a>）。登录凭证只留在你的设备上，用系统自带的加密保存（Windows 的数据保护、Mac 的钥匙串、安卓的 Keystore），不写进日志；密码不保存。</li>
+      <li><b>谁会经手：</b>验证码邮件由 <a href="https://resend.com/legal/privacy-policy" rel="noopener">Resend</a> 替我们发送，所以你的邮箱地址会交给它，发送记录在美国保存 30 天。账号服务器也在美国，请求会经过 Cloudflare 的网络。除此之外，你的邮箱不会给任何第三方。</li>
       <li><b>怎么退出：</b>点账号图标，再点「退出登录」，设备上的凭证马上删掉，服务器那边也作废。忘记密码时，在登录页用邮箱验证码重设，其他设备上的登录会一起退出。想删掉账号，发邮件到 <a href="mailto:2061311947liu@gmail.com">2061311947liu@gmail.com</a>。</li>
     </ul>
 
@@ -144,7 +145,7 @@
       <p>Effective 18 December 2026, for MochiManage 0.6.0 and later on Windows, 0.6.2 and later on Mac, and the Android phone app 0.1.0 and later. MochiManage is an independent app by an individual developer and is not affiliated with Baidu, Tencent, Google or any phone maker.</p>
       <ul>
         <li><b>No sign-up needed, no analytics or crash reports.</b> Your files move directly between your phone, your PC and, only if you choose it, your own Baidu Netdisk. They never pass through a server of ours.</li>
-        <li><b>Mochi account (optional):</b> one account for all Mochi apps, separate from your Baidu login. Only if you sign in do we receive your email, password (stored hashed) and the code we email you for sign-up or password reset, and later the sign-in token when you open the account page or sign out. We keep your email, sign-up date, hashed password and sign-in times. The email provider that sends the codes (＿＿＿, to be filled in before release) receives your email address. The token stays on your device, encrypted by the system (Windows Data Protection, macOS Keychain, Android Keystore). Photos, file names, device details and Baidu credentials are never sent.</li>
+        <li><b>Mochi account (optional):</b> one account for all Mochi apps, separate from your Baidu login. Only if you sign in do we receive your email, password (stored hashed) and the code we email you for sign-up or password reset, and later the sign-in token when you open the account page or sign out. We keep your email, sign-up date, hashed password and sign-in times. The codes are sent for us by <a href="https://resend.com/legal/privacy-policy" rel="noopener">Resend</a>, which therefore receives your email address; its sending records are kept in the US for 30 days. The account server is also in the US and requests pass through Cloudflare's network. Your email is given to no other third party. The token stays on your device, encrypted by the system (Windows Data Protection, macOS Keychain, Android Keystore). Photos, file names, device details and Baidu credentials are never sent.</li>
         <li><b>On the phone</b> (over Android's own ADB debugging, after you tap Allow) it lists files in shared storage and reads them to preview, copy and verify. It deletes only after you confirm. It does not read apps' private data or chat history.</li>
         <li><b>Automatic cache cleaning</b> reads the text and buttons on the current screen and shows you a screenshot while it runs. This stays in memory on your PC and is neither saved nor uploaded.</li>
         <li><b>On your PC</b>, under <code>%APPDATA%\MochiManage</code>: settings, your Baidu app keys and login token (<b>plain files, not encrypted</b>), backup records, thumbnails and local logs.</li>
