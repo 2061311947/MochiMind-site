@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>隐私说明 · MochiManage</title>
-  <meta name="description" content="MochiManage 隐私说明：照片和文件只在你的手机、你的电脑和你自己的百度网盘之间搬；没有账号系统、没有统计、不经过我们的服务器。" />
+  <meta name="description" content="MochiManage 隐私说明：照片和文件只在你的手机、你的电脑和你自己的百度网盘之间搬，不经过我们的服务器；不登录也能用全部功能，没有统计。" />
   <link rel="canonical" href="https://mochimind.cc/manage/privacy.html" />
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
   <style>
@@ -43,7 +43,7 @@
   <div class="page">
     <aside>
       <a class="who" href="./"><img src="assets/logo.svg" width="34" height="34" alt="" /><span>MochiManage</span></a>
-      <nav aria-label="目录"><a href="#phone">手机上会读什么</a><a href="#local">存在你电脑上的</a><a href="#sent">会发给谁</a><a href="#control">怎么删除</a><a href="#mac">Mac 版</a><a href="#android">安卓手机版</a><a href="#change">联系方式</a><a href="#en">English summary</a></nav>
+      <nav aria-label="目录"><a href="#phone">手机上会读什么</a><a href="#local">存在你电脑上的</a><a href="#sent">会发给谁</a><a href="#account">Mochi 账号</a><a href="#control">怎么删除</a><a href="#mac">Mac 版</a><a href="#android">安卓手机版</a><a href="#change">联系方式</a><a href="#en">English summary</a></nav>
       <p><a href="./">回到介绍页</a></p>
     </aside>
     <main>
@@ -52,7 +52,7 @@
       <ul class="gist">
         <li><b>只在你自己的设备间搬。</b>手机和电脑直接相连，文件不经过我们的服务器，我们也没有这样的服务器。安卓手机版直接从手机传到你的百度网盘。</li>
         <li><b>网盘是你自己的。</b>只有你选了「百度网盘」，文件才会传上去，用的是你自己的账号和你自己建的应用。</li>
-        <li><b>没有账号系统和统计。</b>不用注册，不做统计分析，不上报崩溃，也不出售或分享任何数据。</li>
+        <li><b>不用登录，也没有统计。</b>不登录也能用全部功能；可以自愿登录 <a href="#account">Mochi 账号</a>，那时只发邮箱、密码和邮箱验证码，不发照片、文件名和手机信息。不做统计分析，不上报崩溃，也不出售或分享任何数据。</li>
       </ul>
     <h2 id="scope"><span>1</span>这份说明讲什么</h2>
     <p>MochiManage（手机空间管家）由个人开发者维护（下文的「我们」指开发者），是独立的第三方软件，与百度、腾讯、Google 以及各手机厂商没有关联。这份说明讲清楚：软件会读取什么、存在哪里、什么时候会发给谁，以及怎么删掉。</p>
@@ -72,6 +72,7 @@
     <table>
         <thead><tr><th>内容</th><th>说明</th></tr></thead>
         <tbody>
+          <tr><td>Mochi 账号（登录了才有）</td><td>登录凭证、邮箱和注册日期，用系统加密：Windows 版在 <code>data\mochi-account.dpapi</code>，Mac 版在钥匙串里（名字叫 MochiManage）。密码不保存</td></tr>
           <tr><td>设置</td><td>备份文件夹的位置、同时传几个文件，以及你填的百度应用 AppKey、SecretKey 和应用名称（<code>data\settings.json</code>）</td></tr>
           <tr><td>百度网盘登录凭证</td><td>扫码登录后百度发的 token（<code>data\baidu_token.json</code>）。软件<b>不会知道你的百度密码</b></td></tr>
           <tr><td>备份记录</td><td>每个备份过的文件：来自哪台手机（设备序列号）、原来的路径、大小、时间、校验值、存到了哪里、手机上删了没有（<code>data\manifest.db</code>）。靠它跳过备份过的文件</td></tr>
@@ -82,7 +83,7 @@
           <tr><td>adb 工具</td><td>你点「一键下载安装」时从 Google 官网下载的连接工具（<code>tools</code>）</td></tr>
         </tbody>
       </table>
-    <p class="callout">AppKey、SecretKey 和登录凭证是<b>普通文件，没有加密</b>：能登录你这台电脑这个 Windows 账户的人就能读到。不要把 <code>MochiManage</code> 这个文件夹发给别人。「私密文件夹」也只是分开放，没有加密。</p>
+    <p class="callout">百度网盘的 AppKey、SecretKey 和登录凭证是<b>普通文件，没有加密</b>：能登录你这台电脑这个 Windows 账户的人就能读到。不要把 <code>MochiManage</code> 这个文件夹发给别人。「私密文件夹」也只是分开放，没有加密。</p>
 
     <h2 id="sent"><span>4</span>什么时候会有内容离开你的电脑</h2>
     <p>只有下面这几种情况：</p>
@@ -92,47 +93,58 @@
           <tr><td>上传到百度网盘</td><td data-label="发送的内容">你选的文件、它们的名字、所在文件夹、大小、修改时间和校验值</td><td data-label="发给谁">百度网盘官方接口（你自己的账号）</td></tr>
           <tr><td>登录、查看百度网盘</td><td data-label="发送的内容">你的 AppKey、SecretKey、登录凭证；会读回你的网盘昵称、会员类型和剩余空间</td><td data-label="发给谁">百度（<code>openapi.<wbr />baidu.com</code>、<code>pan.<wbr />baidu.com</code> 等）</td></tr>
           <tr><td>点「一键下载安装」adb</td><td data-label="发送的内容">普通的下载请求</td><td data-label="发给谁">Google（<code>dl.google.com</code>）</td></tr>
+          <tr><td>登录 Mochi 账号（自愿）</td><td data-label="发送的内容">你填的邮箱、密码和邮箱验证码；登录后打开账号页、退出时发登录凭证</td><td data-label="发给谁">Mochi 账号服务（<code>api.mochimind.cc</code>）</td></tr>
           <tr><td>检查新版本</td><td data-label="发送的内容">启动后一次，之后每 12 小时一次。读取一个公开的版本号文件，请求里只有「MochiManage/版本号」，没有手机、账号或文件信息</td><td data-label="发给谁">我们的网站 <code>mochimind.cc</code>，托管在 GitHub Pages</td></tr>
         </tbody>
       </table>
     <p>和访问任何网站一样，上面这些服务的服务器能看到你的 IP 地址。文件到了百度网盘之后，按<a href="https://pan.baidu.com/" rel="noopener">百度网盘</a>自己的规则处理。点「官网」「打赏」「联系作者」这类链接，会用你的浏览器或邮件软件打开。</p>
     <p>软件的界面由本机后台提供，只监听 <code>127.0.0.1</code>，局域网里的其他设备连不上；每次启动都会换一个随机口令，别的网页也读不到。</p>
 
-    <h2 id="control"><span>5</span>怎么删除</h2>
+    <h2 id="account"><span>5</span>Mochi 账号（自愿登录）</h2>
+    <p>Mochi 账号是 Mochi 系列软件通用的账号，和你登录百度网盘是两回事：登录、退出其中一个，不影响另一个。不登录时，软件不会联系 Mochi 账号服务。</p>
+    <ul>
+      <li><b>会发什么：</b>登录、注册、重设密码时发你填的邮箱、密码和邮箱验证码；登录后，打开账号页和退出时发登录凭证。照片、文件名、手机型号、备份记录和百度网盘的凭证都不发。</li>
+      <li><b>存在哪里：</b>账号服务保存邮箱、注册日期和加密后的密码（<a href="../privacy.html#account">Mochi 账号的说明</a>）。登录凭证只留在你的设备上，用系统自带的加密保存（Windows 的数据保护、Mac 的钥匙串、安卓的 Keystore），不写进日志；密码不保存。</li>
+      <li><b>怎么退出：</b>点账号图标，再点「退出登录」，设备上的凭证马上删掉，服务器那边也作废。忘记密码时，在登录页用邮箱验证码重设，其他设备上的登录会一起退出。想删掉账号，发邮件到 <a href="mailto:2061311947liu@gmail.com">2061311947liu@gmail.com</a>。</li>
+    </ul>
+
+    <h2 id="control"><span>6</span>怎么删除</h2>
     <ul>
       <li><b>断开手机：</b>在手机的开发者选项里关掉「USB 调试」，或者点「撤销 USB 调试授权」。</li>
-      <li><b>退出百度网盘：</b>在软件里点「退出登录」，本机的登录凭证就删了；也可以在百度账号的授权管理里取消这个应用。</li>
+      <li><b>退出 Mochi 账号：</b>点账号图标，再点「退出登录」。</li>
+      <li><b>退出百度网盘：</b>在软件里点「百度网盘」→「退出百度网盘」，本机的登录凭证就删了；也可以在百度账号的授权管理里取消这个应用。</li>
       <li><b>删掉软件的全部数据：</b>卸载以后，再删除 <code>%APPDATA%\MochiManage</code> 文件夹。卸载本身不会删它，这样重装后还记得哪些备份过。</li>
       <li><b>备份的文件：</b>在你自己的文件夹和网盘里，由你自己管理，卸载不影响它们。</li>
     </ul>
 
-    <h2 id="mac"><span>6</span>Mac 版</h2>
+    <h2 id="mac"><span>7</span>Mac 版</h2>
     <p>Mac 版和 Windows 版是同一套软件，上面说的都适用，只有这几处不同：</p>
     <ul>
       <li><b>数据位置：</b>软件自己的数据在 <code>~/Library/Application Support/MochiManage</code>，内容和上面的表一样；Python 的编译缓存也放在这里（<code>pycache</code>），不写进应用本身。</li>
       <li><b>adb 工具：</b>点「一键下载安装」时，从 Google 官网下载的是 Mac 版。</li>
       <li><b>本地网络：</b>用无线调试连手机时，macOS 会问能不能访问本地网络。只用来连你自己的手机。</li>
-      <li><b>删掉全部数据：</b>把应用拖进废纸篓，再删除上面那个文件夹。</li>
+      <li><b>删掉全部数据：</b>先在软件里退出 Mochi 账号（登录过的话），把应用拖进废纸篓，再删除上面那个文件夹。</li>
     </ul>
 
-    <h2 id="android"><span>7</span>安卓手机版</h2>
+    <h2 id="android"><span>8</span>安卓手机版</h2>
     <p>安卓手机版装在手机上直接用，不连电脑，也不检查新版本。</p>
     <ul>
       <li><b>会读什么：</b>你在系统设置里打开「所有文件访问」后，它列出手机公共存储里的文件名、大小和修改时间，用来分类；只在显示缩略图、看大图、计算校验值和上传时读取文件内容。别的 App 的私有数据（Android/data）它读不到，也不读。</li>
       <li><b>删除：</b>只在你确认之后删。迁移和释放空间只删网盘上核对过、手机上又没改过的文件。</li>
-      <li><b>存在手机上的：</b>你填的百度应用 AppKey、SecretKey、应用名称和登录凭证，以及传过网盘的记录（文件路径、大小、时间、网盘上的位置和校验值）。它们在这个 App 自己的存储里，别的 App 读不到，也不跟着系统备份走，但<b>没有加密</b>。</li>
-      <li><b>会发给谁：</b>只有百度网盘官方接口（登录、查看网盘、上传你选的文件），用的是你自己的账号和应用。</li>
-      <li><b>删掉全部数据：</b>在 App 里点「退出登录」删掉登录凭证；卸载 App，存在手机上的这些就全删了。传到网盘的文件不受影响。</li>
+      <li><b>存在手机上的：</b>你填的百度应用 AppKey、SecretKey、应用名称和登录凭证，以及传过网盘的记录（文件路径、大小、时间、网盘上的位置和校验值）。它们在这个 App 自己的存储里，别的 App 读不到，也不跟着系统备份走，但<b>没有加密</b>。Mochi 账号的登录凭证另外用系统的 Keystore 加密保存。</li>
+      <li><b>会发给谁：</b>百度网盘官方接口（登录、查看网盘、上传你选的文件），用的是你自己的账号和应用；登录了 Mochi 账号的话，还有 <a href="#account">Mochi 账号服务</a>。</li>
+      <li><b>删掉全部数据：</b>在 App 里点「退出百度网盘」、退出 Mochi 账号，登录凭证就删了；卸载 App，存在手机上的这些就全删了。传到网盘的文件不受影响。</li>
     </ul>
 
-    <h2 id="change"><span>8</span>变更和联系方式</h2>
+    <h2 id="change"><span>9</span>变更和联系方式</h2>
     <p>这份说明如果有改动，会更新在这个页面上，并改掉上面的生效日期。有问题或建议，请写信到 <a href="mailto:2061311947liu@gmail.com">2061311947liu@gmail.com</a>。</p>
 
     <div lang="en">
       <h2 class="lang" id="en">English summary</h2>
       <p>Effective 18 December 2026, for MochiManage 0.6.0 and later on Windows, 0.6.2 and later on Mac, and the Android phone app 0.1.0 and later. MochiManage is an independent app by an individual developer and is not affiliated with Baidu, Tencent, Google or any phone maker.</p>
       <ul>
-        <li><b>No accounts, analytics or crash reports.</b> Your files move directly between your phone, your PC and, only if you choose it, your own Baidu Netdisk. They never pass through a server of ours.</li>
+        <li><b>No sign-up needed, no analytics or crash reports.</b> Your files move directly between your phone, your PC and, only if you choose it, your own Baidu Netdisk. They never pass through a server of ours.</li>
+        <li><b>Mochi account (optional):</b> one account for all Mochi apps, separate from your Baidu login. Only if you sign in do we receive your email, password (stored hashed) and the code we email you for sign-up or password reset, and later the sign-in token when you open the account page or sign out. The token stays on your device, encrypted by the system (Windows Data Protection, macOS Keychain, Android Keystore). Photos, file names, device details and Baidu credentials are never sent.</li>
         <li><b>On the phone</b> (over Android's own ADB debugging, after you tap Allow) it lists files in shared storage and reads them to preview, copy and verify. It deletes only after you confirm. It does not read apps' private data or chat history.</li>
         <li><b>Automatic cache cleaning</b> reads the text and buttons on the current screen and shows you a screenshot while it runs. This stays in memory on your PC and is neither saved nor uploaded.</li>
         <li><b>On your PC</b>, under <code>%APPDATA%\MochiManage</code>: settings, your Baidu app keys and login token (<b>plain files, not encrypted</b>), backup records, thumbnails and local logs.</li>
