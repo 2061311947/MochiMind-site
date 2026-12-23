@@ -1,14 +1,16 @@
 {
   "product": "MochiManage",
-  "version": "0.6.2",
-  "date": "2026-12-17",
+  "version": "0.6.3",
+  "date": "2026-12-23",
   "notes": [
-    "「关于」里的 Mochi 系列加上 MochiRoute：开着 VPN 时，自己选哪些程序走 VPN",
-    "其余和 0.6.1 一样，备份记录和设置都保留，直接装就行"
+    "修复：直接「删除」时，标着「已备份」的文件会先核对备份还在不在；备份已经没了的，要你勾一下才删（以前会照删，不提醒）",
+    "修复：百度暂时不让查剩余空间时，不再拖住所有上传",
+    "在网盘里删掉的文件，再传时会重新传；电脑硬盘满了会停下来说清楚，手机上的原件不动",
+    "建议都更新。备份记录和设置都保留，直接装就行"
   ],
-  "exe": "https://github.com/2061311947/MochiMind-site/releases/download/manage-v0.6.2/MochiManage-Setup-0.6.2.exe",
-  "mirror": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/manage-v0.6.2/MochiManage-Setup-0.6.2.exe",
+  "exe": "https://github.com/2061311947/MochiMind-site/releases/download/manage-v0.6.3/MochiManage-Setup-0.6.3.exe",
+  "mirror": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/manage-v0.6.3/MochiManage-Setup-0.6.3.exe",
   "page": "https://mochimind.cc/manage/#get",
-  "size": "约 147 MB（154,337,564 字节）",
-  "sha256": "22cfc0c89ba4e97761c809d0c31ecbf9b2299ec84aab06faf2708669962e1af5"
+  "size": "约 147 MB（154,341,968 字节）",
+  "sha256": "406b0426a434f0ab37ba6e2ecbb145f3d9923ed99f290f3d805d93a73c99e243"
 }
