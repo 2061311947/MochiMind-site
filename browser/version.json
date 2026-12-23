@@ -11,5 +11,13 @@
   "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/browser-v2.2.0/MochiBrowser-Setup-2.2.0.exe",
   "github": "https://github.com/2061311947/MochiMind-site/releases/download/browser-v2.2.0/MochiBrowser-Setup-2.2.0.exe",
   "page": "https://mochimind.cc/browser/#get",
-  "sha256": "2711bb1954346c8768843a3d7d3e402d08b6702127b71d5008fdf1de697e5374"
+  "sha256": "2711bb1954346c8768843a3d7d3e402d08b6702127b71d5008fdf1de697e5374",
+  "mac": {
+    "version": "2.2.0",
+    "date": "2026-12-24",
+    "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/browser-v2.2.0/MochiBrowser-2.2.0-mac-arm64.dmg",
+    "github": "https://github.com/2061311947/MochiMind-site/releases/download/browser-v2.2.0/MochiBrowser-2.2.0-mac-arm64.dmg",
+    "sha256": "abfd60ff75a50dc212682ddc6bdad22f211d5e35cb71cad73e9b61b097a04613",
+    "requires": "macOS 13+, Apple silicon"
+  }
 }
