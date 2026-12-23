@@ -210,8 +210,8 @@
       <div class="pitch">
         <p>开着 VPN，不用什么都绕出国。微信、网盘、游戏照样直连，浏览器、终端和 AI 工具走 VPN。每个程序走哪条，你来选。</p>
         <div class="take">
-          <a class="sign" data-dl="mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-v1.2.1/MochiRoute-Setup-1.2.1.exe">下载 Windows 版</a>
-          <small>版本 <span data-v="version">1.2.1</span>，约 22 MB，免费<br />不提供 VPN，要配合你自己的 VPN 软件<br /><a href="#android">安卓版 →</a>　<a href="#mac">Mac 版 →</a>　<a href="iphone.html">iPhone →</a></small>
+          <a class="sign" data-dl="mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-v1.3.0/MochiRoute-Setup-1.3.0.exe">下载 Windows 版</a>
+          <small>版本 <span data-v="version">1.3.0</span>，约 22 MB，免费<br />不提供 VPN，要配合你自己的 VPN 软件<br /><a href="#android">安卓版 →</a>　<a href="#mac">Mac 版 →</a>　<a href="iphone.html">iPhone →</a></small>
         </div>
       </div>
     </div>
@@ -268,7 +268,7 @@
 
     <section class="plain wrap" id="look">
       <h2>谁在连哪里，一眼看到</h2>
-      <p class="lead">每个连接都列在右边：哪个程序、连的哪个网站、走的哪条线。走错了，鼠标移过去点一下就改。</p>
+      <p class="lead">每个连接都列在右边：哪个程序、连的哪个网站、走的哪条线。走错了，鼠标移过去点一下就改。每个软件用了多少流量也写着，谁最费 VPN 一看就知道。</p>
       <figure class="shot">
         <picture><source srcset="assets/app-dark.webp" media="(prefers-color-scheme: dark)" /><img src="assets/app.webp" width="1680" height="1230" loading="lazy" alt="MochiRoute 主窗口：左边按分类列出软件，每个都有“直连 / VPN”开关；右边是实时连接，写着程序名、网站和走的线路" /></picture>
         <figcaption>真实界面，里面的软件和连接是示例。也有深色，跟随 Windows 的设置。</figcaption>
@@ -304,21 +304,21 @@
     <section class="plain wrap" id="back">
       <h2>关掉它，网络还是原来的样子</h2>
       <dl class="facts">
-        <div><dt>退出就还原</dt><dd>动系统代理和环境变量之前，先把原来的存一份。正常退出会还原，被强行结束也会，有一个守护进程盯着。</dd></div>
+        <div><dt>退出就还原</dt><dd>动系统代理和环境变量之前，先把原来的存一份。正常退出会还原，被强行结束也会，有一个守护进程盯着。万一突然断电、网页打不开，点开始菜单里的“恢复网络”就好。</dd></div>
         <div><dt>VPN 断了，你说怎么办</dt><dd>选了 VPN 的程序可以先走直连，也可以直接禁止联网，免得漏出真实 IP。VPN 一恢复就换回来。</dd></div>
-        <div><dt>连过哪些网站，不存也不传</dt><dd>实时连接只在内存里，退出就没了。没有账号，没有统计，有新版本也只是提醒。<a href="privacy.html">隐私说明</a></dd></div>
+        <div><dt>连过哪些网站，不存也不传</dt><dd>实时连接只在内存里，退出就没了。Mochi 账号可以不登录；登录也只用邮箱和密码，软件名单和分流规则不上传。没有统计，有新版本也只是提醒。<a href="privacy.html">隐私说明</a></dd></div>
       </dl>
     </section>
 
     <section class="plain wrap" id="get">
       <h2>四步就能用</h2>
       <ol class="stops">
-        <li><h3>下载安装包</h3><p>Windows 10 或 11，64 位。</p><a class="sign" data-dl="mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-v1.2.1/MochiRoute-Setup-1.2.1.exe">下载（国内加速）</a><a class="alt" data-dl="github" href="https://github.com/2061311947/MochiMind-site/releases/download/route-v1.2.1/MochiRoute-Setup-1.2.1.exe">从 GitHub 下载</a></li>
+        <li><h3>下载安装包</h3><p>Windows 10 或 11，64 位。</p><a class="sign" data-dl="mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-v1.3.0/MochiRoute-Setup-1.3.0.exe">下载（国内加速）</a><a class="alt" data-dl="github" href="https://github.com/2061311947/MochiMind-site/releases/download/route-v1.3.0/MochiRoute-Setup-1.3.0.exe">从 GitHub 下载</a></li>
         <li><h3>双击安装</h3><p>如果弹出“Windows 已保护你的电脑”，点“更多信息”，再点“仍要运行”。安装包没有买数字签名，所以会有这一步。</p></li>
         <li><h3>先开 VPN，再开它</h3><p>FlClash、Clash Verge、v2rayN 这类会在本机开代理端口的都行。VPN 软件自己的虚拟网卡（TUN）要关掉。</p></li>
         <li><h3>打开总开关</h3><p>在窗口左上角。已经开着的终端和编辑器要重开一次。</p></li>
       </ol>
-      <p class="meta">版本 <span data-v="version">1.2.1</span>，<span data-v="date">2026-12-18</span> 发布，<span data-v="size">约 22 MB（23,046,144 字节）</span>。已经装过的，直接安装就是更新，你的选择会保留。<br />SHA-256：<code data-v="sha256">7247b7944b4ca1a89ca83b5db84de55bb451c992b966cd0ca6b06e89386b6e0b</code></p>
+      <p class="meta">版本 <span data-v="version">1.3.0</span>，<span data-v="date">2026-12-23</span> 发布，<span data-v="size">约 22 MB（23,135,232 字节）</span>。已经装过的，直接安装就是更新，你的选择会保留。<br />SHA-256：<code data-v="sha256">516b0092b3240e24a261864fa1eb4eec72c0c104281597c31888a09a6608e62f</code></p>
     </section>
 
     <section class="plain wrap" id="android">
@@ -331,12 +331,12 @@
         </figure>
         <div>
           <ol class="stops down">
-            <li><h3>下载安装包</h3><p>安卓 7.0 以上，约 0.2 MB。手机提示“未知来源”或“未经检测”时，选允许或继续安装。</p><a class="sign" data-adl="mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-android-v1.0.0/MochiRoute-Android-1.0.0.apk">下载安卓版（国内加速）</a><a class="alt" data-adl="github" href="https://github.com/2061311947/MochiMind-site/releases/download/route-android-v1.0.0/MochiRoute-Android-1.0.0.apk">从 GitHub 下载</a></li>
+            <li><h3>下载安装包</h3><p>安卓 7.0 以上，约 0.3 MB。手机提示“未知来源”或“未经检测”时，选允许或继续安装。</p><a class="sign" data-adl="mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-android-v1.1.0/MochiRoute-Android-1.1.0.apk">下载安卓版（国内加速）</a><a class="alt" data-adl="github" href="https://github.com/2061311947/MochiMind-site/releases/download/route-android-v1.1.0/MochiRoute-Android-1.1.0.apk">从 GitHub 下载</a></li>
             <li><h3>让 VPN 软件只提供线路</h3><p>安卓同一时间只能开一个 VPN，这个位置要留给 MochiRoute。在 FlClash 里打开“工具 → 进阶配置 → 网络”，关掉“VPN”，再重新启动它。只用改一次。</p>
               <details><summary>用的是别的 VPN 软件</summary><ul><li>Clash Meta：设置 → 网络，关掉“自动路由系统流量”</li><li>v2rayNG：设置 → 模式设置 → 模式，选“仅代理”</li><li>NekoBox：设置 → 运行模式，选“仅代理”</li><li>Hiddify：设置 → 入站 → 服务模式，选“仅代理服务”</li></ul></details></li>
             <li><h3>打开总开关</h3><p>第一次会问能不能建立 VPN 连接，点“确定”。以后打开总开关时，会顺便启动 FlClash。</p></li>
           </ol>
-          <p class="meta">安卓版 <span data-a="version">1.0.0</span>，<span data-a="date">2026-12-17</span> 发布，<span data-a="size">约 0.2 MB（215,526 字节）</span>。已经装过的，直接安装就是更新，你的选择会保留。<br />SHA-256：<code data-a="sha256">48f3a36147132843c8e1dc872539c5893ab6129946d900a7475637f05eb43e7b</code></p>
+          <p class="meta">安卓版 <span data-a="version">1.1.0</span>，<span data-a="date">2026-12-23</span> 发布，<span data-a="size">约 0.3 MB（324,710 字节）</span>。已经装过的，直接安装就是更新，你的选择会保留。<br />SHA-256：<code data-a="sha256">932ae6284b15772deb14929a4dde92cc9e197700f55c9009fb726f98488db3cb</code></p>
         </div>
       </div>
     </section>
@@ -351,12 +351,12 @@
         </figure>
         <div>
           <ol class="stops down">
-            <li><h3>下载安装包</h3><p>macOS 12 或更新。不知道是哪种芯片：点左上角苹果标志 →“关于本机”，写着 M1、M2 这类的是 Apple 芯片。</p><a class="sign" data-mdl="arm64-mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.0.0/MochiRoute-Mac-1.0.0-arm64.dmg">下载 Apple 芯片版</a><a class="alt" data-mdl="x64-mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.0.0/MochiRoute-Mac-1.0.0-x64.dmg">下载 Intel 芯片版</a><p class="alt">上面两个是国内加速地址。也可以从 GitHub 下载：<a data-mdl="arm64-github" href="https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.0.0/MochiRoute-Mac-1.0.0-arm64.dmg">Apple 芯片版</a>、<a data-mdl="x64-github" href="https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.0.0/MochiRoute-Mac-1.0.0-x64.dmg">Intel 芯片版</a></p></li>
+            <li><h3>下载安装包</h3><p>macOS 12 或更新。不知道是哪种芯片：点左上角苹果标志 →“关于本机”，写着 M1、M2 这类的是 Apple 芯片。</p><a class="sign" data-mdl="arm64-mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.1.0/MochiRoute-Mac-1.1.0-arm64.dmg">下载 Apple 芯片版</a><a class="alt" data-mdl="x64-mirror" href="https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.1.0/MochiRoute-Mac-1.1.0-x64.dmg">下载 Intel 芯片版</a><p class="alt">上面两个是国内加速地址。也可以从 GitHub 下载：<a data-mdl="arm64-github" href="https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.1.0/MochiRoute-Mac-1.1.0-arm64.dmg">Apple 芯片版</a>、<a data-mdl="x64-github" href="https://github.com/2061311947/MochiMind-site/releases/download/route-mac-v1.1.0/MochiRoute-Mac-1.1.0-x64.dmg">Intel 芯片版</a></p></li>
             <li><h3>拖进“应用程序”，第一次这样打开</h3><p>如果提示“无法验证开发者”或“Apple 无法检查”，先点“完成”，再打开“系统设置 → 隐私与安全性”，在下面找到 MochiRoute，点“仍要打开”。没有买苹果的开发者账号，所以每台 Mac 第一次都要这样做。</p></li>
             <li><h3>关掉 VPN 软件的“系统代理”</h3><p>系统代理由 MochiRoute 来设，两边都开会抢。“TUN”“增强模式”也要关，开着时所有软件都会被它带走。</p></li>
             <li><h3>打开总开关</h3><p>在窗口最上面。有的 Mac 会弹出系统的密码框，输入开机密码就行，密码不经过 MochiRoute。</p></li>
           </ol>
-          <p class="meta">Mac 版 <span data-m="version">1.0.0</span>，<span data-m="date">2026-12-17</span> 发布。已经装过的，拖进“应用程序”替换就是更新，你的选择会保留。<br />Apple 芯片版 <span data-m="arm64-size">约 130 MB（136,645,295 字节）</span>，SHA-256：<code data-m="arm64-sha256">c765c367311dc75d7d1c4eb4f9a584f7d005643db9c14919005c71490ca19de4</code><br />Intel 芯片版 <span data-m="x64-size">约 139 MB（146,064,633 字节）</span>，SHA-256：<code data-m="x64-sha256">28f944b853c4bab540113e66240f49decfd7037835960ccb7993809636e4da1c</code></p>
+          <p class="meta">Mac 版 <span data-m="version">1.1.0</span>，<span data-m="date">2026-12-23</span> 发布。已经装过的，拖进“应用程序”替换就是更新，你的选择会保留。<br />Apple 芯片版 <span data-m="arm64-size">约 130 MB（136,640,275 字节）</span>，SHA-256：<code data-m="arm64-sha256">755d6c5f77155df42cdc7408c6284d157a9052c3f6e42e4ac3693e3f867da831</code><br />Intel 芯片版 <span data-m="x64-size">约 139 MB（146,083,234 字节）</span>，SHA-256：<code data-m="x64-sha256">963d75abb0b4068358d24fad1c2876b56f64b45174ff01ada9731b33327ac6c7</code></p>
         </div>
       </div>
     </section>
@@ -368,7 +368,7 @@
         <div><dt>“走 VPN”是交给你的 VPN 软件</dt><dd>如果 VPN 软件开的是“规则”模式，国内网站仍可能由它安排直连。想全部从国外出去，把它调成“全局”。</dd></div>
         <div><dt>有一种电脑装不了</dt><dd>开着“智能应用控制”的 Windows 11，会直接拦下没有数字签名的软件。</dd></div>
         <div><dt>程序按文件名区分</dt><dd>两个程序的 exe 同名时会一起切换。平时很少碰到。</dd></div>
-        <div><dt>手机强行关掉安卓版时</dt><dd>选了 VPN 的软件会暂时变成直连。一般 15 分钟内自动恢复，打开一次 MochiRoute 会马上恢复。</dd></div>
+        <div><dt>手机强行关掉安卓版时</dt><dd>选了 VPN 的软件会暂时变成直连。一般一两分钟内自动恢复；黑着屏时可能要等到亮屏。打开一次 MochiRoute 会马上恢复。在系统里点了“强行停止”的，要打开一次才行。</dd></div>
         <div><dt>Mac 版只管用系统代理的软件</dt><dd>浏览器和大多数软件都用。终端里的命令不读系统代理，可以在设置里复制一行命令；没有 Windows 版那样的强制模式。Safari 和用系统网页组件的软件一起切换。</dd></div>
         <div><dt>iPhone 上没有 MochiRoute</dt><dd>苹果只让从 App Store 装 App，也不让一个 App 看到别的 App 在连哪里。可以把常用 App 用到的网站导入小火箭这类翻墙 App：<a href="iphone.html">iPhone 上怎么分</a>。</dd></div>
         <div><dt>FlClash 自己也能按软件选</dt><dd>它的“访问控制”也行。MochiRoute 多的是内置名单、每个软件用了多少流量，换 VPN 软件时也不用重新选。</dd></div>
