@@ -1,14 +1,15 @@
 {
-  "version": "4.2.4",
-  "date": "2026-12-17",
+  "version": "4.3.0",
+  "date": "2026-12-27",
   "notes": [
-    "开着 VPN 时自动跟着走 VPN，开关立刻生效",
-    "对照：可以单独选一个模型来翻译；模型思考久一点也不再提前放弃",
-    "新提的问题排在已有子卡的下面，同级卡片的顺序不再对调",
-    "工具栏显示思考等级，窗口窄时自动收起"
+    "修好桌面版打不开 PDF：阅读模式、提问附件、导入真题都能用了",
+    "修好「我的音乐」里自己加的歌放不出来",
+    "复习卡片和生词、AI 出题、划重点、手绘、同时问几个模型",
+    "导出 Word（公式能接着改）和 Anki，导入 Markdown",
+    "回收站、自动备份、打包全部数据；按 Ctrl+K 找功能"
   ],
-  "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/v4.2.4/MochiMind-Setup-4.2.4.exe",
-  "github": "https://github.com/2061311947/MochiMind-site/releases/download/v4.2.4/MochiMind-Setup-4.2.4.exe",
+  "download": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/v4.3.0/MochiMind-Setup-4.3.0.exe",
+  "github": "https://github.com/2061311947/MochiMind-site/releases/download/v4.3.0/MochiMind-Setup-4.3.0.exe",
   "page": "https://mochimind.cc/#get",
-  "sha256": "469d70599161bf61c9f5af5bfa71ffce7e798987b04b6168d6bd176562ae4f46"
+  "sha256": "e9a5d13a051856892bd6431d367d41ac92b48eadcc9dd0f47a901f5be1c9c891"
 }
