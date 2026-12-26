@@ -1,16 +1,31 @@
 {
   "product": "MochiManage",
-  "version": "0.6.3",
-  "date": "2026-12-23",
+  "version": "0.7.0",
+  "date": "2026-12-27",
   "notes": [
-    "修复：直接「删除」时，标着「已备份」的文件会先核对备份还在不在；备份已经没了的，要你勾一下才删（以前会照删，不提醒）",
-    "修复：百度暂时不让查剩余空间时，不再拖住所有上传",
-    "在网盘里删掉的文件，再传时会重新传；电脑硬盘满了会停下来说清楚，手机上的原件不动",
-    "建议都更新。备份记录和设置都保留，直接装就行"
+    "新加「工具箱」：空间地图、相似的照片、应用管理、存通讯录和短信、传到手机、备份相册、再存一份、搬家账本、手机名片",
+    "备份能放回手机，也能从网盘取回；「备份体检」看看电脑上的备份有没有坏",
+    "拔了线再插上，没传完的自动接着传；窗口可以收进托盘；关掉软件也记得没做完的",
+    "可以按相册、按时间挑；一模一样存了好几份的，能找出来只留一份",
+    "可以登录 Mochi 账号；不登录也能用全部功能",
+    "备份记录和设置都保留，直接装就行"
   ],
-  "exe": "https://github.com/2061311947/MochiMind-site/releases/download/manage-v0.6.3/MochiManage-Setup-0.6.3.exe",
-  "mirror": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/manage-v0.6.3/MochiManage-Setup-0.6.3.exe",
+  "exe": "https://github.com/2061311947/MochiMind-site/releases/download/manage-v0.7.0/MochiManage-Setup-0.7.0.exe",
+  "mirror": "https://gh-proxy.com/https://github.com/2061311947/MochiMind-site/releases/download/manage-v0.7.0/MochiManage-Setup-0.7.0.exe",
   "page": "https://mochimind.cc/manage/#get",
-  "size": "约 147 MB（154,341,968 字节）",
-  "sha256": "406b0426a434f0ab37ba6e2ecbb145f3d9923ed99f290f3d805d93a73c99e243"
+  "size": "约 146 MB（153,519,494 字节）",
+  "sha256": "2976c696889003d42f4de768905b8a7318e14119e3f139cc808935db15d8d18a",
+  "android": {
+    "version": "0.2.0",
+    "date": "2026-12-27",
+    "notes": [
+      "切到后台、锁屏以后接着传，通知栏看得到进度（只用 Wi-Fi）",
+      "没传完就关掉了 App，下次打开点一下接着传",
+      "有新版本时，首页会提醒你",
+      "旧一些的手机上，弹窗和按钮不再挤在一起",
+      "可以登录 Mochi 账号；不登录也能用全部功能",
+      "直接装就行，备份记录都保留"
+    ],
+    "page": "https://mochimind.cc/manage/#get-android"
+  }
 }
