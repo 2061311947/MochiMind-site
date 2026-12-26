@@ -13,6 +13,10 @@
   <link rel="stylesheet" href="skin-cat.css">
   <link rel="stylesheet" href="skin-girl.css">
   <link rel="stylesheet" href="repo.css">
+  <link rel="stylesheet" href="detail.css">
+  <link rel="stylesheet" href="read.css">
+  <link rel="stylesheet" href="overview.css">
+  <link rel="stylesheet" href="repo-more.css">
   <link rel="stylesheet" href="mobile.css">
 </head>
 <body>
@@ -36,6 +40,7 @@
         <div class="tabs-left" id="repo-tabs" role="tablist">
           <button class="rtab active" data-tab="chat">群聊</button>
           <button class="rtab" data-tab="readme">README</button>
+          <button class="rtab" data-tab="overview">概况</button>
           <button class="rtab" data-tab="releases">发布</button>
           <button class="rtab" data-tab="files">文件</button>
           <button class="rtab" data-tab="tasks">Issues &amp; PR</button>
@@ -45,6 +50,7 @@
           <div class="qgroup">
             <button class="qbtn" data-quick="clone" title="复制克隆地址"></button>
             <button class="qbtn" data-quick="issue" title="提 Issue"></button>
+            <button class="qbtn" data-quick="share" title="分享：做成一张带二维码的图片"></button>
             <button class="qbtn" data-quick="refresh" title="刷新"></button>
           </div>
           <button class="qmain" data-quick="browser" title="在浏览器打开 GitHub 页面"><span>GitHub</span></button>
@@ -55,6 +61,9 @@
         <div class="tab-body" id="tab-body">
           <!-- 群聊 -->
           <div class="pane" id="pane-chat">
+            <div class="chat-kinds" id="chat-kinds" role="tablist" aria-label="看哪一类"></div>
+            <div class="chat-notice hidden" id="chat-notice"></div>
+            <button class="chat-jump hidden" id="chat-jump"></button>
             <div class="chat-scroll" id="chat-scroll">
               <div class="chat-more" id="chat-more"></div>
               <div id="chat-list"></div>
@@ -70,6 +79,7 @@
                     <button class="icon-btn" data-ins="link" title="插入链接"></button>
                     <button class="icon-btn" data-ins="image" title="插入图片链接"></button>
                     <button class="icon-btn" data-ins="smile" title="表情"></button>
+                    <button class="icon-btn" data-ins="en" title="把写的中文译成英文（用你设置的 AI）"></button>
                   </div>
                   <span class="composer-tip" id="composer-tip"></span>
                   <button class="btn primary" id="btn-send" title="发送（Ctrl+Enter）">发送</button>
@@ -80,11 +90,17 @@
           </div>
           <!-- README -->
           <div class="pane scroll hidden" id="pane-readme"></div>
+          <!-- 概况：star 走势、语言、访问量、自动构建（overview.js） -->
+          <div class="pane scroll hidden" id="pane-overview"></div>
           <!-- 发布 -->
           <div class="pane scroll hidden" id="pane-releases"></div>
           <!-- 文件 -->
           <div class="pane hidden" id="pane-files">
-            <div class="file-tree" id="file-tree"></div>
+            <div class="file-side">
+              <div class="file-refs"><button class="btn small" id="file-ref" aria-haspopup="dialog" title="换分支或版本"><span></span></button><button class="btn small icon hidden" id="file-cmp" title="和默认分支比，差了什么" aria-label="和默认分支比"></button><button class="btn small icon hidden" id="file-new" title="新建文件" aria-label="新建文件"></button><button class="btn small icon" id="file-zip" title="下载源码（zip）：现在这个分支或版本的全部文件" aria-label="下载源码"></button></div>
+              <div class="file-find"><input class="input" id="file-find" placeholder="找文件（Ctrl+P）" aria-label="按名字找文件" autocomplete="off" spellcheck="false"></div>
+              <div class="file-tree" id="file-tree"></div>
+            </div>
             <div class="file-view" id="file-view"></div>
           </div>
           <!-- Issues & PR -->
@@ -92,13 +108,15 @@
             <div class="task-bar">
               <div class="seg-tabs" id="task-kind">
                 <button data-kind="issue" class="on">Issues</button>
-                <button data-kind="pr">Pull Requests</button>
+                <button data-kind="pr">PR</button>
+                <button data-kind="disc">讨论</button>
               </div>
               <select id="task-state" class="input task-state">
                 <option value="open">未关闭</option>
                 <option value="closed">已关闭</option>
                 <option value="all">全部</option>
               </select>
+              <button class="btn small" id="task-new">新建 Issue</button>
             </div>
             <div class="task-list" id="task-list"></div>
           </div>
@@ -122,9 +140,37 @@
   <script src="../../lib/marked.umd.js"></script>
   <script src="../../lib/purify.min.js"></script>
   <script src="common.js"></script>
+  <script src="math.js"></script>
+  <script src="diagram.js"></script>
+  <script src="network.js"></script>
   <script src="mascot.js"></script>
   <script src="girls.js"></script>
   <script src="ai-chat.js"></script>
+  <script src="viewer.js"></script>
+  <script src="find.js"></script>
+  <script src="highlight.js"></script>
+  <script src="notebook.js"></script>
+  <script src="file-more.js"></script>
+  <script src="translate.js"></script>
+  <script src="downloads.js"></script>
+  <script src="overview.js"></script>
+  <script src="judge.js"></script>
+  <script src="deps.js"></script>
+  <script src="qr.js"></script>
+  <script src="share.js"></script>
+  <script src="person.js"></script>
+  <script src="quick.js"></script>
+  <script src="later.js"></script>
+  <script src="shortcuts.js"></script>
+  <script src="ask-ai.js"></script>
+  <script src="compose.js"></script>
+  <script src="code-tools.js"></script>
+  <script src="detail.js"></script>
+  <script src="actions.js"></script>
+  <script src="line-diff.js"></script>
+  <script src="edit-file.js"></script>
+  <script src="release-form.js"></script>
+  <script src="chat-tools.js"></script>
   <script src="repo.js"></script>
   <script src="mobile.js"></script>
 </body>

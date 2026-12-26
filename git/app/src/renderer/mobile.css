@@ -28,6 +28,9 @@
 :root.is-mobile .lg-ctrls { top: 10px; right: 10px; }
 :root.is-mobile .methods { display: none; } /* 手机上只能粘贴 Token，不用选登录方式 */
 
+/* ---------- Mochi 账号页：上下排（mochi.css 的窄屏样式），左上角让给外壳的返回按钮 ---------- */
+:root.is-mobile .m-side .side-brand { padding-left: 42px; }
+
 /* ---------- 仓库页 ---------- */
 :root.is-mobile .session-rail { display: none; } /* 一次看一个仓库 */
 :root.is-mobile .repo-head { padding-left: 46px; } /* 左上角是外壳的返回按钮 */
@@ -43,7 +46,23 @@
 :root.is-mobile .msg-body { max-width: calc(100% - 46px); }
 :root.is-mobile .bubble, :root.is-mobile .msg-body > * { min-width: 0; }
 :root.is-mobile #pane-files { flex-direction: column; }
-:root.is-mobile .file-tree { width: auto !important; max-height: 38%; flex: none; border-right: 0; border-bottom: 1px solid var(--divider); }
+/* 点开的提交、Issue、PR：按钮一行，标题自己占一行，不然被挤没了 */
+:root.is-mobile .dt-head { flex-wrap: wrap; gap: 4px; padding-bottom: 8px; }
+@media (max-width: 345px) { :root.is-mobile .dt-head [data-dt="tr"] .lbl { font-size: 0; } } /* 很窄的手机（外壳把页面都放大到 350 宽，比这还窄的）：翻译只留图标 */
+:root.is-mobile .dt-title { display: contents; }
+:root.is-mobile .dt-title .t { order: 9; flex: 1 1 100%; padding: 0 var(--sp-2); font-size: var(--fs-14); font-weight: 650; }
+:root.is-mobile .dt-title .state, :root.is-mobile .dt-head:not(:has(.state)) [data-dt="back"] { margin-right: auto; }
+:root.is-mobile .dt-head [data-dt="browser"] { gap: 0; padding: 0 9px; font-size: 0; } /* 只留图标，不然按钮挤成两行 */
+:root.is-mobile .dt-head [data-dt="browser"] svg { width: 15px; height: 15px; }
+:root.is-mobile .dt-head [data-dt="refresh"] { display: none; } /* 上面那一排已经有刷新 */
+:root.is-mobile .read-bar .branch { display: none; }
+/* Issues & PR：分类一行，筛选和新建一行 */
+:root.is-mobile .task-bar { flex-wrap: wrap; gap: 8px; }
+:root.is-mobile .task-bar .seg-tabs { flex: 1 1 100%; }
+:root.is-mobile .task-bar .seg-tabs button { flex: 1; white-space: nowrap; }
+:root.is-mobile .task-bar #task-new { margin-left: 0; }
+:root.is-mobile .task-bar .task-state { margin-left: 0; margin-right: auto; }
+:root.is-mobile .file-side { width: auto; max-height: 42%; flex: none; border-right: 0; border-bottom: 1px solid var(--divider); }
 /* 右边的 AI 助手 + 贡献者：平时收起，点「AI 助手」铺满屏幕 */
 :root.is-mobile .side { display: none; }
 :root.is-mobile.side-open .side { display: flex; position: fixed; inset: 0; z-index: 60; width: auto; }
@@ -53,10 +72,25 @@
 }
 :root.is-mobile .splitter { display: none; }
 
+:root.is-mobile .note-editor { flex-direction: column; } /* 笔记和预览上下排 */
+:root.is-mobile .note-editor textarea { flex: none; }
+:root.is-mobile .set-row { flex-wrap: wrap; row-gap: 6px; }
+
 /* ---------- 飙升榜 ---------- */
 :root.is-mobile #tr-app { min-width: 0; }
 :root.is-mobile .tr-head { padding-left: 46px; flex-wrap: wrap; height: auto; row-gap: 6px; padding-top: 6px; padding-bottom: 6px; }
 :root.is-mobile .tr-logo { display: none; }
+/* 顶栏右边：「搜索剩余 28/30 · 核心 4940」加四个按钮，手机上一行放不下，最右边的几个按钮会伸出屏幕点不到。
+   次数还够就不显示（主面板底下也有），快用完时单独占一行 */
+:root.is-mobile .tr-head-right { flex: 1 1 100%; flex-wrap: wrap; min-width: 0; }
+:root.is-mobile .tr-rate:not(.warn) { display: none; }
+:root.is-mobile .tr-rate.warn { order: 9; }
+:root.is-mobile .tr-updated { flex: 1 1 60px; min-width: 0; margin-right: 0; overflow: hidden; text-overflow: ellipsis; }
 :root.is-mobile .frow { flex-wrap: wrap; }
 :root.is-mobile .chips { flex-wrap: wrap; min-width: 0; }
 :root.is-mobile .spark { display: none; }
+/* 一行放不下「排名 + 头像 + 名字 + 增量 + 两个按钮」：按钮换到第二行，名字才有地方 */
+:root.is-mobile #tr-list .row { flex-wrap: wrap; row-gap: 8px; }
+:root.is-mobile #tr-list .row .mid { flex: 1 1 0; }
+:root.is-mobile #tr-list .delta { width: 74px; }
+:root.is-mobile #tr-list .acts { width: 100%; justify-content: flex-end; }

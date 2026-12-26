@@ -28,7 +28,7 @@
     play: { w: 720, h: 500, sky: '#b6d9ec', tail: [540, 238, 180, 214], base: [0, 0, 586, 500], lids: [106, 95, 255, 225], eyes: [[175.8, 249.4, 51.6, 53.1, 47.2, 8.5, 188.3, 230.2, 40.2, 23], [297, 157.2, 42.5, 48.1, 130.6, 9.1, 306.7, 136.6, 37.9, 22.8]], tp: [556, 425], td: -1 },
     stare: { w: 684, h: 426, sky: '#b4daec', base: [0, 0, 684, 426], lids: [323, 132, 308, 158], eyes: [[398.6, 214.7, 55.9, 57.1, 82, 10.3, 414.5, 243.3, 42, 32.8], [562.4, 203.6, 50, 54, 3, 9.8, 556.1, 228.2, 35.5, 25.4]] },
     hug: { w: 595, h: 650, sky: '#b2d7eb', tail: [467, 358, 128, 214], base: [0, 0, 556, 650], lids: [192, 135, 315, 168], eyes: [[262.6, 200.6, 48.2, 53.5, 97.9, 9.1, 299.5, 214.1, 37.8, 39.3], [435.1, 235.7, 48.2, 53.4, 98.5, 9.4, 473.4, 246.4, 39.5, 39.8]], tp: [472, 545], td: -1 },
-    box: { w: 528, h: 551, sky: '#b4daec', base: [0, 0, 528, 551], lids: [70, 151, 308, 151], eyes: [[136.3, 217.6, 47.8, 49.8, 38.5, 9.2, 171.6, 223.3, 36.5, 35.7], [305, 231.5, 51.8, 54, 78, 9.4, 341.3, 233, 38.3, 36.3]] },
+    box: { w: 528, h: 551, sky: '#b4daec', base: [0, 0, 528, 551], lids: [70, 151, 308, 151], eyes: [[136.3, 217.6, 47.8, 49.8, 38.5, 9.2, 171.6, 223.3, 36.5, 35.7], [305, 231.5, 51.8, 54, 78, 9.4, 341.3, 233, 38.3, 36.3]], head: [44, 0, 386, 351], front: [0, 270, 528, 281], pawl: [75, 305, 92, 75], pawr: [221, 315, 93, 76] },
     sulk: { w: 494, h: 504, sky: '#b5d9eb', tail: [342, 258, 151, 156], base: [0, 0, 448, 504], lids: [60, 76, 312, 132], eyes: [[126.4, 142.8, 45.1, 49, 80, 9.2, 158.3, 142.9, 35.7, 31.9], [302.2, 141.7, 48, 51.3, 89.6, 9.4, 331.5, 139.1, 35.2, 29.5]], tp: [346, 388], td: -1 },
     sneak: { w: 508, h: 597, sky: '#b5daed', tail: [0, 320, 181, 188], base: [93, 0, 415, 597], lids: [209, 121, 280, 172], eyes: [[279.3, 221.9, 52.2, 52.8, 103.6, 9.2, 247.4, 220.2, 42.6, 32], [431.3, 188.2, 38.9, 50.2, 167.2, 8.9, 400.9, 194.3, 39.4, 31]], tp: [174, 455], td: 1 },
     search: { w: 630, h: 610, tail: [0, 275, 135, 210], base: [116, 0, 514, 610], lids: [257, 188, 144, 143], tp: [130, 455], td: 1 },
@@ -58,6 +58,22 @@
     }).join('') + `</g>`;
   }
 
+  // 给要自己搭画面的地方用（贴纸问答：close-ask.js、pair.js）：图层、尾巴、手臂，还有盖在原画眼睛上、黑眼珠能一直转的矢量眼睛
+  MochiGit.catArt = {
+    ART,
+    layer,
+    tail: (name) => pivot(ART[name].tp, ART[name].td, 'm-tail', layer(name, 'tail', ART[name].tail)),
+    arm: (name) => pivot(ART[name].ap, ART[name].ad, 'm-wave', layer(name, 'arm', ART[name].arm)),
+  };
+  MochiGit.catEyes = function (name) {
+    const id = 'gm' + ++seq;
+    return ART[name].eyes.map(([cx, cy, rx, ry, ang, w, px, py, r, off], i) => {
+      const at = `cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(${ang} ${cx} ${cy})"`;
+      return `<clipPath id="${id}e${i}"><ellipse ${at}/></clipPath><ellipse ${at} fill="${ART[name].sky || C.sky}"/><g clip-path="url(#${id}e${i})"><circle class="ca-pupil" data-cx="${cx}" data-cy="${cy}" data-off="${off}" style="transform:translate(${px}px,${py}px)" r="${r}" fill="${INK}"/></g>` +
+        `<ellipse ${at} fill="none" stroke="${INK}" stroke-width="${w}"/>`;
+    }).join('');
+  };
+
   // 同一张图裁成别的样子：avatar 是 AI 头像（方的，四周留边，圆角底板切不到耳尖）
   const VIEWS = { avatar: { art: 'face', vb: '-30 -42 575 575' } };
 
@@ -68,11 +84,12 @@
     const art = view ? view.art : name;
     const a = ART[art];
     const id = 'gm' + ++seq;
-    const idle = opts.idle ? ` data-idle="${opts.idle}"` : '';
+    const word = (v) => String(v).replace(/[^\w -]/g, ''); // 参数会存进 data-mo 再读回来，只留字母数字
+    const idle = opts.idle ? ` data-idle="${word(opts.idle)}"` : '';
     const body = (a.tail ? pivot(a.tp, a.td, 'm-tail', layer(art, 'tail', a.tail)) : '') + layer(art, 'base', a.base) +
       (a.lids ? layer(art, 'lids', a.lids, 'm-lids') : '') + (a.eyes && opts.idle ? lookEyes(id, a.eyes, a.sky || C.sky) : '') +
       (a.arm ? pivot(a.ap, a.ad, 'm-wave', layer(art, 'arm', a.arm)) : '') + (a.float ? layer(art, 'float', a.float, 'm-float') : '');
-    return `<svg class="mascot m-${name}${opts.cls ? ' ' + opts.cls : ''}" viewBox="${view ? view.vb : `0 0 ${a.w} ${a.h}`}" aria-hidden="true" focusable="false"${idle}>` +
+    return `<svg class="mascot m-${name}${opts.cls ? ' ' + word(opts.cls) : ''}" viewBox="${view ? view.vb : `0 0 ${a.w} ${a.h}`}" aria-hidden="true" focusable="false"${idle}>` +
       (opts.flip ? `<g transform="translate(${a.w} 0) scale(-1 1)">${body}</g>` : body) + `</svg>`;
   };
 

@@ -38,7 +38,7 @@
     busy: false,
     auto: null, // 启动时正在进行的自动登录 { login }
     showToken: false,
-    error: null, // { message, field: true/false }：显示在输入框下面
+    error: null, // { message, field, warn, net, switchTo, offline }：显示在输入框下面
   };
 
   // ---------- 账号 ----------
@@ -72,7 +72,7 @@
     $('#cb-remember').checked = true;
     // 手机上新账号默认自动登录（手机 App 一般不每次都重新登录）
     $('#cb-auto').checked = acc && acc.remembered ? !!acc.autoLogin : !!MochiGit.isMobile;
-    $('#token').value = '';
+    if (!opts.keepMode) $('#token').value = ''; // keepMode：检测 gh 回来自动选的，用户可能已经粘贴了 Token
     clearError();
     render();
   }
@@ -191,6 +191,7 @@
     $('#token-box').classList.toggle('invalid', hasErr && state.error.field && state.mode === 'token');
     if (hasErr) {
       $('#fe-text').textContent = state.error.message;
+      $('#fe-text').append(...errorHelp());
       err.classList.toggle('warn', !!state.error.warn);
       return;
     }
@@ -220,6 +221,27 @@
         `没有 Token？<a href="#" data-internal="1" data-help="token" title="已预选 repo、read:user、notifications（建议用 classic）。repo 用来看你的私有仓库、Star 和在讨论里发言；只想看公开内容，可以在 GitHub 页面上改勾 public_repo">在 GitHub 新建一个</a>（已预选所需权限）。` +
         `Token 加密存在本机，只发给 GitHub · <a href="${MochiGit.PRIVACY_URL}">隐私政策</a>`;
     }
+  }
+
+  // 接在错误后面：能做什么。连不上 GitHub：检查网络 / 改连接方式；用的是记住的账号，还可以先不联网打开
+  function errorHelp() {
+    const e = state.error;
+    const link = (kind, text, title) => {
+      const a = document.createElement('a');
+      a.href = '#';
+      a.dataset.internal = '1';
+      a.dataset.err = kind;
+      a.textContent = text;
+      if (title) a.title = title;
+      return a;
+    };
+    const out = [];
+    const open = e.offline ? link('offline', '先不联网打开', `${MochiGit.isMobile ? '' : '本地收藏、'}笔记照常能用，星标看上次的列表，连上以后自动恢复`) : null;
+    if (e.net && MochiGit.isMobile) out.push('请检查手机的网络。');
+    else if (e.net && e.switchTo) out.push(link('switch-net', MochiGit.switchLabel(e.switchTo), `系统代理：${e.switchTo.proxy}`), open ? '，或者' : '');
+    else if (e.net) out.push('请检查网络，或者看看', link('net-settings', '连接方式'), '。');
+    if (open) out.push(open);
+    return out;
   }
 
   function renderSubmitLabel() {
@@ -277,7 +299,7 @@
     closeMenu();
     const ok = await MochiGit.confirmDialog({
       title: '删除记住的账号',
-      message: `从这台电脑上删除「${login}」？\n保存的 Token 也会一起删除（GitHub 上的 Token 本身不受影响）。这个账号的笔记和 AI 记录留在本机，下次用它登录还在。`,
+      message: `从这台电脑上删除「${login}」？\n保存的 Token、上次的星标列表也会一起删除（GitHub 上的 Token 和星标不受影响）。这个账号的笔记和 AI 记录留在本机，下次用它登录还在。`,
       okText: '删除',
       danger: true,
     });
@@ -309,10 +331,21 @@
   // ---------- 错误：写在输入框下面 ----------
   // field：是不是这个输入框本身的问题（Token 无效 / 格式不对）——是的话输入框描红
   const FIELD_CODES = new Set(['auth', 'input']);
-  function showError(message, code) {
-    state.error = { message: String(message || '出错了'), field: FIELD_CODES.has(code), warn: code === 'rate' || code === 'network' || code === 'notice' };
+  const { TEMPORARY } = MochiGit; // 现在连不上，不是账号有问题（network.js）
+  // switchTo：换一种连接方式也许就行 { mode, proxy }。login：这次用的是哪个记住的账号
+  function showError(message, code, { switchTo = null, login = '' } = {}) {
+    state.error = {
+      message: String(message || '出错了'),
+      field: FIELD_CODES.has(code),
+      warn: TEMPORARY.has(code) || code === 'notice',
+      net: code === 'network',
+      switchTo,
+      offline: TEMPORARY.has(code) ? login : '',
+    };
     renderFieldText();
   }
+  // 启动时自动登录没成功的原因
+  const showNotice = (n) => showError(n.message || '自动登录失败，请重新登录。', TEMPORARY.has(n.code) ? n.code : 'notice', n);
   function clearError() {
     if (!state.error) return;
     state.error = null;
@@ -363,8 +396,19 @@
       $('#token').value = '';
     } catch (err) {
       setBusy(false);
-      showError(err.message || String(err), err.code);
+      showError(err.message || String(err), err.code, { switchTo: err.switchTo, login: call[0] === 'loginSaved' ? call[1] : '' });
       if (state.mode === 'token' && FIELD_CODES.has(err.code)) $('#token').focus();
+    }
+  }
+
+  async function openOffline(login) {
+    if (state.busy) return;
+    setBusy(true, '正在打开…');
+    try {
+      await api('openOffline', login); // 主进程马上会关掉这个窗口、打开主面板
+    } catch (err) {
+      setBusy(false);
+      showError(err.message || String(err), err.code);
     }
   }
 
@@ -537,6 +581,22 @@
       }
       MochiGit.openExternal(kind === 'gh' ? GH_URL : TOKEN_URL);
     });
+    $('#field-error').addEventListener('click', async (e) => {
+      const a = e.target.closest('[data-err]');
+      if (!a) return;
+      e.preventDefault();
+      if (a.dataset.err === 'net-settings') {
+        if ($('#settings-pop').classList.contains('hidden')) togglePop();
+        return $('#net-section').scrollIntoView({ block: 'nearest' });
+      }
+      if (a.dataset.err === 'offline') return openOffline(state.error.offline);
+      try {
+        await MochiGit.switchNetwork(state.error.switchTo.mode);
+      } catch (err) {
+        return showError(MochiGit.errorText(err));
+      }
+      doLogin();
+    });
     $('#signup').addEventListener('click', (e) => {
       e.preventDefault();
       api('openSignup').catch((err) => MochiGit.toast(MochiGit.errorText(err), true));
@@ -551,15 +611,15 @@
     $('#appearance-box').appendChild(MochiGit.themePicker({ compact: true }));
     // 萌猫主题：品牌区下边探出头、看着右边表单的焦糖丁（偶尔眨眼、瞟一眼）
     $('#side-cat').innerHTML = MochiGit.mascotSlot('peek', { idle: 'blink look' });
-    $('#proxy-link').addEventListener('click', (e) => {
-      e.preventDefault();
-      $('#proxy-text').classList.toggle('hidden');
-    });
+    if (MochiGit.isMobile) $('#net-section').remove();
+    else $('#net-section').appendChild(MochiGit.networkBox({ compact: true, onChange: clearError })); // 换了连接方式，刚才的「连不上」就过时了
 
+    let failed = null; // 自动登录失败的消息比下面 listAccounts 的回复先到：以它为准，不再显示「正在自动登录」
     window.mochigit.onLoginStatus((m) => {
       if (m && m.type === 'auto-failed') {
+        failed = m;
         endAutoLogin();
-        showError(m.message || '自动登录失败，请重新登录。', 'notice');
+        showNotice(m);
       }
     });
 
@@ -573,8 +633,8 @@
       state.accounts = r.accounts || [];
       current = r.current;
       select(defaultSelection(current));
-      if (r.autoLogin) showAutoLogin(r.autoLogin.login);
-      if (r.notice) showError(r.notice, 'notice');
+      if (r.autoLogin && !failed) showAutoLogin(r.autoLogin.login);
+      if (r.notice || failed) showNotice(r.notice || failed); // select() 会清掉已经显示的原因
     } catch (err) {
       showError(MochiGit.errorText(err));
     }

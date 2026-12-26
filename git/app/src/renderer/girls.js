@@ -114,6 +114,9 @@
     return girlHtml(who, clip, who === 'branch' && !opts.loading && !opts.error && pose !== 'oops');
   };
 
+  // 指定谁、哪个动作（贴纸问答用：close-ask.js、pair.js）
+  MochiGit.girlClip = (who, clip) => girlHtml(who, clip, false);
+
   // 焦糖丁的头（静态小图）：AI 头像、主题卡片里的小预览
   MochiGit.girlFace = function () {
     return `<span class="girl g-caramel g-head" data-girl="caramel" aria-hidden="true"><img class="g-still" src="${BASE}caramel/head.png" data-fb="${still('caramel', 'idle')}" alt="" draggable="false"></span>`;

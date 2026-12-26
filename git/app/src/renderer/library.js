@@ -6,6 +6,7 @@
   'use strict';
   const MochiGit = window.MochiGit;
   const { esc, icons, api } = MochiGit;
+  const more = () => MochiGit.libraryMore; // 标签、今日回顾、批注本、阅读记录、粘贴网址（library-more.js）
 
   const KIND = {
     web: { icon: 'globe', label: '网页快照' },
@@ -34,8 +35,12 @@
   const st = {
     root: null, // 容器
     tree: new Map(), // 文件夹 rel → { folders, items }（'' 是收藏最外层）
+    reading: [], // 接着读：最近读过、还没读完的几份
     open: loadOpen(),
     query: '',
+    tag: '', // 只看这个标签的
+    review: true, // 设置里「今日回顾」开着没有
+    readToday: 0, // 今天读了多少秒
     results: null,
     selected: null, // rel
     error: null,
@@ -66,6 +71,18 @@
     container.addEventListener('dragover', onDragOver);
     container.addEventListener('dragleave', onDragLeave);
     container.addEventListener('drop', onDrop);
+    // 在收藏页里按 Ctrl+V：剪贴板里是网址就收藏它
+    document.addEventListener('paste', (e) => {
+      if (!st.shown || e.target.closest('input, textarea, [contenteditable]') || document.querySelector('.modal-mask') || !document.querySelector('#subpage').classList.contains('hidden')) return;
+      const text = (e.clipboardData && e.clipboardData.getData('text/plain').trim()) || '';
+      if (!/^(https?:\/\/\S+|(arxiv:)?\d{4}\.\d{4,5}(v\d+)?|(doi:)?10\.\d{4,9}\/\S+)$/i.test(text)) return;
+      e.preventDefault();
+      MochiGit.confirmDialog({ title: '收藏这个网址？', message: text.slice(0, 300), okText: '收藏' }).then((ok) => ok && more().saveUrl(text));
+    });
+    // 在资源管理器里增删、改名后切回来：重读一遍（内容没变就不重画）
+    window.addEventListener('focus', () => {
+      if (st.shown && !st.query) refresh(true);
+    });
     if (window.mochigit && window.mochigit.onLibraryChanged) {
       window.mochigit.onLibraryChanged(() => {
         if (st.shown) refresh();
@@ -87,15 +104,16 @@
   const saveOpen = () => localStorage.setItem(OPEN_KEY, JSON.stringify([...st.open]));
 
   // 重读最外层和所有展开着的文件夹（被删掉 / 改了名的从展开记录里去掉）
-  async function refresh() {
-    if (st.query) return runSearch();
+  async function refresh(quiet) {
+    if (!quiet || !extraAt || Date.now() - extraAt > 60000) loadExtra();
+    if (st.query || st.tag) return runSearch();
     const my = ++seq;
     if (!st.tree.has('')) {
       st.loading = true;
       render();
     }
     const rels = ['', ...st.open];
-    const got = await Promise.all(rels.map((r) => api('libList', r).then((d) => [r, d], (err) => [r, null, err])));
+    const [reading, ...got] = await Promise.all([api('libReading').catch(() => []), ...rels.map((r) => api('libList', r).then((d) => [r, d], (err) => [r, null, err]))]);
     if (my !== seq) return;
     const tree = new Map();
     let rootErr = null;
@@ -107,10 +125,24 @@
     saveOpen();
     // 刷新进行的同时展开了别的文件夹：那次展开读到的内容在旧表里，合并过来，免得它一直显示「正在读取…」
     for (const r of st.open) if (!tree.has(r) && st.tree.has(r)) tree.set(r, st.tree.get(r));
+    // 只比看得见的：收起来的文件夹还在旧表里，算进去就总是「变了」，正按着的那一下会被重画打断
+    const same = quiet === true && !st.error && !rootErr && !st.loading && JSON.stringify(st.reading) === JSON.stringify(reading) && ['', ...st.open].every((r) => JSON.stringify(st.tree.get(r)) === JSON.stringify(tree.get(r)));
     st.tree = tree;
+    st.reading = reading;
     st.error = rootErr;
     st.loading = false;
-    render();
+    if (!same) render();
+  }
+
+  // 标签、批注、今天读了多久：慢一点到也没关系，到了再画一次
+  let extraAt = 0;
+  async function loadExtra() {
+    extraAt = Date.now();
+    const before = JSON.stringify([more().tagsHtml(st.tag), more().reviewHtml(), st.readToday, st.review]);
+    const [, , o, s] = await Promise.all([more().loadTags(), more().load(), api('getOptions').catch(() => null), api('libStats').catch(() => null)]);
+    st.review = !o || o.review;
+    st.readToday = s ? s.today : 0;
+    if (st.shown && before !== JSON.stringify([more().tagsHtml(st.tag), more().reviewHtml(), st.readToday, st.review])) render();
   }
 
   // 展开 / 收起一个文件夹（第一次展开时读它的内容）
@@ -147,6 +179,7 @@
 
   function search(q) {
     st.query = q.trim();
+    if (st.query) st.tag = '';
     if (!st.query) {
       st.results = null;
       return refresh();
@@ -156,15 +189,58 @@
   async function runSearch() {
     const my = ++seq;
     try {
-      const r = await api('libSearch', st.query);
+      const r = st.query ? await api('libSearch', st.query) : await api('libByTag', st.tag);
       if (my !== seq) return;
       st.results = r;
       st.error = null;
+      searchText();
     } catch (err) {
       if (my !== seq) return;
       st.error = err;
     }
     render();
+  }
+
+  // 正文里有的：晚一点到也没关系。第一次搜会先把收藏一份份读一遍（只在本机），读到多少搜多少
+  let textFor = '';
+  async function searchText() {
+    const q = st.query;
+    if (textFor !== q) st.inText = null;
+    textFor = q;
+    if (!q || q.length < 2) return;
+    try {
+      const r = await api('libSearchText', q);
+      if (st.query !== q) return;
+      st.inText = r;
+      if (st.shown) render();
+    } catch {
+      /* 搜不了正文不影响上面的结果 */
+    }
+  }
+  if (window.mochigit && window.mochigit.onLibraryText) {
+    window.mochigit.onLibraryText((s) => {
+      if (!st.shown || !st.query || st.query.length < 2) return;
+      if (st.inText) Object.assign(st.inText, s);
+      searchText();
+    });
+  }
+  const mark = (text, q) => {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    return text.split(new RegExp(`(${words.join('|')})`, 'gi')).map((t, i) => (i % 2 ? `<mark>${esc(t)}</mark>` : esc(t))).join('');
+  };
+  function textHtml() {
+    const t = st.inText;
+    if (!t) return '';
+    const shown = new Set((st.results || []).map((x) => x.rel));
+    const rows = t.hits.map((h) => `<div class="lib-row lib-text" tabindex="0" role="button" data-text-hit="${esc(h.rel)}" data-page="${h.page}" title="${esc(h.title)}">
+      <span class="lib-ic">${icons[h.kind === 'pdf' ? 'filePdf' : 'fileText'] || icons.file}</span>
+      <div class="lib-main">
+        <div class="lib-title">${esc(h.title)}</div>
+        <div class="lib-snip">${mark(h.text, st.query)}</div>
+        <div class="lib-sub">${[h.kind === 'pdf' ? `第 ${h.page} 页` : '', `出现 ${h.count} 次`, shown.has(h.rel) ? '' : h.rel.split('/').slice(0, -1).join(' / ')].filter(Boolean).map(esc).join(' · ')}</div>
+      </div></div>`);
+    const going = t.done < t.total ? `<div class="lib-reading">${t.running ? '正在读收藏的正文，只在这台电脑上读' : '有几份还没读'}：${t.done} / ${t.total} 份</div>` : '';
+    return rows.length || going ? `<div class="lib-sep">正文里${rows.length ? `有 ${rows.length} 份` : ''}</div>${rows.join('')}${going}` : '';
   }
 
   // ---------- 画 ----------
@@ -200,13 +276,39 @@
     return html;
   }
 
+  // 「接着读」：放在最上面，样子和一个文件夹一样，能收起来（记在 localStorage）。里面的点一下就打开，回到上次读到的地方
+  const RESUME_KEY = 'mochigit.lib.resume';
+  const readText = (r) => (r.done ? '读完了' : r.pages ? `读到第 ${r.page} / ${r.pages} 页` : `读到 ${Math.round(r.pct * 100)}%`);
+  function resumeHtml() {
+    if (!st.reading.length) return '';
+    const isOpen = localStorage.getItem(RESUME_KEY) !== '0';
+    const rows = st.reading.map((it) => {
+      const k = KIND[it.kind] || KIND.file;
+      return `<div class="lib-row lib-resume kind-${esc(it.kind)}" tabindex="0" role="button" data-resume="${esc(it.rel)}" title="${esc(it.title)}"${indent(1)}>
+      <span class="lib-ic">${icons[k.icon] || icons.file}</span>
+      <div class="lib-main">
+        <div class="lib-title">${esc(it.title)}</div>
+        <div class="lib-sub">${esc(readText(it.read))} · ${esc(MochiGit.chatTime(it.read.at))}</div>
+        <div class="lib-prog"><i style="width:${(it.read.pct * 100).toFixed(1)}%"></i></div>
+      </div>
+      <button class="icon-btn" data-drop-read="${esc(it.rel)}" title="不用接着读了" aria-label="不用接着读了：${esc(it.title)}">${icons.close}</button>
+    </div>`;
+    });
+    return `<div class="lib-row folder lib-resume-head${isOpen ? ' open' : ''}" tabindex="0" role="button" data-act="resume" aria-expanded="${isOpen}">
+      <span class="lib-caret">${icons.chevronRight}</span>
+      <span class="lib-ic folder">${icons.book}</span>
+      <span class="lib-name">接着读</span>
+      <span class="lib-count">${st.reading.length}</span>
+    </div>${isOpen ? rows.join('') : ''}`;
+  }
+
   function itemRow(it, showPath, depth = 0) {
     const k = KIND[it.kind] || KIND.file;
     const sel = st.selected === it.rel ? ' selected' : '';
     const where = showPath ? it.rel.split('/').slice(0, -1).join(' / ') || '收藏' : '';
     const ext = it.ext ? it.ext.toUpperCase() : '';
     const what = it.url ? host(it.url) : k.label + (ext && ext !== k.label ? ' · ' + ext : '');
-    const sub = [it.hit ? `在${it.hit}里找到` : '', where, what, fmtDay(it.addedAt), MochiGit.fmtSize(it.size)].filter(Boolean).join(' · ');
+    const sub = [it.hit ? `在${it.hit}里找到` : '', where, it.read ? readText(it.read) : '', what, fmtDay(it.addedAt), MochiGit.fmtSize(it.size)].filter(Boolean).join(' · ');
     const tags = it.tags.length ? `<div class="lib-tags">${it.tags.map((t) => `<span class="lib-tag">${esc(t)}</span>`).join('')}</div>` : '';
     const note = it.note ? `<div class="lib-note">${esc(it.note.split('\n')[0].slice(0, 120))}</div>` : '';
     // 心得和批注挂在原文件下面：点「心得」直接打开阅读窗口的心得
@@ -229,8 +331,9 @@
     const box = st.root;
     if (!box) return;
     const head = `<div class="lib-head">
-      <div class="lib-crumbs">${st.query ? `<span class="lib-crumb cur">${icons.search}<span>搜索「${esc(st.query)}」</span></span>` : crumbs()}</div>
+      <div class="lib-crumbs">${st.query ? `<span class="lib-crumb cur">${icons.search}<span>搜索「${esc(st.query)}」</span></span>` : crumbs()}${!st.query && st.readToday >= 60 ? `<button class="lib-today" data-act="stats" title="今天读了 ${more().span(st.readToday)}，点开看阅读记录">今天 ${more().span(st.readToday)}</button>` : ''}</div>
       <div class="lib-tools">
+        <button class="icon-btn" data-act="url" title="粘贴网址收藏（网页、PDF、论文编号）">${icons.link}</button>
         <button class="icon-btn" data-act="mkdir" title="新建文件夹">${icons.folderPlus}</button>
         <button class="icon-btn" data-act="import" title="导入文献和文件（也可以直接把文件拖进来）">${icons.filePlus}</button>
         <button class="icon-btn" data-act="more" title="更多">${icons.more}</button>
@@ -238,9 +341,10 @@
     </div>`;
     let body = '';
     if (st.error) body = MochiGit.errorBox(esc(MochiGit.errorText(st.error)));
-    else if (st.query) {
+    else if (st.query || st.tag) {
       const r = st.results || [];
-      body = r.length ? r.map((it) => itemRow(it, true)).join('') : MochiGit.emptyHtml(`没有找到「${st.query}」`, 'search');
+      const inside = st.query ? textHtml() : '';
+      body = (r.length ? r.map((it) => itemRow(it, true)).join('') : inside && st.inText.hits.length ? '' : MochiGit.emptyHtml(st.query ? `没有找到「${esc(st.query)}」` : `没有标着「${esc(st.tag)}」的`, 'search')) + inside;
     } else if (st.loading || !st.tree.has('')) body = MochiGit.skeleton('正在读取收藏…', { rows: 5, avatar: false });
     else {
       const top = st.tree.get('');
@@ -251,14 +355,17 @@
           `<div class="lib-empty-acts"><button class="btn small" data-act="import">导入文件</button><button class="btn small" data-act="extension">安装浏览器插件</button></div>`,
           'hug'
         );
-      } else body = level('', 0);
+      } else body = (st.review ? more().reviewHtml() : '') + resumeHtml() + level('', 0);
     }
-    box.innerHTML = head + tipHtml() + `<div class="lib-list">${body}</div><div class="lib-drop-hint">${icons.download}<span>松开就收藏；放到文件夹上就收进那个文件夹</span></div>`;
+    const bar = box.querySelector('.lib-tagbar');
+    const at = bar ? bar.scrollLeft : 0;
+    box.innerHTML = head + tipHtml() + (st.query ? '' : more().tagsHtml(st.tag)) + `<div class="lib-list">${body}</div><div class="lib-drop-hint">${icons.download}<span>松开就收藏；放到文件夹上就收进那个文件夹</span></div>`;
+    if (at && box.querySelector('.lib-tagbar')) box.querySelector('.lib-tagbar').scrollLeft = at;
   }
 
   // ---------- 找条目 ----------
   function itemOf(rel) {
-    if (st.query) return (st.results || []).find((x) => x.rel === rel);
+    if (st.query || st.tag) return (st.results || []).find((x) => x.rel === rel);
     for (const d of st.tree.values()) {
       const hit = d.items.find((x) => x.rel === rel);
       if (hit) return hit;
@@ -296,7 +403,7 @@
 
   async function mkdir() {
     const parent = curFolder();
-    const name = await MochiGit.promptDialog({ title: parent ? `在「${parent.split('/').pop()}」里新建文件夹` : '新建文件夹', placeholder: '文件夹名字', value: '新建文件夹', okText: '新建' });
+    const name = await MochiGit.promptDialog({ title: parent ? `在「${parent.split('/').pop()}」里新建文件夹` : '新建文件夹', placeholder: '文件夹名字', value: '新建文件夹', okText: '新建', max: 200 });
     if (name === null || !name.trim()) return;
     if (parent) st.open.add(parent);
     act(() => api('libMkdir', parent, name.trim()));
@@ -305,7 +412,7 @@
   async function rename(rel) {
     const it = itemOf(rel);
     const cur = it ? it.name : rel.split('/').pop();
-    const name = await MochiGit.promptDialog({ title: it ? '重命名文件' : '重命名文件夹', value: cur, okText: '改名' });
+    const name = await MochiGit.promptDialog({ title: it ? '重命名文件' : '重命名文件夹', value: cur, okText: '改名', max: 200 });
     if (name === null || !name.trim() || name.trim() === cur) return;
     const out = await act(() => api('libRename', rel, name.trim()));
     // 文件夹改了名：展开记录跟着换成新路径
@@ -323,14 +430,16 @@
 
   async function remove(rel) {
     const it = itemOf(rel);
-    const extra = !it ? '\n文件夹里的所有文件会一起移走。' : it.noteRel ? '\n它的心得会一起移走，高亮和批注也会删掉。' : it.annots ? '\n它的高亮和批注会一起删掉。' : '';
+    const bin = MochiGit.isMac ? '废纸篓' : '回收站';
+    const extra = !it ? '\n文件夹里的所有文件会一起移走。' : it.noteRel ? '\n它的心得会一起移走。' : '';
+    const back = !it || it.annots || it.tags.length || it.note ? '，标签、高亮和批注也会跟着回来（90 天内）' : '';
     const ok = await MochiGit.confirmDialog({
       title: '删除',
-      message: `把「${it ? it.title : rel.split('/').pop()}」移到${MochiGit.isMac ? '废纸篓' : '回收站'}？${extra}\n需要的话可以从${MochiGit.isMac ? '废纸篓' : '回收站'}还原。`,
-      okText: `移到${MochiGit.isMac ? '废纸篓' : '回收站'}`,
+      message: `把「${it ? it.title : rel.split('/').pop()}」移到${bin}？${extra}\n需要的话可以从${bin}还原${back}。`,
+      okText: `移到${bin}`,
       danger: true,
     });
-    if (ok) act(() => api('libRemove', [rel]), `已移到${MochiGit.isMac ? '废纸篓' : '回收站'}`);
+    if (ok) act(() => api('libRemove', [rel]), `已移到${bin}`);
   }
 
   // 移动到…：列出所有文件夹，点一个
@@ -363,8 +472,9 @@
         close();
       }
     };
+    MochiGit.onMaskClick(mask, close);
     mask.addEventListener('click', (e) => {
-      if (e.target === mask || e.target.closest('[data-x]')) return close();
+      if (e.target.closest('[data-x]')) return close();
       const b = e.target.closest('[data-to]');
       if (!b || b.disabled) return;
       close();
@@ -399,13 +509,19 @@
         close();
       }
     };
-    const save = () => {
+    // 存好了才关：没存进去（文件被占着）时，填的内容还在，可以再点一次保存
+    let saving = false;
+    const save = async () => {
+      if (saving) return;
       const v = (f) => mask.querySelector(`[data-f="${f}"]`).value;
-      close();
-      act(() => api('libMeta', rel, { title: v('title'), url: v('url'), tags: v('tags'), note: v('note') }), '已保存');
+      saving = true;
+      const ok = await act(() => api('libMeta', rel, { title: v('title'), url: v('url'), tags: v('tags'), note: v('note') }), '已保存');
+      saving = false;
+      if (ok) close();
     };
+    MochiGit.onMaskClick(mask, close);
     mask.addEventListener('click', (e) => {
-      if (e.target === mask || e.target.closest('[data-x]')) return close();
+      if (e.target.closest('[data-x]')) return close();
       if (e.target.closest('[data-save]')) save();
     });
     mask.addEventListener('keydown', (e) => {
@@ -422,6 +538,9 @@
   function moreMenu(btn) {
     const r = btn.getBoundingClientRect();
     MochiGit.contextMenu(r.left - 150, r.bottom + 4, [
+      { label: '批注本', action: () => more().openBook(MochiGit.openSubpage) },
+      { label: '阅读记录', action: () => more().openStats(MochiGit.openSubpage) },
+      'sep',
       { label: `在${MochiGit.fileManager}中打开`, action: () => api('libOpenRoot').catch(() => {}) },
       { label: '安装浏览器插件…', action: installExtension },
       { label: '收藏位置和插件配对码…', action: () => MochiGit.openSettings && MochiGit.openSettings('library') },
@@ -505,8 +624,9 @@
         .catch(() => {});
     timer = setInterval(check, 2000);
     const offPaired = window.mochigit.onExtensionPaired ? window.mochigit.onExtensionPaired(markConnected) : () => {};
+    MochiGit.onMaskClick(mask, close);
     mask.addEventListener('click', (e) => {
-      if (e.target === mask || e.target.closest('[data-x]')) return close();
+      if (e.target.closest('[data-x]')) return close();
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.edgeStore) api('libOpenEdgeStore').catch((err) => MochiGit.toast(MochiGit.errorText(err), true));
@@ -533,7 +653,13 @@
 
   // ---------- 事件 ----------
   function rowOf(el) {
-    return el.closest && el.closest('.lib-row');
+    return el.closest && el.closest('.lib-row[data-rel]');
+  }
+  const openResume = (rel) => api('libOpen', { rel }).catch((e) => MochiGit.toast(MochiGit.errorText(e), true));
+  function foldResume() {
+    localStorage.setItem(RESUME_KEY, localStorage.getItem(RESUME_KEY) === '0' ? '1' : '0');
+    render();
+    st.root.querySelector('.lib-resume-head').focus();
   }
 
   function onClick(e) {
@@ -548,14 +674,36 @@
       }
       else if (a === 'more') moreMenu(actBtn);
       else if (a === 'extension') installExtension();
+      else if (a === 'url') more().saveUrl();
+      else if (a === 'stats') more().openStats(MochiGit.openSubpage);
+      else if (a === 'review' || a === 'review-next') {
+        more().reviewAct(a);
+        render();
+        if (a === 'review') st.root.querySelector('.lib-review-head').focus();
+      }
+      else if (a === 'resume') foldResume();
       else if (a === 'close-tip') {
         localStorage.setItem(TIP_KEY, '1');
         render();
       }
       return;
     }
+    const tag = e.target.closest('[data-tag]');
+    if (tag) {
+      st.tag = st.tag === tag.dataset.tag ? '' : tag.dataset.tag;
+      st.results = null;
+      return st.tag ? runSearch() : refresh();
+    }
+    const an = e.target.closest('[data-annot]');
+    if (an) return more().openAnnot(more().find(an.dataset.annot));
     const noteChip = e.target.closest('[data-note]');
     if (noteChip) return writeNote(noteChip.dataset.note);
+    const drop = e.target.closest('[data-drop-read]');
+    if (drop) return act(() => api('libReadingDrop', drop.dataset.dropRead));
+    const resume = e.target.closest('[data-resume]');
+    if (resume) return openResume(resume.dataset.resume);
+    const hit = e.target.closest('[data-text-hit]');
+    if (hit) return api('libOpen', { rel: hit.dataset.textHit, page: Number(hit.dataset.page), find: st.query }).catch((err) => MochiGit.toast(MochiGit.errorText(err), true));
     const row = rowOf(e.target);
     if (!row) return;
     st.selected = row.dataset.rel;
@@ -606,9 +754,30 @@
     MochiGit.contextMenu(x, y, items);
   }
 
+  // ↑↓ 在看得见的行之间走
+  function step(row, down) {
+    const rows = [...st.root.querySelectorAll('.lib-row')];
+    const next = rows[rows.indexOf(row) + (down ? 1 : -1)];
+    if (next) next.focus();
+  }
   function onKey(e) {
+    if (e.target.matches('.rv, .lib-review-head, .lib-text') && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      return e.target.click();
+    }
+    // 「接着读」这一组：Enter、空格 = 点一下
+    const resume = e.target.closest('.lib-resume-head, .lib-resume');
+    if (resume) {
+      const arrow = e.key === 'ArrowDown' || e.key === 'ArrowUp';
+      if (!arrow && e.target !== resume) return; // 焦点在「不用接着读了」按钮上
+      if (arrow) step(resume, e.key === 'ArrowDown');
+      else if (e.key === 'Enter' || e.key === ' ') resume.click();
+      else return;
+      return e.preventDefault();
+    }
     const row = rowOf(e.target);
     if (!row) return;
+    if (e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) return; // 焦点在「心得」按钮上：按的是按钮，不是打开原文件
     const rel = row.dataset.rel;
     const focusRow = (r) => {
       const el = r !== undefined && st.root.querySelector(`.lib-row[data-rel="${CSS.escape(r)}"]`);
@@ -642,9 +811,7 @@
       remove(row.dataset.rel);
     } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      const rows = [...st.root.querySelectorAll('.lib-row')];
-      const i = rows.indexOf(row) + (e.key === 'ArrowDown' ? 1 : -1);
-      if (rows[i]) rows[i].focus();
+      step(row, e.key === 'ArrowDown');
     }
   }
 

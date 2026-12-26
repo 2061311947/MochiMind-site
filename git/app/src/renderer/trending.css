@@ -159,3 +159,6 @@
 }
 .settings-pop label { display: flex; gap: var(--sp-2); align-items: center; cursor: pointer; font-weight: 500; }
 .settings-pop .help { color: var(--text-3); margin-top: 6px; font-size: var(--fs-12); }
+.frow.hidden { display: none; }
+.why { margin-top: 2px; font-size: var(--fs-12); color: var(--brand-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acts .icon-btn { width: 26px; height: 26px; }

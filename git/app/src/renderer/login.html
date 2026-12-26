@@ -99,17 +99,13 @@
       <div class="pop-title">外观</div>
       <!-- 主题卡片（萌猫 / 看板娘 / 经典简约）+ 深浅色 + 减少动画：theme-picker.js 填进来 -->
       <div id="appearance-box"></div>
-      <div class="pop-title">网络</div>
-      <a href="#" data-internal="1" id="proxy-link">代理说明</a>
-      <div class="pop-text hidden" id="proxy-text">
-        MochiGit 在主进程里直接连接 api.github.com，<b>不走系统代理</b>。连不上时可以：<br>
-        ① 打开代理软件的 TUN（虚拟网卡）模式；<br>
-        ② 或者先设置环境变量 <code>HTTPS_PROXY=http://127.0.0.1:端口</code> 和 <code>NODE_USE_ENV_PROXY=1</code>，再启动 MochiGit。
-      </div>
+      <!-- 直接连接 / 跟随系统代理：network.js 填进来（手机版没有） -->
+      <div id="net-section"><div class="pop-title">网络</div></div>
     </div>
     <div class="dd-backdrop no-drag hidden" id="backdrop"></div>
   </div>
   <script src="common.js"></script>
+  <script src="network.js"></script>
   <script src="mascot.js"></script>
   <script src="girls.js"></script>
   <script src="theme-picker.js"></script>

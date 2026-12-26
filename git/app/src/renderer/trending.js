@@ -14,6 +14,7 @@
     { id: 'new', name: '新星榜', tip: '时间段内新创建的仓库，按总 star 排' },
     { id: 'trending', name: 'GitHub 趋势', tip: '解析 github.com/trending 网页：非官方数据源，网页结构变化可能失效', tag: '非官方' },
   ];
+  KINDS.push({ id: 'foryou', name: '猜你喜欢', tip: '按你星标过的主题和语言，找你还没星标的；在本机算，只拿主题词去 GitHub 搜，每天换一批' });
   const PERIODS = [
     { id: 'day', name: '今日', tip: '最近 1 天（UTC 日）' },
     { id: 'week', name: '本周', tip: '最近 7 天（UTC 日）' },
@@ -110,6 +111,7 @@
     $('#btn-copy').insertAdjacentHTML('afterbegin', icons.copy);
     $('#btn-save').insertAdjacentHTML('afterbegin', icons.note);
     $('#btn-refresh').addEventListener('click', () => load(true));
+    MochiGit.onNetRetry(() => load(false));
     $('#btn-copy').addEventListener('click', copyMarkdown);
     $('#btn-save').addEventListener('click', saveToSpace);
     $('#btn-settings').addEventListener('click', toggleSettings);
@@ -130,7 +132,7 @@
     try {
       state.meta = await api('getTrendingMeta');
     } catch (err) {
-      $('#tr-list').innerHTML = MochiGit.errorBox(MochiGit.esc(MochiGit.errorText(err))); // 看板娘主题：上面坐着等信的小邮差
+      $('#tr-list').innerHTML = MochiGit.errorView(err); // 看板娘主题：上面坐着等信的小邮差
       return;
     }
     if (!state.meta.categories.some((c) => c.id === state.filters.category)) state.filters.category = 'all';
@@ -164,6 +166,7 @@
   function renderFilters() {
     const f = state.filters;
     const m = state.meta;
+    for (const id of ['#f-cat', '#f-org']) $(id).closest('.frow').classList.toggle('hidden', f.kind === 'foryou'); // 按口味挑，不看分类和机构
     const kindBox = $('#f-kind');
     kindBox.replaceChildren(
       ...KINDS.map((k) => {
@@ -208,16 +211,17 @@
         })
       )
     );
-    const input = h('input', { class: 'input org-input', placeholder: '+ 其他 org / 用户名，回车添加', maxlength: 39, spellcheck: 'false' });
+    const input = h('input', { class: 'input org-input', placeholder: '+ 其他 org / 用户名，回车添加', maxlength: 200, spellcheck: 'false' }); // 能粘贴整个网址，名字的长度在下面查
     input.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter') return;
-      const v = input.value.trim().replace(/^@/, '').replace(/^https:\/\/github\.com\//i, '').replace(/\/.*$/, '');
-      if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(v)) return MochiGit.toast('机构 / 用户名只能有字母、数字和连字符', true);
+      if (e.key !== 'Enter' || e.isComposing) return;
+      const v = input.value.trim().replace(/^@/, '').replace(/^(https?:\/\/)?(www\.)?github\.com\/(orgs\/)?/i, '').replace(/[/?#].*$/, '');
+      if (!/^[A-Za-z0-9](?:[A-Za-z0-9_-]{0,38})$/.test(v)) return MochiGit.toast('机构 / 用户名只能有字母、数字、连字符和下划线', true);
       const known = m.orgs.find((o) => lower(o.login) === lower(v));
       const login = known ? known.login : v;
       if (!known && !state.customOrgs.some((x) => lower(x) === lower(v))) state.customOrgs.push(v);
       if (!isOn(login)) toggleOrg(login);
-      else renderFilters();
+      renderFilters(); // 已经选满 5 个时 toggleOrg 只提示、不选，新加的机构也要显示出来
+      saveFilters();
     });
     nodes.push(input);
     orgBox.replaceChildren(...nodes);
@@ -233,6 +237,7 @@
   // ---------- 加载 ----------
   async function load(force) {
     const seq = ++state.reqSeq;
+    const before = force ? state.board : null; // 点「刷新」：没刷成（断网、次数用完）就接着显示刚才那份，不用重新等几十秒
     state.loading = true;
     state.openRow = null;
     $('#btn-refresh').disabled = true;
@@ -248,9 +253,15 @@
       if (force) MochiGit.toast(`已刷新：搜索 ${board.stats.searches} 次，核心接口 ${board.stats.core} 次，用时 ${(board.stats.ms / 1000).toFixed(1)} 秒`);
     } catch (err) {
       if (seq !== state.reqSeq || err.code === 'cancelled') return;
+      if (before) {
+        renderNotice();
+        renderList();
+        renderUpdated();
+        return MochiGit.toast('没刷新成：' + MochiGit.errorText(err), true);
+      }
       state.board = null;
       $('#tr-notice').replaceChildren();
-      renderEmpty(MochiGit.errorText(err), true);
+      $('#tr-list').innerHTML = MochiGit.errorView(err); // 看板娘主题：上面坐着等信的小邮差
       renderUpdated();
     } finally {
       if (seq === state.reqSeq) {
@@ -260,8 +271,7 @@
     }
   }
 
-  function renderEmpty(text, isError) {
-    if (isError) return ($('#tr-list').innerHTML = MochiGit.errorBox(MochiGit.esc(text))); // 看板娘主题：上面坐着等信的小邮差
+  function renderEmpty(text) {
     $('#tr-list').innerHTML = MochiGit.emptyHtml(MochiGit.esc(text), 'search'); // 和其他窗口同一套空状态（圆形图标）
   }
 
@@ -428,7 +438,9 @@
     }
     const frag = document.createDocumentFragment();
     const sinceMs = Date.parse(b.since + 'T00:00:00Z');
-    b.items.forEach((it, i) => {
+    const mine = b.kind === 'foryou';
+    const shown = mine ? b.items.filter((it) => !dropped.has(it.full_name)).slice(0, 30) : b.items;
+    shown.forEach((it, i) => {
       const [owner, name] = it.full_name.split('/');
       const color = safeColor(it.language_color) || LANG_COLORS[it.language] || 'var(--gray-400)';
       const isNew = it.created_at && Date.parse(it.created_at) >= sinceMs;
@@ -452,7 +464,8 @@
           'div',
           { class: 'mid' },
           h('div', { class: 'name' }, h('span', { class: 'owner', text: owner + ' / ' }), h('b', { text: name }), isNew ? h('span', { class: 'new-tag', text: '新' }) : null),
-          h('div', { class: 'desc', title: it.description || null, text: it.description || '没有描述' }),
+          h('div', { class: 'desc', title: it.description || null, text: MochiGit.zhText(it.description) || '没有描述', ...(it.description ? { 'data-zh': it.description } : {}) }),
+          it.why ? h('div', { class: 'why', title: it.why, text: it.why }) : null,
           h(
             'div',
             { class: 'meta' },
@@ -463,7 +476,7 @@
         ),
         deltaEl(it, b),
         sparkEl(it.spark),
-        h('div', { class: 'acts' }, starBtn, openBtn)
+        h('div', { class: 'acts' }, starBtn, openBtn, mine ? dropBtn(it) : null)
       );
       row.addEventListener('click', () => {
         state.openRow = state.openRow === it.full_name ? null : it.full_name;
@@ -476,6 +489,27 @@
     const top = list.scrollTop;
     list.replaceChildren(frag);
     list.scrollTop = top;
+  }
+
+  // 「不感兴趣」：记在本机，以后不再推荐
+  const DROP = 'mochigit.trending.dropped';
+  const dropped = new Set((() => {
+    try {
+      return JSON.parse(localStorage.getItem(DROP) || '[]');
+    } catch {
+      return [];
+    }
+  })());
+  function dropBtn(it) {
+    const b = h('button', { class: 'icon-btn', title: '不感兴趣，以后不推荐它', 'aria-label': `不感兴趣：${it.full_name}` });
+    b.innerHTML = icons.close;
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropped.add(it.full_name);
+      localStorage.setItem(DROP, JSON.stringify([...dropped].slice(-1000)));
+      renderList();
+    });
+    return b;
   }
 
   const briefs = new Map(); // full_name → { text, error }
@@ -602,9 +636,9 @@
   }
 
   // ---------- 设置 ----------
+  let closeSettings = null;
   function toggleSettings() {
-    const old = $('.settings-pop');
-    if (old) return old.remove();
+    if (closeSettings) return closeSettings();
     const cb = h('input', { type: 'checkbox' });
     cb.checked = !!state.meta.settings.githubPage;
     const pop = h(
@@ -628,15 +662,17 @@
       }
     });
     document.body.appendChild(pop);
-    setTimeout(() => {
-      const close = (e) => {
-        if (!pop.contains(e.target) && e.target !== $('#btn-settings')) {
-          pop.remove();
-          document.removeEventListener('mousedown', close);
-        }
-      };
-      document.addEventListener('mousedown', close);
-    }, 0);
+    // 点别处、按 Esc（手机的返回键也是它）收起；按在设置按钮上（包括里面的图标）的交给按钮自己收
+    const onDown = (e) => !pop.contains(e.target) && !$('#btn-settings').contains(e.target) && closeSettings();
+    const onKey = (e) => e.key === 'Escape' && closeSettings();
+    closeSettings = () => {
+      closeSettings = null;
+      pop.remove();
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
   }
 
   init();

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <!-- MochiGit · Author: LiuZeen -->
+  <!-- 「Mochi 账号」：自愿登录，Mochi 系列通用，和 GitHub 账号是两回事。页面拿不到凭证，只拿到邮箱和注册日期 -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mochi 账号</title>
+  <link rel="icon" href="../../assets/logo-16.svg">
+  <script src="bridge.js"></script>
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="common.css">
+  <link rel="stylesheet" href="skin-cat.css">
+  <link rel="stylesheet" href="skin-girl.css">
+  <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="mochi.css">
+  <link rel="stylesheet" href="mobile.css">
+</head>
+<body>
+  <div id="mochi">
+    <!-- 左：品牌区 + 焦糖丁（定稿图，咬着星星），整块可以拖动窗口；窄的时候移到上面 -->
+    <aside class="lg-side drag m-side">
+      <div class="side-deco" aria-hidden="true"></div>
+      <div class="side-brand"><img class="side-logo" src="../../assets/logo.svg" alt="" draggable="false">MochiGit</div>
+      <div class="m-side-copy">Mochi 账号<small>Mochi 系列通用</small></div>
+      <img class="m-cat" src="../../assets/cat/bite.svg" alt="焦糖丁" draggable="false">
+    </aside>
+
+    <!-- 右：没登录时是表单，登录后是账号信息 -->
+    <main class="lg-main drag m-main">
+      <div class="lg-ctrls">
+        <button class="lg-ctrl" id="btn-min" title="最小化" aria-label="最小化"></button>
+        <button class="lg-ctrl close" id="btn-close" title="关闭" aria-label="关闭"></button>
+      </div>
+
+      <!-- 同一张表单，三种状态（mochi.js 的 MODES）：登录 / 注册 / 重设密码；data-in 写着这一块在哪几种状态里出现 -->
+      <section class="m-pane" id="m-out">
+        <h1 class="lg-title" id="m-title">登录 Mochi 账号</h1>
+        <p class="m-lead" id="m-lead">一个账号，Mochi 系列通用。不登录也能用全部功能。</p>
+        <p class="m-hint" data-in="login register">这是 Mochi 账号，不是 GitHub 账号。GitHub 账号在 MochiGit 的登录界面里管，两个互不影响。</p>
+        <form class="m-form no-drag" id="m-form" novalidate>
+          <label class="m-label" for="m-email">邮箱</label>
+          <div class="token-box" id="email-box">
+            <span class="token-ic" id="ic-mail"></span>
+            <input id="m-email" type="email" inputmode="email" autocomplete="username" spellcheck="false" maxlength="254" placeholder="you@example.com" aria-describedby="m-error">
+          </div>
+          <div class="m-code hidden" data-in="register reset">
+            <label class="m-label" for="m-code">验证码</label>
+            <div class="m-code-row">
+              <div class="token-box" id="code-box">
+                <span class="token-ic" id="ic-code"></span>
+                <!-- 不设 maxlength：粘贴「123 456」时会先被截断；多余的由 mochi.js 去掉 -->
+                <input id="m-code" type="text" inputmode="numeric" autocomplete="one-time-code" spellcheck="false" placeholder="6 位数字" aria-describedby="m-error m-sent">
+              </div>
+              <button class="btn m-btn" id="m-send" type="button"><span class="spinner" aria-hidden="true"></span><span class="label" id="m-send-text">发送验证码</span></button>
+            </div>
+            <div class="m-sent" id="m-sent" role="status" hidden></div>
+          </div>
+          <label class="m-label" for="m-pass" id="m-pass-label">密码</label>
+          <div class="token-box" id="pass-box">
+            <span class="token-ic" id="ic-key"></span>
+            <input id="m-pass" type="password" autocomplete="current-password" maxlength="200" aria-describedby="m-error">
+            <button class="eye" id="m-eye" type="button" title="显示密码" aria-label="显示密码"></button>
+          </div>
+          <div class="lg-field-error" id="m-error" role="alert" hidden><span class="fe-ic" id="m-error-ic"></span><span class="fe-text" id="m-error-text"></span></div>
+          <button class="lg-submit" id="m-submit" type="submit"><span class="spinner" aria-hidden="true"></span><span class="label" id="m-submit-text">登录</span></button>
+          <div class="m-row" data-in="login">
+            <button class="btn m-btn" id="m-register" type="button"><span class="label">注册新账号</span></button>
+            <button class="btn ghost m-btn" id="m-forgot" type="button"><span class="label">忘记密码？</span></button>
+            <button class="btn ghost m-btn" id="m-skip" type="button"><span class="label">先不登录</span></button>
+          </div>
+          <div class="m-row hidden" data-in="register reset">
+            <button class="btn ghost m-btn" id="m-to-login" type="button"><span class="label">已有账号？去登录</span></button>
+          </div>
+        </form>
+        <p class="m-fine">账号服务器保存邮箱、加密后的密码和登录时间；这台设备上不保存密码。<a href="https://mochimind.cc/privacy.html#account" id="m-privacy">隐私说明</a></p>
+      </section>
+
+      <section class="m-pane hidden" id="m-in">
+        <h1 class="lg-title">Mochi 账号</h1>
+        <div class="m-card">
+          <span class="m-card-ic" id="ic-ok"></span>
+          <div class="m-card-text">
+            <div class="m-card-email" id="m-who"></div>
+            <div class="m-card-meta" id="m-since"></div>
+          </div>
+        </div>
+        <div class="lg-field-error warn" id="m-note" role="status" hidden><span class="fe-ic" id="m-note-ic"></span><span class="fe-text" id="m-note-text"></span></div>
+        <p class="m-lead">Mochi 系列的软件都能用这个账号登录。在这里退出，不会退出 GitHub 账号。</p>
+        <div class="m-row no-drag">
+          <button class="btn m-btn" id="m-logout" type="button"><span class="spinner" aria-hidden="true"></span><span class="label">退出登录</span></button>
+          <button class="btn primary m-btn" id="m-done" type="button">完成</button>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="common.js"></script>
+  <script src="mochi.js"></script>
+  <script src="mobile.js"></script>
+</body>
+</html>

@@ -8,7 +8,7 @@
   const stackEl = document.getElementById('stack');
   const backBtn = document.getElementById('back');
   const BASE = 'src/renderer/';
-  const PAGES = { login: 'login.html', main: 'main.html', repo: 'repo.html', trending: 'trending.html', gate: 'gate.html' };
+  const PAGES = { login: 'login.html', main: 'main.html', repo: 'repo.html', trending: 'trending.html', gate: 'gate.html', mochi: 'mochi.html' };
   const stack = []; // [{ page, frame }]，最后一个在最上面
 
   // ---------- 放大：页面按 350 宽左右设计，手机越宽放得越大，最多 1.2 倍 ----------

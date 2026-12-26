@@ -1,0 +1,144 @@
+/* MochiGit · Author: LiuZeen */
+/* 贴纸问答（sticker-ask.js）：没有弹窗的外框，几张贴纸直接贴在变暗的页面上。点 × 时的「最小化 / 退出」（close-ask.js）、
+   浏览器插件想连进来时的「不允许 / 允许」（pair.js，单独的小窗口，窗口自己的样式在 pair.css）都用它。
+   主面板默认只有 320 宽：上下排，左图右字；拉宽到 480 以上变成左右排，上图下字。
+   选中的那张（.on）：线粗、摆正、浮起来，画里有反应；萌猫主题的边是手绘的歪歪扭扭的粗线。 */
+.ca {
+  position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden;
+  display: grid; place-items: center; background: var(--mask); color: var(--text-1); backdrop-filter: blur(6px) saturate(1.1);
+  -webkit-app-region: no-drag; animation: fade-in .16s var(--ease);
+}
+.ca::backdrop { background: none; }
+.ca-sheet { width: min(288px, calc(100vw - 24px)); display: grid; justify-items: center; gap: 12px; pointer-events: none; }
+.ca-sheet > * { pointer-events: auto; }
+.ca-title {
+  margin: 0 0 2px; padding: 5px 16px; font-size: var(--fs-16); font-weight: 700; line-height: 1.5;
+  background: var(--surface-raised); border-radius: var(--r-full); box-shadow: var(--shadow-2); animation: ca-in .22s var(--ease) both;
+}
+.ca-pair { width: 100%; display: grid; gap: 14px; }
+
+.ca-sticker {
+  --tilt: 0deg;
+  position: relative; display: grid; grid-template-columns: 116px 1fr; align-items: center; gap: 12px; width: 100%; min-height: 124px; padding: 8px 14px 8px 8px;
+  font: inherit; color: inherit; text-align: left; cursor: pointer; outline: none; user-select: none;
+  background: var(--surface-raised); border: 2px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-2);
+  rotate: var(--tilt); transition: rotate .2s var(--ease-spring), scale .2s var(--ease-spring), border-color .12s var(--ease), box-shadow .12s var(--ease);
+  animation: ca-in .22s var(--ease) .03s both;
+}
+.ca-sticker + .ca-sticker { animation-delay: .06s; }
+@keyframes ca-in { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+.ca-sticker.on { border-color: var(--focus); box-shadow: 0 0 0 3px var(--brand-ring), var(--shadow-3); rotate: 0deg; }
+.ca-sticker.on:active { scale: .97; }
+
+.ca-art { position: relative; display: grid; place-items: center; width: 116px; height: 106px; }
+/* 画后面的一团底色：选「退出」时关灯，变成夜里 */
+.ca-art::before {
+  content: ""; position: absolute; inset: 10px 4px 2px; border-radius: 56% 44% 52% 48% / 52% 58% 42% 48%;
+  background: var(--ca-ground); transition: background-color .22s var(--ease);
+}
+.ca-art > * { position: relative; }
+.ca-sticker { --ca-ground: color-mix(in srgb, var(--brand) 20%, var(--surface-raised)); }
+.ca-sticker[data-choice=quit] { --ca-ground: color-mix(in srgb, #ffc94d 34%, var(--surface-raised)); }
+.ca-sticker[data-choice=deny] { --ca-ground: color-mix(in srgb, #ff9d8a 38%, var(--surface-raised)); }
+.ca-sticker[data-choice=allow] { --ca-ground: color-mix(in srgb, #8fd3a0 42%, var(--surface-raised)); }
+/* 纸是歪的，字一直是正的：125% 缩放下歪着的小字会发毛 */
+.ca-text { min-width: 0; display: block; rotate: calc(-1 * var(--tilt)); transition: rotate .2s var(--ease-spring); }
+.ca-sticker.on .ca-text { rotate: 0deg; }
+.ca-text b { display: block; font-size: var(--fs-16); font-weight: 700; line-height: 1.35; margin-bottom: 3px; }
+.ca-note { display: block; font-size: var(--fs-12); line-height: 1.55; color: var(--text-2); text-wrap: pretty; }
+.ca-note em { display: block; margin-top: 3px; font-style: normal; color: var(--text-1); }
+
+/* 问话和贴纸中间的一块说明：谁在问 */
+.ca-card {
+  width: 100%; display: flex; align-items: flex-start; gap: 10px; padding: 9px 14px 10px; background: var(--note-bg); border-radius: var(--r-md); box-shadow: var(--shadow-2);
+  animation: ca-in .22s var(--ease) .02s both;
+}
+.ca-card svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--success); }
+.ca.warn .ca-card svg { color: var(--danger); }
+.ca-card b { display: block; font-size: var(--fs-14); font-weight: 700; line-height: 1.5; }
+.ca-card span { min-width: 0; font-size: var(--fs-12); line-height: 1.55; color: var(--text-2); }
+.ca-card b { color: var(--text-1); }
+.ca-card code { font-family: var(--mono); font-size: 11px; color: var(--text-1); overflow-wrap: anywhere; user-select: text; }
+
+.ca-keep {
+  display: flex; align-items: flex-start; gap: 8px; padding: 8px 14px 8px 12px; font-size: var(--fs-13); line-height: 1.4; cursor: pointer;
+  background: var(--surface-raised); border-radius: var(--r-md); box-shadow: var(--shadow-2); animation: ca-in .22s var(--ease) .09s both;
+}
+.ca-keep input { margin: 2px 0 0; accent-color: var(--brand); }
+.ca-keep small { display: block; font-size: var(--fs-12); color: var(--text-2); }
+.ca-keep:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ca-keep input:focus-visible { outline: none; }
+
+/* 线条图标（经典） */
+.ca-line { width: 58px; height: 58px; color: var(--text-2); transition: color .12s var(--ease); }
+.ca-sticker.on .ca-line { color: var(--brand-text); }
+.ca-line .ca-drop { transition: transform .2s var(--ease); }
+.ca-sticker[data-choice=tray].on .ca-drop { transform: translateY(3px); }
+.ca-sticker[data-choice=quit].on .ca-drop { transform: translateY(-2px); }
+
+/* ========================= 萌猫：手绘的贴纸 ========================= */
+:root[data-skin="cat"] .ca-sticker {
+  border: 3px solid var(--border-strong); border-radius: 250px 18px 220px 16px / 18px 220px 16px 250px;
+}
+:root[data-skin="cat"] .ca-sticker + .ca-sticker { border-radius: 18px 230px 16px 250px / 220px 16px 250px 18px; }
+:root[data-skin="cat"] .ca-sticker { --tilt: -1.4deg; }
+:root[data-skin="cat"] .ca-sticker + .ca-sticker { --tilt: 1.4deg; }
+:root[data-skin="cat"] .ca-sticker.on { border-color: var(--text-1); box-shadow: 0 0 0 3px var(--surface-raised), 0 0 0 6px var(--brand-ring), var(--shadow-3); }
+:root[data-skin="cat"] .ca-title { border-radius: 14px 190px 12px 200px / 190px 12px 200px 14px; border: 2.5px solid var(--text-1); rotate: -1deg; }
+:root[data-skin="cat"] .ca-keep { border-radius: 4px; rotate: .5deg; background: var(--note-bg); }
+:root[data-skin="cat"] .ca-card { border-radius: 4px; }
+:root[data-skin="cat"] .ca-art .mascot { display: block; width: 114px; height: 114px; margin-top: -10px; overflow: visible; }
+
+.ca-head { transform-box: view-box; transform-origin: 235px 340px; transition: transform .26s var(--ease-spring); }
+.ca-paw { transition: transform .26s var(--ease-spring); }
+.ca-pupil { transition: transform .12s ease-out; }
+.ca-shut { opacity: 0; }
+/* 指到它：缩进箱子里，只露出眼睛 */
+.ca-sticker.on .ca-head { transform: translateY(94px) scaleX(.93); }
+.ca-sticker.on .ca-l { transform: translate(-22px, -2px); }
+.ca-sticker.on .ca-r { transform: translate(32px, 2px); }
+/* 退出：关灯，星星亮起来 */
+.ca-shine { opacity: 0; transform: scale(.7); transform-box: fill-box; transform-origin: 80% 100%; transition: opacity .16s var(--ease), transform .26s var(--ease-spring); }
+:root[data-skin="cat"] .ca-sticker[data-choice=quit].on { --ca-ground: #33406d; }
+.ca-sticker.on .ca-shine { opacity: 1; transform: none; }
+.ca-art .m-tail { transition: transform .3s var(--ease-spring); }
+.ca-sticker.on .ca-art .m-tail { transform: rotate(calc(var(--d) * 14deg)); }
+/* 不允许：叉着手摇两下头。允许：挥爪子 */
+.ca-no { transform-box: view-box; transform-origin: 224px 480px; }
+.ca-sticker.on .ca-no { animation: ca-no .5s var(--ease) .12s 2; }
+@keyframes ca-no { 0%, 100% { transform: none; } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+.ca-sticker.on .m-wave { animation: m-wave 1.5s ease-in-out .1s 2; }
+
+/* ========================= 看板娘 ========================= */
+:root[data-skin="girl"] .ca-sticker { border-radius: 26px; }
+:root[data-skin="girl"] .ca-sticker { --tilt: -1deg; }
+:root[data-skin="girl"] .ca-sticker + .ca-sticker { --tilt: 1deg; }
+:root[data-skin="girl"] .ca-art .girl { width: 122px; height: 122px; margin-top: -12px; transition: transform .26s var(--ease-spring); }
+:root[data-skin="girl"] .ca-sticker.on .girl { transform: translateY(-4px) scale(1.07); }
+:root[data-skin="girl"] .ca-sticker[data-choice=quit].on { --ca-ground: #33406d; }
+
+/* ========================= 收走：朝托盘的方向滑出去 ========================= */
+.ca.is-leaving { background: none; backdrop-filter: none; transition: background-color .2s var(--ease); }
+.ca.is-leaving :is(.ca-title, .ca-keep, .ca-sticker) { animation: none; opacity: 0; transition: opacity .14s var(--ease); }
+.ca.is-leaving .ca-sticker.on {
+  opacity: 1; animation: ca-away .2s cubic-bezier(.5, 0, .9, .5) .08s both;
+}
+@keyframes ca-away { to { opacity: 0; transform: translate(calc(var(--ca-x) * 60vh), calc(var(--ca-y) * 60vh)) scale(.3); } }
+.ca.is-leaving .ca-open { opacity: 0; transition: opacity 0s .06s; }
+.ca.is-leaving .ca-shut { opacity: 1; transition: opacity 0s .06s; }
+.ca.is-leaving .ca-head { transform: translateY(210px) scaleX(.9); transition-duration: .07s; }
+
+/* ========================= 拉宽了：左右两张 ========================= */
+@media (min-width: 480px) and (min-height: 420px) {
+  .ca-sheet { width: min(500px, calc(100vw - 40px)); }
+  .ca-pair { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ca-sticker { grid-template-columns: 1fr; grid-template-rows: auto 1fr; justify-items: center; align-items: start; gap: 8px; padding: 14px 16px 16px; text-align: center; }
+  .ca-art { width: 164px; height: 146px; }
+  .ca-note { text-wrap: balance; }
+  :root[data-skin="cat"] .ca-art .mascot { width: 160px; height: 160px; margin-top: -12px; }
+  :root[data-skin="girl"] .ca-art .girl { width: 168px; height: 168px; }
+  .ca-line { width: 76px; height: 76px; }
+}
+/* 减少动画：直接换样子 */
+@media (prefers-reduced-motion: reduce) { .ca, .ca *, .ca *::before { animation: none !important; transition: none !important; } }
+:root[data-motion="reduce"] :is(.ca, .ca *, .ca *::before) { animation: none !important; transition: none !important; }

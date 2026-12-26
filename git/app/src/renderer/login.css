@@ -181,6 +181,7 @@ body { background: var(--surface); user-select: none; }
 .fe-ic { flex: none; display: inline-flex; margin-top: 1px; }
 .fe-ic svg { width: 14px; height: 14px; }
 .fe-text { min-width: 0; word-break: break-word; }
+.fe-text a { white-space: nowrap; padding: 3px 0; } /* 链接不拆成两行：不好看，手机上也不好点 */
 
 /* ---------- 勾选框 ---------- */
 .lg-opts { display: flex; align-items: center; gap: 16px; height: 18px; margin-top: 4px; font-size: var(--fs-12); color: var(--text-2); }
@@ -213,14 +214,13 @@ body { background: var(--surface); user-select: none; }
 /* ========================= 设置弹层 ========================= */
 .lg-pop {
   position: absolute; right: 8px; top: 36px; width: 276px; z-index: 60; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  max-height: calc(100vh - 44px); overflow-y: auto; /* 登录窗口只有 400 高 */
   background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-3);
   animation: menu-in var(--dur-fast) var(--ease); transform-origin: top right; font-size: var(--fs-12); color: var(--text-2);
 }
 .pop-title { font-size: var(--fs-12); font-weight: 600; color: var(--text-1); }
 #appearance-box { margin-bottom: 4px; }
-.pop-text { line-height: 1.6; background: var(--bg-subtle); border-radius: var(--r-sm); padding: 8px 10px; user-select: text; }
-.pop-text code { font-family: var(--mono); font-size: 11px; background: var(--code-inline-bg); padding: 0 4px; border-radius: 4px; word-break: break-all; }
-#proxy-link { align-self: flex-start; }
+#net-section { display: flex; flex-direction: column; gap: 8px; }
 .dd-backdrop { position: fixed; inset: 0; z-index: 50; }
 
 /* 模拟模式角标：挂在表单区顶边（标题上方的空白处），不挡品牌区和右上角按钮 */

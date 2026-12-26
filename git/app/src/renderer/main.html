@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="skin-cat.css">
   <link rel="stylesheet" href="skin-girl.css">
   <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="overview.css">
+  <link rel="stylesheet" href="sticker-ask.css">
   <link rel="stylesheet" href="mobile.css">
 </head>
 <body>
@@ -32,11 +34,11 @@
         <button class="icon-btn light" id="btn-refresh" title="刷新"></button>
       </div>
       <div class="me-row">
-        <div class="me" id="me" title="点击登录" tabindex="0" role="button">
+        <div class="me" id="me" title="登录 GitHub 账号" tabindex="0" role="button">
           <span class="me-avatar"><span class="avatar letter">?</span></span>
           <div class="me-text">
-            <div class="me-name">点击登录</div>
-            <div class="me-stats">点这里打开登录窗口</div>
+            <div class="me-name">登录 GitHub 账号</div>
+            <div class="me-stats">点这里打开登录界面</div>
           </div>
         </div>
         <button class="daily hidden" id="daily" title="今日星标日报：只看今天有新动态的星标仓库">
@@ -49,6 +51,7 @@
     <div class="search-row">
       <span class="search-icon" id="search-icon"></span>
       <input id="search" class="search-input" placeholder="搜索星标仓库" autocomplete="off" spellcheck="false">
+      <button class="icon-btn hidden" id="btn-filter" title="筛选、排序、分组" aria-label="筛选、排序、分组" aria-haspopup="dialog" aria-expanded="false"></button>
     </div>
 
     <nav class="views" id="tabs" role="tablist">
@@ -56,6 +59,9 @@
       <button class="tab" data-tab="mine" role="tab" aria-selected="false">我的仓库<span class="tab-count" id="count-mine"></span></button>
       <button class="tab" data-tab="space" role="tab" aria-selected="false">动态</button>
     </nav>
+
+    <!-- 星标分组（star-groups.js）：建了分组才有这一排 -->
+    <div class="star-chips hidden" id="star-chips" role="tablist" aria-label="星标分组"></div>
 
     <main class="list-area">
       <div id="view-starred" class="view"></div>
@@ -66,6 +72,8 @@
 
     <!-- 底部工具栏：按使用频率排，飙升榜带文字放最前；菜单单独放最右 -->
     <footer class="toolbar">
+      <!-- 有新版本时提示一句（update-hint.js） -->
+      <div class="update-hint hidden" id="update-hint" role="status"></div>
       <div class="tool-row" id="tool-row">
         <button class="tool-main" data-tool="trending" title="飙升榜：看看这段时间谁在涨 star"><span>飙升榜</span></button>
         <button class="icon-btn" data-tool="notifications" title="通知"><span class="tool-badge hidden" id="notif-badge">0</span></button>
@@ -73,9 +81,11 @@
         <button class="icon-btn" data-tool="notes" title="星标笔记"></button>
         <button class="icon-btn" data-tool="add" title="添加星标"></button>
         <span class="tool-sep" aria-hidden="true"></span>
+        <!-- Mochi 账号（自愿登录，Mochi 系列通用，和 GitHub 账号分开）：点了才打开，没有红点、不催 -->
+        <button class="icon-btn" data-tool="mochi" id="mochi-btn" title="Mochi 账号（没登录，不登录也能用全部功能）" aria-label="Mochi 账号"></button>
         <button class="icon-btn" data-tool="menu" title="菜单"></button>
       </div>
-      <div class="rate-line" id="rate-line">未登录</div>
+      <div class="rate-line" id="rate-line">没有登录 GitHub 账号</div>
     </footer>
 
     <!-- 子页面（通知 / AI / 笔记 / 添加星标 / 设置）盖在列表上面；登录是独立的登录窗口 -->
@@ -91,11 +101,31 @@
   <script src="../../lib/marked.umd.js"></script>
   <script src="../../lib/purify.min.js"></script>
   <script src="common.js"></script>
+  <script src="math.js"></script>
+  <script src="diagram.js"></script>
+  <script src="network.js"></script>
+  <script src="update-hint.js"></script>
+  <script src="person.js"></script>
+  <script src="background.js"></script>
+  <script src="options.js"></script>
   <script src="mascot.js"></script>
   <script src="girls.js"></script>
+  <script src="sticker-ask.js"></script>
+  <script src="close-ask.js"></script>
   <script src="theme-picker.js"></script>
   <script src="sort.js"></script>
+  <script src="star-groups.js"></script>
+  <script src="quick.js"></script>
+  <script src="shortcuts.js"></script>
+  <script src="later.js"></script>
+  <script src="translate.js"></script>
   <script src="ai-chat.js"></script>
+  <script src="viewer.js"></script>
+  <script src="overview.js"></script>
+  <script src="upload.js"></script>
+  <script src="my-stats.js"></script>
+  <script src="library-more.js"></script>
+  <script src="year.js"></script>
   <script src="library.js"></script>
   <script src="panel.js"></script>
   <script src="mobile.js"></script>

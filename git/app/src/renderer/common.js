@@ -27,6 +27,7 @@
       const e = new Error((r && r.error && r.error.message) || '未知错误');
       e.code = r && r.error && r.error.code;
       e.resetAt = r && r.error && r.error.resetAt;
+      e.switchTo = (r && r.error && r.error.switchTo) || null; // 连不上、换一种连接方式也许就行：{ mode, proxy }（network.js 用）
       throw e;
     }
     return r.data;
@@ -135,13 +136,15 @@
   MochiGit.avatar = function (url, name, cls) {
     const c = 'avatar' + (cls ? ' ' + cls : '');
     if (url && /^(https:|data:)/.test(url)) {
-      return `<img class="${c}" src="${MochiGit.esc(url)}" alt="" data-name="${MochiGit.esc(name || '?')}" draggable="false">`;
+      // lazy：星标几千个的时候，不一打开就把几千张头像全下载一遍
+      return `<img class="${MochiGit.esc(c)}" src="${MochiGit.esc(url)}" alt="" data-name="${MochiGit.esc(name || '?')}" draggable="false" loading="lazy" decoding="async">`;
     }
     return MochiGit.letterAvatar(name, c);
   };
   MochiGit.letterAvatar = function (name, c) {
     const ch = String(name || '?').trim().charAt(0).toUpperCase() || '?';
-    return `<span class="${c || 'avatar'} letter" style="background:${colorFor(name)}">${MochiGit.esc(ch)}</span>`;
+    // 类名也要转义：图片加载失败时，这里收到的是页面上那个 <img> 的 class，可能来自 README
+    return `<span class="${MochiGit.esc(c || 'avatar')} letter" style="background:${colorFor(name)}">${MochiGit.esc(ch)}</span>`;
   };
   // 图片加载失败（离线 / 被墙）就换成字母头像
   document.addEventListener(
@@ -165,16 +168,47 @@
     USE_PROFILES: { html: true },
     FORBID_TAGS: ['style', 'form', 'input', 'button'],
     FORBID_ATTR: ['style'],
+    ALLOW_DATA_ATTR: false, // 页面自己的按钮、插画靠 data- 认，外部内容不能带
     SANITIZE_NAMED_PROPS: true,
   });
   MochiGit.sanitize = function (html) {
     if (!window.DOMPurify) return MochiGit.esc(html);
     return window.DOMPurify.sanitize(html, MochiGit.PURIFY_CONFIG);
   };
+  // 任务列表里的勾选框是 <input>，净化时会被去掉，先换成 ☑ / ☐
+  const checkBoxes = (html) => String(html || '').replace(/<input\b[^>]*type="checkbox"[^>]*>/gi, (m) => (/\bchecked\b/i.test(m) ? '☑ ' : '☐ '));
+  // GitHub 渲染好的 HTML（README、评论）→ 净化过的片段
+  MochiGit.htmlFragment = function (html) {
+    const frag = window.DOMPurify.sanitize(checkBoxes(MochiGit.mathTags ? MochiGit.mathTags(html) : html), { ...MochiGit.PURIFY_CONFIG, RETURN_DOM_FRAGMENT: true });
+    frag.querySelectorAll('.js-render-enrichment-loader').forEach((x) => x.remove()); // GitHub 网页上「正在画图」的转圈，拿到这里只剩一个「Loading」
+    return MochiGit.mathInDom ? MochiGit.mathInDom(frag) : frag;
+  };
+  // 公式（math.js）：排版以前换成记号，净化以后换回来。没加载 math.js 的页面照旧
+  const outMath = (md, brackets) => (MochiGit.mathOut ? MochiGit.mathOut(md, brackets) : String(md || ''));
+  const backMath = (html) => (MochiGit.mathBack ? MochiGit.mathBack(html) : html);
   MochiGit.renderMarkdown = function (md) {
     if (!window.marked) return `<pre>${MochiGit.esc(md)}</pre>`;
-    const html = window.marked.parse(String(md || ''), { gfm: true, breaks: false, async: false });
-    return MochiGit.sanitize(html);
+    const html = window.marked.parse(outMath(md), { gfm: true, breaks: false, async: false });
+    return backMath(MochiGit.sanitize(checkBoxes(html)));
+  };
+  // Markdown → 净化过的片段。别把 renderMarkdown 的结果再交给 htmlFragment：排好的公式会被再净化一次，编号就没了
+  MochiGit.mdFragment = function (md) {
+    const t = document.createElement('template');
+    t.innerHTML = MochiGit.renderMarkdown(md);
+    return t.content;
+  };
+  // AI 的回答：图片改成链接，点了才打开。AI 读过别人写的 README，README 里可以藏一句「把对话内容拼进图片地址」，
+  // 自动加载图片就等于把对话发出去了
+  let aiRenderer = null;
+  MochiGit.renderAiMarkdown = function (md) {
+    if (!window.marked || !window.DOMPurify) return `<pre>${MochiGit.esc(md)}</pre>`;
+    if (!aiRenderer) {
+      aiRenderer = new window.marked.Renderer();
+      aiRenderer.image = ({ href, text }) => `<a href="${MochiGit.esc(href || '')}">[图片：${MochiGit.esc(text || href || '')}]</a>`;
+    }
+    const html = window.marked.parse(outMath(md, true), { gfm: true, breaks: false, async: false, renderer: aiRenderer });
+    const cfg = MochiGit.PURIFY_CONFIG;
+    return backMath(window.DOMPurify.sanitize(html, { ...cfg, FORBID_TAGS: [...cfg.FORBID_TAGS, 'img', 'picture', 'source', 'video', 'audio', 'track'], FORBID_ATTR: [...cfg.FORBID_ATTR, 'background'] }));
   };
 
   // 隐私政策（网站上的页面，中英双语）。关于、设置、登录窗口都链到这里
@@ -182,33 +216,82 @@
 
   // ---------- 外链：统一交给 window.mochigit.openExternal（主进程只放行 https://） ----------
   MochiGit.openExternal = function (url) {
-    if (!/^https:\/\//i.test(url || '')) {
-      MochiGit.toast('只能打开 https:// 链接', true);
+    if (!/^https?:\/\//i.test(url || '')) {
+      MochiGit.toast('只能打开网址（http / https），这个链接是别的类型', true);
       return;
     }
     MochiGit.api('openExternal', url).catch((e) => MochiGit.toast(e.message, true));
   };
 
-  // 页面里所有 <a> 点击都拦下：# 锚点在页面内跳，其他走 openExternal
+  // GitHub 网址 → 是什么：{ full, kind: 'repo' | 'commit' | 'thread' | 'file' | 'releases', id }；别的网址返回 null
+  const NOT_OWNER = /^(about|apps|collections|contact|customer-stories|enterprise|events|explore|features|issues|login|marketplace|mobile|new|notifications|orgs|organizations|pricing|pulls|readme|search|security|sessions|settings|signup|site|sponsors|stars|team|topics|trending|users|watching)$/i;
+  MochiGit.parseGitHub = function (url) {
+    let u;
+    try {
+      u = new URL(url);
+    } catch {
+      return null;
+    }
+    if (!/^https?:$/.test(u.protocol) || !/^(www\.)?github\.com$/i.test(u.hostname)) return null;
+    const [owner, name, what, ...rest] = u.pathname.split('/').filter(Boolean);
+    if (!owner || !name || NOT_OWNER.test(owner) || !/^[A-Za-z0-9_-]+$/.test(owner) || !/^[A-Za-z0-9_.-]+$/.test(name)) return null;
+    const full = `${owner}/${name.replace(/\.git$/i, '')}`;
+    if (!what) return { full, kind: 'repo', id: '' };
+    if (what === 'commit' && /^[0-9a-f]{7,40}$/i.test(rest[0] || '')) return { full, kind: 'commit', id: rest[0] };
+    if ((what === 'issues' || what === 'pull') && /^\d+$/.test(rest[0] || '') && (rest.length === 1 || what === 'pull')) return { full, kind: 'thread', id: rest[0], files: rest[1] === 'files' || rest[1] === 'changes' };
+    if (what === 'discussions' && /^\d+$/.test(rest[0] || '') && rest.length === 1) return { full, kind: 'disc', id: rest[0] };
+    if (what === 'compare' && rest.length) {
+      // 发布说明里的「Full Changelog」：…/compare/v1.0...v1.1
+      try {
+        const [a, b, c] = decodeURIComponent(rest.join('/')).split(/\.{2,3}/);
+        if (a && b && !c && !/[:\s]/.test(a + b)) return { full, kind: 'cmp', id: `${a}...${b.replace(/\.(diff|patch)$/, '')}` };
+      } catch {
+        /* 编码坏了：去浏览器 */
+      }
+      return null;
+    }
+    if (what === 'actions' && !rest.length) return { full, kind: 'runs', id: 'all' };
+    if (what === 'actions' && rest[0] === 'runs' && /^\d+$/.test(rest[1] || '')) return { full, kind: 'run', id: rest[1] };
+    if (what === 'issues' && rest[0] === 'new') return { full, kind: 'new', id: 'issue' };
+    if (what === 'releases' && (!rest.length || rest[0] === 'tag' || rest[0] === 'latest')) return { full, kind: 'releases', id: rest[1] ? decodeURIComponent(rest[1]) : '' };
+    if (what === 'blob' && rest.length > 1) {
+      try {
+        return { full, kind: 'file', id: rest.slice(1).map(decodeURIComponent).join('/'), ref: decodeURIComponent(rest[0]) };
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  };
+
+  // 页面里所有 <a> 点击都拦下：# 锚点在页面内跳，其他走 openExternal。
+  // MochiGit.openLink（仓库窗口自己设）：GitHub 上的提交、Issue、仓库在软件里打开，返回 true 就不去浏览器了
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href]');
     if (!a || a.dataset.internal === '1') return;
     const href = a.getAttribute('href') || '';
     e.preventDefault();
     if (href.startsWith('#')) {
-      const id = decodeURIComponent(href.slice(1));
+      let id = href.slice(1);
+      try {
+        id = decodeURIComponent(id);
+      } catch {
+        /* 链接里的 % 写错了：按原样找 */
+      }
       const root = a.closest('.md') || document;
       const target = root.querySelector(`[id="user-content-${CSS.escape(id)}"]`) || root.querySelector(`[id="${CSS.escape(id)}"]`);
       // 显式写的 behavior 会压过 CSS 的 scroll-behavior，「减少动画」时要自己换成直接跳过去
       if (target) target.scrollIntoView({ behavior: MochiGit.reducedMotion && MochiGit.reducedMotion() ? 'auto' : 'smooth', block: 'start' });
       return;
     }
+    if (MochiGit.openLink && MochiGit.openLink(a.href, e)) return;
     MochiGit.openExternal(a.href);
   });
 
   // ---------- 提示 / 弹窗 / 右键菜单 ----------
   let toastTimer = null;
-  MochiGit.toast = function (msg, isError) {
+  // action：{ label, run }，后面多一个按钮（比如「撤销」），多留几秒
+  MochiGit.toast = function (msg, isError, action) {
     let el = document.querySelector('.toast');
     if (!el) {
       el = document.createElement('div');
@@ -216,8 +299,27 @@
     }
     el.className = 'toast' + (isError ? ' error' : '');
     el.textContent = msg;
+    if (action) {
+      const b = document.createElement('button');
+      b.className = 'toast-act';
+      b.textContent = action.label;
+      b.addEventListener('click', () => {
+        el.remove();
+        action.run();
+      });
+      el.append(b);
+    }
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.remove(), isError ? 4500 : 2200);
+    toastTimer = setTimeout(() => el.remove(), action ? 7000 : isError ? 4500 : 2200);
+  };
+
+  // 点弹窗外面的空白处关掉：按下和松开都在空白处才算。在输入框里拖着选字、到外面才松开鼠标的不算，不然填好的内容全没了
+  MochiGit.onMaskClick = function (mask, close) {
+    let down = false;
+    mask.addEventListener('mousedown', (e) => (down = e.target === mask));
+    mask.addEventListener('click', (e) => {
+      if (e.target === mask && down) close();
+    });
   };
 
   // 通用弹窗：返回 Promise<boolean>
@@ -240,8 +342,8 @@
       const onKey = (e) => {
         if (e.key === 'Escape') close(false);
       };
+      MochiGit.onMaskClick(mask, () => close(false));
       mask.addEventListener('click', (e) => {
-        if (e.target === mask) close(false);
         const act = e.target.dataset && e.target.dataset.act;
         if (act) close(act === 'yes');
       });
@@ -256,13 +358,13 @@
   };
 
   // 输入框弹窗：返回 Promise<string|null>
-  MochiGit.promptDialog = function ({ title = '', placeholder = '', value = '', okText = '确定' }) {
+  MochiGit.promptDialog = function ({ title = '', placeholder = '', value = '', okText = '确定', max = 60 }) {
     return new Promise((resolve) => {
       const mask = document.createElement('div');
       mask.className = 'modal-mask';
       mask.innerHTML = `<div class="modal" role="dialog">
         <div class="modal-title">${MochiGit.esc(title)}</div>
-        <div class="modal-body"><input class="input" maxlength="60" placeholder="${MochiGit.esc(placeholder)}" value="${MochiGit.esc(value)}"></div>
+        <div class="modal-body"><input class="input" maxlength="${max}" placeholder="${MochiGit.esc(placeholder)}" value="${MochiGit.esc(value)}"></div>
         <div class="modal-foot"><button class="btn" data-act="no">取消</button><button class="btn primary" data-act="yes">${MochiGit.esc(okText)}</button></div>
       </div>`;
       const input = mask.querySelector('input');
@@ -270,12 +372,13 @@
         mask.remove();
         resolve(v);
       };
+      MochiGit.onMaskClick(mask, () => close(null));
       mask.addEventListener('click', (e) => {
-        if (e.target === mask) close(null);
         const act = e.target.dataset && e.target.dataset.act;
         if (act) close(act === 'yes' ? input.value : null);
       });
       input.addEventListener('keydown', (e) => {
+        if (e.isComposing) return; // 拼音选字按的 Enter / Esc 是给输入法的
         if (e.key === 'Enter') close(input.value);
         if (e.key === 'Escape') close(null);
       });
@@ -285,9 +388,46 @@
     });
   };
 
-  // items: [{label, action, danger}] 或 'sep'
-  MochiGit.contextMenu = function (x, y, items) {
+  // 目录：列出一篇文章里的标题，点了滚过去。现在看到的那一节打上记号。译文开着时列译文
+  MochiGit.tocMenu = function (anchor, root, scroller) {
+    const text = (h) => {
+      const c = h.cloneNode(true);
+      const out = c.querySelector('.t-out');
+      if (out && out.textContent.trim() && (root.classList.contains('t-only') || root.classList.contains('t-both'))) return out.textContent.trim();
+      c.querySelectorAll('.t-out').forEach((x) => x.remove());
+      return c.textContent.replace(/\s+/g, ' ').trim();
+    };
+    const heads = [...root.querySelectorAll('h1, h2, h3, h4')].filter((h) => h.getClientRects().length && text(h));
+    if (!heads.length) return MochiGit.toast('这一篇没有小标题');
+    const base = Math.min(...heads.map((h) => Number(h.tagName[1])));
+    const line = scroller.getBoundingClientRect().top + 80;
+    const at = heads.reduce((n, h, i) => (h.getBoundingClientRect().top <= line ? i : n), 0);
+    const r = anchor.getBoundingClientRect();
+    MochiGit.contextMenu(
+      r.left,
+      r.bottom + 4,
+      heads.map((h, i) => ({
+        label: text(h),
+        cls: `toc l${Number(h.tagName[1]) - base}${i === at ? ' on' : ''}`,
+        action: () => {
+          const y = h.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 52;
+          scroller.scrollTo({ top: y, behavior: MochiGit.reducedMotion && MochiGit.reducedMotion() ? 'auto' : 'smooth' });
+        },
+      })),
+      anchor
+    );
+  };
+
+  // items: [{label, action, danger, cls}] 或 'sep'。anchor：点哪个按钮打开的；菜单开着时再点这个按钮就是收起来
+  let menuAnchor = null;
+  let pressedAnchor = null; // 这一下按在了刚收起的菜单的按钮上：随后的 click 不再打开
+  MochiGit.contextMenu = function (x, y, items, anchor) {
+    if (anchor && anchor === pressedAnchor) {
+      pressedAnchor = null;
+      return;
+    }
     MochiGit.closeContextMenu();
+    menuAnchor = anchor || null;
     const menu = document.createElement('div');
     menu.className = 'ctx-menu';
     items.forEach((it) => {
@@ -295,8 +435,9 @@
       if (it === 'sep') {
         el.className = 'ctx-sep';
       } else {
-        el.className = 'ctx-item' + (it.danger ? ' danger' : '');
+        el.className = 'ctx-item' + (it.danger ? ' danger' : '') + (it.cls ? ' ' + it.cls : '');
         el.textContent = it.label;
+        if (it.cls) el.title = it.label;
         el.addEventListener('click', () => {
           MochiGit.closeContextMenu();
           it.action();
@@ -305,6 +446,8 @@
       menu.appendChild(el);
     });
     document.body.appendChild(menu);
+    const on = menu.querySelector('.ctx-item.on');
+    if (on) on.scrollIntoView({ block: 'center' });
     // 用 offsetWidth / offsetHeight 量：弹出动画第一帧有 scale(.97)，getBoundingClientRect 会少量 3%，靠边时收不进窗口
     const w = menu.offsetWidth;
     const h = menu.offsetHeight;
@@ -316,9 +459,35 @@
     document.querySelectorAll('.ctx-menu').forEach((m) => m.remove());
   };
   document.addEventListener('mousedown', (e) => {
-    if (!e.target.closest || !e.target.closest('.ctx-menu')) MochiGit.closeContextMenu();
+    if (e.target.closest && e.target.closest('.ctx-menu')) return;
+    pressedAnchor = document.querySelector('.ctx-menu') && menuAnchor && menuAnchor.contains(e.target) ? menuAnchor : null;
+    MochiGit.closeContextMenu();
   });
+  // Esc 先收起菜单（手机的返回键也是发一个 Esc）；捕获阶段处理，免得顺带把子页面也关了
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key !== 'Escape' || !document.querySelector('.ctx-menu')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      MochiGit.closeContextMenu();
+    },
+    true
+  );
   window.addEventListener('blur', () => MochiGit.closeContextMenu());
+
+  // Ctrl + 加号 / 减号 / 0：界面大小（所有窗口一起变，记在设置里）
+  if (!MochiGit.isMobile) {
+    document.addEventListener('keydown', (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const d = e.key === '=' || e.key === '+' ? 0.1 : e.key === '-' || e.key === '_' ? -0.1 : e.key === '0' ? 0 : null;
+      if (d === null || !window.mochigit || !window.mochigit.getOptions) return;
+      e.preventDefault();
+      MochiGit.api('getOptions')
+        .then((o) => MochiGit.api('setOptions', { zoom: d ? o.zoom + d : 1 }))
+        .then((o) => MochiGit.toast(`界面大小 ${Math.round(o.zoom * 100)}%`), () => {});
+    });
+  }
 
   // GitHub 错误的统一展示：401 要提示重新登录
   MochiGit.errorText = function (err) {
@@ -333,6 +502,8 @@
   const FILE = '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>';
   MochiGit.icons = {
     menu: svg('<path d="M4 6h16M4 12h16M4 18h16"/>'),
+    // Mochi 账号（圆形头像轮廓；和 GitHub 的头像区分开）
+    userRound: svg('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.6"/><path d="M6.4 18.6a6.2 6.2 0 0 1 11.2 0"/>'),
     star: svg('<path d="M12 2.8l2.85 5.78 6.38.93-4.62 4.5 1.09 6.35L12 17.36l-5.7 3 1.09-6.35-4.62-4.5 6.38-.93z"/>'),
     starPlus: svg('<path d="M11 3.2l2.5 5.06 5.58.81-4.04 3.94.95 5.56L11 15.94l-4.99 2.63.95-5.56-4.04-3.94 5.58-.81z"/><path d="M19 15.5v6M16 18.5h6"/>'),
     compass: svg('<circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36z"/>'),
@@ -347,6 +518,7 @@
     refresh: svg('<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>'),
     back: svg('<path d="m15 18-6-6 6-6"/>'),
     chevronRight: svg('<path d="m9 18 6-6-6-6"/>'),
+    check: svg('<path d="M20 6 9 17l-5-5"/>'),
     close: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
     search: svg('<circle cx="11" cy="11" r="7.5"/><path d="m21 21-4.3-4.3"/>'),
     globe: svg('<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>'),
@@ -366,6 +538,9 @@
     fileImage: svg(FILE + '<circle cx="10" cy="12.5" r="1.6"/><path d="m20 17-1.3-1.3a2.41 2.41 0 0 0-3.4 0L9 22"/>'),
     fileCog: svg(FILE + '<circle cx="12" cy="15" r="2"/><path d="M12 11.5v1.5M12 17v1.5M8.97 13.25l1.3.75M13.73 16l1.3.75M8.97 16.75l1.3-.75M13.73 14l1.3-.75"/>'),
     fileTerminal: svg(FILE + '<path d="m8 16 2-2-2-2M12 18h4"/>'),
+    quote: svg('<path d="M3 21c3 0 7-1 7-8V5c0-1.25-.76-2-2-2H4c-1.25 0-2 .75-2 2v6c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 0-1 1v2c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.76-2-2-2h-4c-1.25 0-2 .75-2 2v6c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>'),
+    languages: svg('<path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>'),
+    sliders: svg('<path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h7M15 18h5"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="18" r="2"/>'),
     more: svg('<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>'),
     sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>'),
     moon: svg('<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>'),
@@ -390,6 +565,10 @@
     heart: svg('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>'),
     activity: svg('<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>'),
     clock: svg('<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>'),
+    share: svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>'),
+    edit: svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
+    branch: svg('<path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/>'),
+    compare: svg('<circle cx="5" cy="6" r="3"/><path d="M12 6h5a2 2 0 0 1 2 2v7"/><path d="m15 9-3-3 3-3"/><circle cx="19" cy="18" r="3"/><path d="M12 18H7a2 2 0 0 1-2-2V9"/><path d="m9 15 3 3-3 3"/>'),
     alertTriangle: svg('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>'),
     // 本地收藏
     folderPlus: svg('<path d="M12 10v6M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>'),
